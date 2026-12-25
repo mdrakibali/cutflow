@@ -20,13 +20,13 @@ The approved Phase 02.1 design and its 20 screen states define the baseline for 
 
 ## Browser verification
 
-| Screen states | Reference viewport result |
-| --- | --- |
-| Splash, Welcome, Empty Studio, Project Studio | Layout and content preserved, shadows removed |
-| Media Permission, Gallery, Clip Order, Recording | Layout and content preserved, shadows removed |
+| Screen states                                                      | Reference viewport result                     |
+| ------------------------------------------------------------------ | --------------------------------------------- |
+| Splash, Welcome, Empty Studio, Project Studio                      | Layout and content preserved, shadows removed |
+| Media Permission, Gallery, Clip Order, Recording                   | Layout and content preserved, shadows removed |
 | Automatic Edits, Analysis Progress, Interrupted Analysis, Timeline | Layout and content preserved, shadows removed |
-| Before and After, Captions, Export Settings, Rendering | Layout and content preserved, shadows removed |
-| Export Saved, Share, Settings, AI Model Comparison | Layout and content preserved, shadows removed |
+| Before and After, Captions, Export Settings, Rendering             | Layout and content preserved, shadows removed |
+| Export Saved, Share, Settings, AI Model Comparison                 | Layout and content preserved, shadows removed |
 
 Reviewed each 390 × 844 screenshot next to its Phase 02.1 capture. Eight captures at 320 × 700 and four at 430 × 932 also matched their baseline text, fonts, image diagnostics and scroll dimensions. Computed styles showed zero box shadows, text shadows or drop shadows across the 32 captures. Six navigation and interaction scenarios passed, including the caption language sheet and its shadow audit.
 

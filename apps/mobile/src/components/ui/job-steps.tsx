@@ -18,7 +18,7 @@ export function JobSteps({ steps }: JobStepsProps) {
             <View
               className={classes(
                 'size-[26px] items-center justify-center rounded-pill',
-                complete ? 'bg-success-surface' : active ? 'bg-lavender' : 'bg-divider',
+                complete ? 'bg-success-surface' : active ? 'bg-lavender' : 'bg-muted-surface',
               )}
             >
               {complete ? (

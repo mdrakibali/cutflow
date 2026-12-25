@@ -12,7 +12,7 @@ export function Progress({ value, height = 6, className }: ProgressProps) {
       accessibilityRole="progressbar"
       accessibilityValue={{ now: percent, min: 0, max: 100 }}
       className={classes(
-        'overflow-hidden rounded-pill bg-divider',
+        'overflow-hidden rounded-pill bg-muted-surface',
         height === 7 ? 'h-[7px]' : 'h-[6px]',
         className,
       )}

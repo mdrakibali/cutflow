@@ -9,7 +9,7 @@ export function Glass({ children, className, frosted = false, blurTarget }: Glas
     <View
       className={classes(
         'rounded-card border bg-glass',
-        frosted ? 'border-glass-edge' : 'border-divider',
+        frosted ? 'border-glass-edge' : 'border-outline',
         className,
       )}
     >

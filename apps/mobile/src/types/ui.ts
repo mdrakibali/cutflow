@@ -1,5 +1,6 @@
 import type { ComponentRef, ReactNode, RefObject } from 'react';
 import type { ImageSourcePropType, TextProps, View } from 'react-native';
+import type { Href } from 'expo-router';
 
 import type { COPY_VARIANTS } from '@/constants/typography';
 import type { ICON_PATHS } from '@/constants/icon-paths';
@@ -28,7 +29,7 @@ export type ActionProps = ClassNameProps & {
   onPress: () => void;
   icon?: IconName;
   iconSize?: number;
-  kind?: 'primary' | 'secondary' | 'quiet';
+  kind?: 'primary' | 'secondary' | 'quiet' | 'destructive';
   disabled?: boolean;
 };
 
@@ -75,6 +76,7 @@ export type ScreenHeaderProps = {
   trailing?: ReactNode;
   back?: boolean;
   onBack?: () => void;
+  backFallback?: Href;
 };
 export type WordmarkProps = { size?: 26 | 47 };
 

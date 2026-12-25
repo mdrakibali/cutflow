@@ -10,6 +10,7 @@ import { DeviceVideo } from '@/components/ui/device-video';
 import { MediaImage } from '@/components/ui/media-image';
 import { Action } from '@/components/ui/action';
 import { Copy } from '@/components/ui/copy';
+import { ConfirmationDialog } from '@/components/ui/confirmation-dialog';
 import { Glass } from '@/components/ui/glass';
 import { Row } from '@/components/ui/row';
 import { SectionTitle } from '@/components/ui/section-title';
@@ -17,6 +18,7 @@ import { Screen } from '@/components/ui/screen';
 import { ScreenHeader } from '@/components/ui/screen-header';
 import { DESIGN_ASSETS } from '@/constants/design-assets';
 import { useDesignReference } from '@/hooks/use-design-reference';
+import { useLeaveConfirmation } from '@/hooks/use-leave-confirmation';
 
 import { useProjects } from '@/hooks/use-projects';
 import type { CaptionStyle } from '@/types/project';
@@ -25,16 +27,22 @@ export default function CaptionsScreen() {
   const router = useRouter();
   const reference = useDesignReference();
   const { active, currentCaptions, currentCaptionStyle, saveCaptions } = useProjects();
-  const [captions, setCaptions] = useState(reference ? TRANSCRIPT : (currentCaptions ?? []));
-  const [preset, setPreset] = useState<CaptionStyle>(
-    reference ? 'Highlight' : (currentCaptionStyle ?? 'Clean'),
-  );
+  const savedCaptions = reference ? TRANSCRIPT : (currentCaptions ?? []);
+  const savedPreset = reference ? 'Highlight' : (currentCaptionStyle ?? 'Clean');
+  const [captions, setCaptions] = useState(savedCaptions);
+  const [preset, setPreset] = useState<CaptionStyle>(savedPreset);
   const [selected, setSelected] = useState(reference ? 'highlight' : captions[0]?.id);
   const [tab, setTab] = useState<Tab>('Transcript');
   const current = captions.find((caption) => caption.id === selected);
   const clip = active?.clips.find((item) => item.role === 'Main') ?? active?.clips[0];
+  const leave = useLeaveConfirmation(
+    preset !== savedPreset ||
+      captions.length !== savedCaptions.length ||
+      captions.some(({ text }, index) => text !== savedCaptions[index]?.text),
+  );
 
   function done() {
+    leave.allowLeave();
     if (!reference) saveCaptions(captions, preset);
     router.dismissTo({ pathname: '/timeline', params: reference ? { reference: 'v3' } : {} });
   }
@@ -88,6 +96,7 @@ export default function CaptionsScreen() {
                   preset === 'Bold' && 'font-emphasis text-[16px]',
                 )}
                 variant="label"
+                numberOfLines={3}
               >
                 {current.text}
               </Copy>
@@ -100,7 +109,7 @@ export default function CaptionsScreen() {
           <Pressable
             className={classes(
               'flex-1 min-h-[30px] items-center justify-center rounded-[7px]',
-              item === tab && 'bg-divider',
+              item === tab && 'bg-muted-surface',
             )}
             key={item}
             accessibilityRole="tab"
@@ -136,7 +145,7 @@ export default function CaptionsScreen() {
                 </Copy>
               </Pressable>
               <TextInput
-                className="flex-1 font-control text-ink text-[13px] py-2"
+                className="flex-1 font-control text-ink text-[13px] align-top py-2 border-b border-b-transparent focus:border-b-primary"
                 accessibilityLabel={`Caption at ${caption.timestamp}`}
                 value={caption.text}
                 multiline
@@ -192,6 +201,16 @@ export default function CaptionsScreen() {
           </Pressable>
         ))}
       </Row>
+      {leave.confirming ? (
+        <ConfirmationDialog
+          title="Discard caption changes?"
+          message="Your edits since the last save will be lost."
+          confirmLabel="Discard changes"
+          cancelLabel="Keep editing"
+          onCancel={leave.cancel}
+          onConfirm={leave.discard}
+        />
+      ) : null}
     </Screen>
   );
 }

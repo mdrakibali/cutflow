@@ -21,11 +21,11 @@ export function IconAction({
       accessibilityLabel={label}
       accessibilityState={{ disabled }}
       disabled={disabled}
-      hitSlop={5}
+      hitSlop={6}
       onPress={onPress}
       className={classes(
         'size-9 items-center justify-center rounded-surface active:opacity-55',
-        boxed && 'border border-divider bg-glass',
+        boxed && 'border border-outline bg-glass',
         disabled && 'opacity-55',
         className,
       )}

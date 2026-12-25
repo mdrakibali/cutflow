@@ -74,7 +74,7 @@ export default function ExportStatusScreen() {
           <Copy className="text-secondary" variant="label">
             Video saved to your gallery
           </Copy>
-          <Pill className="bg-divider mt-[3px]" label="SAVED TO DEVICE" mood="neutral" />
+          <Pill className="bg-muted-surface mt-[3px]" label="SAVED TO DEVICE" mood="neutral" />
         </View>
         <Glass className="flex-row gap-3 p-3 items-center rounded-panel mb-3">
           <View className="flex-1 gap-[2px]">

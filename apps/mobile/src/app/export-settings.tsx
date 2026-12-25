@@ -2,7 +2,7 @@ import { FIELDS, MODES } from '@/features/export/constants/export-options';
 import { classes } from '@/utils/classes';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { Icon } from '@/components/ui/icon';
 import { MediaImage } from '@/components/ui/media-image';
@@ -15,6 +15,7 @@ import { Screen } from '@/components/ui/screen';
 import { ScreenHeader } from '@/components/ui/screen-header';
 import { ChoiceSheet } from '@/components/ui/choice-sheet';
 import { SettingsRow } from '@/components/ui/settings-row';
+import { WorkflowNotice } from '@/components/ui/workflow-notice';
 import { DESIGN_ASSETS } from '@/constants/design-assets';
 import { useDesignReference } from '@/hooks/use-design-reference';
 import { REFERENCE_PROJECT } from '@/data/reference-project';
@@ -28,6 +29,7 @@ export default function ExportSettingsScreen() {
   const { active, preferences } = useProjects();
   const project = reference ? REFERENCE_PROJECT : active;
   const [output, setOutput] = useState(preferences.export);
+  const [showUnavailable, setShowUnavailable] = useState(false);
   const [field, setField] = useState<(typeof FIELDS)[number]>();
 
   function render() {
@@ -39,18 +41,24 @@ export default function ExportSettingsScreen() {
           resolution: output.resolution,
           fileType: output.fileType,
           mode: output.mode,
+          frameRate: output.frameRate,
         },
       });
-    } else
-      Alert.alert(
-        'Rendering unavailable',
-        'Video rendering is not connected in this version. Your original media stays in your project.',
-      );
+    } else setShowUnavailable(true);
   }
 
   return (
-    <Screen footer={<Action label="Render & export" onPress={render} disabled={!project} />}>
-      <ScreenHeader title="Export video" subtitle={project?.name} />
+    <Screen footer={
+      <>
+        {showUnavailable ? (
+          <WorkflowNotice title="Rendering unavailable">
+            Video rendering is not connected in this version. Your original media stays in your project.
+          </WorkflowNotice>
+        ) : null}
+        <Action label="Render & export" onPress={render} disabled={!project} />
+      </>
+    }>
+      <ScreenHeader title="Export video" subtitle={project?.name} backFallback={{ pathname: '/timeline', params: reference ? { reference: 'v3' } : {} }} />
       <Glass className="flex-row items-center gap-3 min-h-[150px] p-2 mb-3 rounded-panel">
         <MediaImage
           className="w-[29%] aspect-[0.74]"
@@ -103,7 +111,7 @@ export default function ExportSettingsScreen() {
               >
                 <View
                   className={classes(
-                    'w-7 h-7 items-center justify-center rounded-pill bg-divider',
+                    'w-7 h-7 items-center justify-center rounded-pill bg-muted-surface',
                     selected && 'bg-primary',
                   )}
                 >

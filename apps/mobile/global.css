@@ -12,7 +12,10 @@
   --color-primary-light: #8061f3;
   --color-primary-dark: #6848d9;
   --color-lavender: #eae4ff;
-  --color-divider: #e4e1f0;
+  --color-outline: #e5e7eb;
+  --color-input: #d1d5db;
+  --color-divider: #f1f3f5;
+  --color-muted-surface: #e4e1f0;
   --color-success: #247a64;
   --color-success-surface: #e3f5ee;
   --color-error: #c13c53;
@@ -20,7 +23,8 @@
   --color-error-edge: #e8a8b3;
   --color-glass: rgb(255 255 255 / 88%);
   --color-glass-tint: rgb(255 255 255 / 72%);
-  --color-glass-edge: rgb(255 255 255 / 95%);
+  --color-glass-edge: #ffffff;
+  --color-sheet: rgb(255 255 255 / 98%);
   --color-scrim: rgb(35 34 56 / 30%);
   --color-dark-pill: rgb(35 34 56 / 68%);
   --font-display: Manrope_700Bold;

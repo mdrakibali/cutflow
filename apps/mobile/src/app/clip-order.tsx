@@ -94,8 +94,9 @@ export default function ClipOrderScreen() {
           <Pressable
             accessibilityRole="button"
             onPress={() =>
-              router.replace({ pathname: '/studio', params: reference ? { reference: 'v3' } : {} })
+              router.dismissTo({ pathname: '/studio', params: reference ? { reference: 'v3' } : {} })
             }
+            hitSlop={7}
           >
             <Glass className="rounded-surface py-2 px-5">
               <Copy variant="small">Save</Copy>

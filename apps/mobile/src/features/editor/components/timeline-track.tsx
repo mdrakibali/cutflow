@@ -65,7 +65,7 @@ export function TimelineTrack({
           </Pressable>
         ))}
         <IconAction
-          className="w-[27px] h-11 rounded-[5px] bg-divider"
+          className="w-[27px] h-11 rounded-[5px] bg-muted-surface"
           icon="plus"
           label="Add media"
           onPress={onAdd}

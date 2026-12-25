@@ -118,7 +118,7 @@ export default function CompareScreen() {
                   {cut.time}
                 </Copy>
                 <Row className="justify-between">
-                  <Pill className="bg-divider" label={cut.type} mood="neutral" />
+                  <Pill className="bg-muted-surface" label={cut.type} mood="neutral" />
                   <Pressable
                     className="min-w-[95px] min-h-[33px] rounded-[9px] bg-lavender items-center justify-center"
                     accessibilityRole="button"

@@ -2,16 +2,18 @@ import type { ScreenStateParams } from '@/types/navigation';
 import { StudioAction } from '@/features/studio/components/studio-action';
 import { StudioTab } from '@/features/studio/components/studio-tab';
 import { RecentProject } from '@/features/studio/components/recent-project';
+import { ProjectActionsSheet } from '@/features/studio/components/project-actions-sheet';
 
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Pressable } from 'react-native';
+import { Pressable } from 'react-native';
 
 import { Icon } from '@/components/ui/icon';
 
 import { MediaImage } from '@/components/ui/media-image';
 import { Action } from '@/components/ui/action';
 import { Copy } from '@/components/ui/copy';
+import { ConfirmationDialog } from '@/components/ui/confirmation-dialog';
 import { Glass } from '@/components/ui/glass';
 import { IconAction } from '@/components/ui/icon-action';
 
@@ -26,13 +28,16 @@ import { REFERENCE_PROJECT } from '@/data/reference-project';
 
 import { durationLabel, projectDuration } from '@/utils/project-duration';
 import { useProjects } from '@/hooks/use-projects';
+import type { Project } from '@/types/project';
 
 export default function StudioScreen() {
   const router = useRouter();
   const reference = useDesignReference();
   const { state } = useLocalSearchParams<ScreenStateParams>();
-  const { projects, selectProject } = useProjects();
+  const { projects, selectProject, renameProject, deleteProject } = useProjects();
   const [viewAll, setViewAll] = useState(false);
+  const [actionProject, setActionProject] = useState<Project>();
+  const [pendingDelete, setPendingDelete] = useState<Project>();
   const isReference = reference && state !== 'empty';
   const items = isReference ? [REFERENCE_PROJECT] : projects;
   const latest = items[0];
@@ -99,7 +104,7 @@ export default function StudioScreen() {
           </Row>
           <SectionTitle
             detail={
-              showRecent ? (
+              isReference || items.length > 4 ? (
                 <PressableText
                   label={viewAll ? 'Show less' : 'View all'}
                   onPress={() => setViewAll((current) => !current)}
@@ -128,7 +133,7 @@ export default function StudioScreen() {
                   accessibilityRole="button"
                   onPress={() => openProject(latest.id)}
                 >
-                  <Copy variant="label">{latest.name}</Copy>
+                  <Copy variant="label" numberOfLines={1}>{latest.name}</Copy>
                   <Copy className="text-secondary" variant="caption">
                     {latest.clips.length} clips · Draft
                   </Copy>
@@ -137,12 +142,7 @@ export default function StudioScreen() {
                   icon="more"
                   label="Project actions"
                   boxed={false}
-                  onPress={() =>
-                    Alert.alert(latest.name, undefined, [
-                      { text: 'Edit project', onPress: () => openProject(latest.id) },
-                      { text: 'Cancel', style: 'cancel' },
-                    ])
-                  }
+                  onPress={() => setActionProject(latest)}
                 />
               </Row>
             </Glass>
@@ -210,6 +210,28 @@ export default function StudioScreen() {
           />
         </>
       )}
+      {actionProject ? (
+        <ProjectActionsSheet
+          project={actionProject}
+          reference={isReference}
+          onClose={() => setActionProject(undefined)}
+          onOpen={() => openProject(actionProject.id)}
+          onRename={(name) => renameProject(actionProject.id, name)}
+          onDelete={() => setPendingDelete(actionProject)}
+        />
+      ) : null}
+      {pendingDelete ? (
+        <ConfirmationDialog
+          title="Delete project?"
+          message={`“${pendingDelete.name}” will be removed from Cutflow. Your original media stays on your device.`}
+          confirmLabel="Delete project"
+          onCancel={() => setPendingDelete(undefined)}
+          onConfirm={() => {
+            deleteProject(pendingDelete.id);
+            setPendingDelete(undefined);
+          }}
+        />
+      ) : null}
     </Screen>
   );
 }

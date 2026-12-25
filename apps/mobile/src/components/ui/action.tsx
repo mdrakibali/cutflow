@@ -17,6 +17,7 @@ export function Action({
   className,
 }: ActionProps) {
   const primary = kind === 'primary';
+  const destructive = kind === 'destructive';
   return (
     <Pressable
       accessibilityRole="button"
@@ -26,7 +27,8 @@ export function Action({
       className={classes(
         'min-h-[54px] flex-row items-center justify-center gap-2 rounded-control px-4 py-3 active:opacity-55',
         primary && 'bg-primary',
-        kind === 'secondary' && 'border border-divider bg-glass',
+        kind === 'secondary' && 'border border-outline bg-glass',
+        destructive && 'border border-error-edge bg-error-surface',
         disabled && 'opacity-55',
         className,
       )}
@@ -41,14 +43,18 @@ export function Action({
       ) : null}
       {icon ? (
         <View className="relative z-1">
-          <Icon name={icon} size={iconSize} color={primary ? COLORS.white : COLORS.primary} />
+          <Icon
+            name={icon}
+            size={iconSize}
+            color={primary ? COLORS.white : destructive ? COLORS.error : COLORS.primary}
+          />
         </View>
       ) : null}
       <Copy
         variant="button"
         className={classes(
           'relative z-1 shrink text-center',
-          primary ? 'text-white' : 'text-primary',
+          primary ? 'text-white' : destructive ? 'text-error' : 'text-primary',
         )}
       >
         {label}

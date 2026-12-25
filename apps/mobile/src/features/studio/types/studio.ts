@@ -23,3 +23,13 @@ export type RecentProjectProps = {
   source?: ImageSourcePropType;
   onPress: () => void;
 };
+import type { Project } from '@/types/project';
+
+export type ProjectActionsSheetProps = {
+  project: Project;
+  reference: boolean;
+  onClose: () => void;
+  onOpen: () => void;
+  onRename: (name: string) => void;
+  onDelete: () => void;
+};

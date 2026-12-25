@@ -60,6 +60,17 @@ export function useProjectState() {
     setProjects((current) => current.map((item) => (item.id === project.id ? project : item)));
   }
 
+  function renameProject(id: string, name: string) {
+    setProjects((current) => current.map((item) => (item.id === id ? { ...item, name } : item)));
+  }
+
+  function deleteProject(id: string) {
+    setProjects((current) => current.filter((item) => item.id !== id));
+    setActiveId((current) => (current === id ? undefined : current));
+    setCaptions(({ [id]: _removed, ...current }) => current);
+    setCaptionStyles(({ [id]: _removed, ...current }) => current);
+  }
+
   function updatePreferences(next: Preferences) {
     setPreferences(next);
     void persistPreferences(next).catch(() => undefined);
@@ -80,6 +91,8 @@ export function useProjectState() {
     selectProject: setActiveId,
     createProject,
     updateProject,
+    renameProject,
+    deleteProject,
     preferences,
     updatePreferences,
     saveCaptions,

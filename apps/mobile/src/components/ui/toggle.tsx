@@ -13,7 +13,7 @@ export function Toggle({ value, onChange, label }: ToggleProps) {
       onPress={() => onChange(!value)}
       className={classes(
         'h-[25px] w-11 justify-center rounded-pill p-[3px]',
-        value ? 'items-end bg-primary' : 'bg-divider',
+        value ? 'items-end bg-primary' : 'bg-muted-surface',
       )}
     >
       <View className="size-[19px] rounded-pill bg-white" />
