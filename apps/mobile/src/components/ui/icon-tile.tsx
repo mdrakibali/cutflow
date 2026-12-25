@@ -4,7 +4,13 @@ import { Icon } from '@/components/ui/icon';
 import { colors } from '@/constants/design-tokens';
 import type { IconTileProps } from '@/types/ui';
 
-export function IconTile({ icon, size = 40, color = colors.primary, background = colors.lavender, iconSize }: IconTileProps) {
+export function IconTile({
+  icon,
+  size = 40,
+  color = colors.primary,
+  background = colors.lavender,
+  iconSize,
+}: IconTileProps) {
   return (
     <View
       className="items-center justify-center"

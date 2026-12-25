@@ -33,7 +33,10 @@ function isPreferences(value: unknown): value is Preferences {
   );
 }
 
-export async function loadPreferences(applyWelcome: (seen: boolean) => void, applyPreferences: (value: Preferences) => void) {
+export async function loadPreferences(
+  applyWelcome: (seen: boolean) => void,
+  applyPreferences: (value: Preferences) => void,
+) {
   const saved = new Map(await AsyncStorage.multiGet([welcomeKey, preferencesKey]));
   applyWelcome(saved.get(welcomeKey) === 'yes');
   const raw = saved.get(preferencesKey);

@@ -11,7 +11,9 @@ export function ProjectSummary({ title, subtitle, media, children }: ProjectSumm
       <MediaImage source={media} className="h-[65px] w-[90px]" />
       <View className="flex-1 gap-[3px]">
         <Copy variant="section">{title}</Copy>
-        <Copy variant="small" className="text-secondary">{subtitle}</Copy>
+        <Copy variant="small" className="text-secondary">
+          {subtitle}
+        </Copy>
         {children ? <View className="self-start">{children}</View> : null}
       </View>
     </Glass>

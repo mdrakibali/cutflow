@@ -11,7 +11,9 @@ export function Pill({ label, mood = 'brand', active, onPress, icon, className }
   const content = (
     <>
       {icon ? <Icon name={icon} size={12} color={palette.icon} /> : null}
-      <Copy variant="caption" className={classes('font-label text-[11px]', palette.text)}>{label}</Copy>
+      <Copy variant="caption" className={classes('font-label text-[11px]', palette.text)}>
+        {label}
+      </Copy>
     </>
   );
   const container = classes(
@@ -21,7 +23,12 @@ export function Pill({ label, mood = 'brand', active, onPress, icon, className }
     className,
   );
   return onPress ? (
-    <Pressable accessibilityRole="button" accessibilityState={{ selected: active }} onPress={onPress} className={classes(container, 'active:opacity-55')}>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ selected: active }}
+      onPress={onPress}
+      className={classes(container, 'active:opacity-55')}
+    >
       {content}
     </Pressable>
   ) : (

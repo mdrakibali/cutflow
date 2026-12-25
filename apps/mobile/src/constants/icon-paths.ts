@@ -53,4 +53,3 @@ export const iconPaths = {
   cloud: 'M7 18h11a4 4 0 0 0 0-8h-1A6 6 0 0 0 6 9a4.5 4.5 0 0 0 1 9Z',
   device: 'M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Zm4 16h2',
 } as const;
-

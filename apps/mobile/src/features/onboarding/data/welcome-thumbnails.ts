@@ -7,4 +7,3 @@ export const thumbnails = [
   designAssets.deskBRoll,
   designAssets.deskBRoll,
 ];
-

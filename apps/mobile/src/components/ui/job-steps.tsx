@@ -15,15 +15,27 @@ export function JobSteps({ steps }: JobStepsProps) {
         const active = status === 'active';
         return (
           <Row key={label} className="min-h-[41px]">
-            <View className={classes('size-[26px] items-center justify-center rounded-pill', complete ? 'bg-success-surface' : active ? 'bg-lavender' : 'bg-divider')}>
+            <View
+              className={classes(
+                'size-[26px] items-center justify-center rounded-pill',
+                complete ? 'bg-success-surface' : active ? 'bg-lavender' : 'bg-divider',
+              )}
+            >
               {complete ? (
                 <Icon name="check" color={colors.success} size={18} />
               ) : (
-                <Copy variant="small" className={active ? 'text-primary' : 'text-secondary'}>{index + 1}</Copy>
+                <Copy variant="small" className={active ? 'text-primary' : 'text-secondary'}>
+                  {index + 1}
+                </Copy>
               )}
             </View>
-            <Copy variant="label" className="flex-1 gap-[3px]">{label}</Copy>
-            <Copy variant="caption" className={complete ? 'text-success' : active ? 'text-primary' : 'text-secondary'}>
+            <Copy variant="label" className="flex-1 gap-[3px]">
+              {label}
+            </Copy>
+            <Copy
+              variant="caption"
+              className={complete ? 'text-success' : active ? 'text-primary' : 'text-secondary'}
+            >
               {detail ?? (complete ? 'Complete' : active ? 'In progress' : 'Queued')}
             </Copy>
           </Row>

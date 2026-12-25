@@ -16,11 +16,12 @@ export type ClassNameProps = { className?: string };
 export type ChildrenProps = { children: ReactNode };
 export type SurfaceRef = RefObject<ComponentRef<typeof View> | null>;
 export type CopyProps = Omit<TextProps, 'style'> & { variant?: keyof typeof copyVariants };
-export type GlassProps = ChildrenProps & ClassNameProps & {
-  frosted?: boolean;
-  blurTarget?: SurfaceRef;
-  raised?: boolean;
-};
+export type GlassProps = ChildrenProps &
+  ClassNameProps & {
+    frosted?: boolean;
+    blurTarget?: SurfaceRef;
+    raised?: boolean;
+  };
 
 export type ActionProps = ClassNameProps & {
   label: string;
@@ -63,11 +64,12 @@ export type ProgressProps = ClassNameProps & { value: number; height?: 6 | 7 };
 export type SectionTitleProps = ChildrenProps & ClassNameProps & { detail?: ReactNode };
 export type PressableTextProps = ClassNameProps & { label: string; onPress: () => void };
 
-export type ScreenProps = ChildrenProps & ClassNameProps & {
-  footer?: ReactNode;
-  scroll?: boolean;
-  keyboard?: boolean;
-};
+export type ScreenProps = ChildrenProps &
+  ClassNameProps & {
+    footer?: ReactNode;
+    scroll?: boolean;
+    keyboard?: boolean;
+  };
 export type ScreenHeaderProps = {
   title: string;
   subtitle?: string;

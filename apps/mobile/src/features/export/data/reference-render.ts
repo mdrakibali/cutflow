@@ -5,4 +5,3 @@ export const renderSteps: Step[] = [
   { label: 'Encode video', status: 'active' },
   { label: 'Save to gallery', status: 'waiting', detail: 'Waiting' },
 ];
-

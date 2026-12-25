@@ -11,7 +11,12 @@ export function MediaImage({ source, children, className, duration, blurTarget }
   const content = (
     <>
       {source ? (
-        <Image source={source} className="absolute inset-0 size-full" resizeMode="cover" accessible={false} />
+        <Image
+          source={source}
+          className="absolute inset-0 size-full"
+          resizeMode="cover"
+          accessible={false}
+        />
       ) : (
         <View className="flex-1 items-center justify-center">
           <Icon name="film" size={24} />
@@ -26,7 +31,9 @@ export function MediaImage({ source, children, className, duration, blurTarget }
     </>
   );
   return blurTarget ? (
-    <BlurSurface ref={blurTarget} className={frame}>{content}</BlurSurface>
+    <BlurSurface ref={blurTarget} className={frame}>
+      {content}
+    </BlurSurface>
   ) : (
     <View className={frame}>{content}</View>
   );

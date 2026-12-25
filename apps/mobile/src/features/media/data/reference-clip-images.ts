@@ -4,4 +4,3 @@ export const referenceImages = [
   designAssets.creatorWide,
   designAssets.deskBRoll,
 ];
-

@@ -18,8 +18,17 @@ export function TimelineToolbar({ activeTool, muted, onToolPress }: TimelineTool
           accessibilityState={{ selected: label === activeTool }}
           onPress={() => onToolPress(label)}
         >
-          <Icon name={label === 'Audio' && muted ? 'mute' : icon} color={label === activeTool ? colors.primary : colors.text} size={25} />
-          <Copy variant="caption" className={label === activeTool ? 'text-primary' : 'text-secondary'}>{label}</Copy>
+          <Icon
+            name={label === 'Audio' && muted ? 'mute' : icon}
+            color={label === activeTool ? colors.primary : colors.text}
+            size={25}
+          />
+          <Copy
+            variant="caption"
+            className={label === activeTool ? 'text-primary' : 'text-secondary'}
+          >
+            {label}
+          </Copy>
         </Pressable>
       ))}
     </Glass>

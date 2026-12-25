@@ -5,7 +5,16 @@ import { colors } from '@/constants/design-tokens';
 import type { IconActionProps } from '@/types/ui';
 import { classes } from '@/utils/classes';
 
-export function IconAction({ icon, label, onPress, color = colors.text, boxed = true, size = 18, className, disabled = false }: IconActionProps) {
+export function IconAction({
+  icon,
+  label,
+  onPress,
+  color = colors.text,
+  boxed = true,
+  size = 18,
+  className,
+  disabled = false,
+}: IconActionProps) {
   return (
     <Pressable
       accessibilityRole="button"

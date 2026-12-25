@@ -1,7 +1,11 @@
 import { useEffect, useState } from 'react';
 
 import { defaultPreferences } from '@/constants/default-preferences';
-import { loadPreferences, persistPreferences, persistWelcome } from '@/services/preferences-storage';
+import {
+  loadPreferences,
+  persistPreferences,
+  persistWelcome,
+} from '@/services/preferences-storage';
 import type { Caption, CaptionStyle, Clip, Preferences, Project } from '@/types/project';
 
 export function useProjectState() {
@@ -16,8 +20,12 @@ export function useProjectState() {
   useEffect(() => {
     let active = true;
     void loadPreferences(
-      (seen) => { if (active) setWelcomed(seen); },
-      (value) => { if (active) setPreferences(value); },
+      (seen) => {
+        if (active) setWelcomed(seen);
+      },
+      (value) => {
+        if (active) setPreferences(value);
+      },
     )
       .catch(() => undefined)
       .finally(() => {
@@ -79,4 +87,3 @@ export function useProjectState() {
     currentCaptionStyle: activeId ? captionStyles[activeId] : undefined,
   };
 }
-

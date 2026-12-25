@@ -91,5 +91,15 @@ export function useRecording(reference: boolean) {
     }
   }
 
-  return { camera, focused, permission, recording, elapsed, muted, setMuted, setReady, startOrStop };
+  return {
+    camera,
+    focused,
+    permission,
+    recording,
+    elapsed,
+    muted,
+    setMuted,
+    setReady,
+    startOrStop,
+  };
 }

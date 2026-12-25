@@ -6,7 +6,13 @@ import { gradients } from '@/constants/design-tokens';
 import type { ScreenProps } from '@/types/ui';
 import { classes } from '@/utils/classes';
 
-export function Screen({ children, footer, scroll = true, className, keyboard = false }: ScreenProps) {
+export function Screen({
+  children,
+  footer,
+  scroll = true,
+  className,
+  keyboard = false,
+}: ScreenProps) {
   const contentClassName = classes('grow px-5 pt-3 pb-4', className);
   const body = scroll ? (
     <ScrollView

@@ -1,5 +1,6 @@
-@import 'tailwindcss' source(none);
+@import 'tailwindcss/theme.css' layer(theme);
 @import 'nativewind/theme';
+@tailwind utilities source(none);
 @source './src';
 
 @theme {

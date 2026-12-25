@@ -6,7 +6,13 @@ import { IconAction } from '@/components/ui/icon-action';
 import { Row } from '@/components/ui/row';
 import type { ScreenHeaderProps } from '@/types/ui';
 
-export function ScreenHeader({ title, subtitle, trailing, back = true, onBack }: ScreenHeaderProps) {
+export function ScreenHeader({
+  title,
+  subtitle,
+  trailing,
+  back = true,
+  onBack,
+}: ScreenHeaderProps) {
   const router = useRouter();
   function goBack() {
     if (onBack) onBack();
@@ -16,12 +22,22 @@ export function ScreenHeader({ title, subtitle, trailing, back = true, onBack }:
   return (
     <Row className="mb-4 min-h-[46px] gap-[10px]">
       {back ? (
-        <IconAction icon="back" label="Go back" size={25} onPress={goBack} className="size-[38px] rounded-pill" />
+        <IconAction
+          icon="back"
+          label="Go back"
+          size={25}
+          onPress={goBack}
+          className="size-[38px] rounded-pill"
+        />
       ) : null}
       <View className="flex-1 gap-[2px]">
-        <Copy variant="heading" accessibilityRole="header" className="text-[20px] leading-6">{title}</Copy>
+        <Copy variant="heading" accessibilityRole="header" className="text-[20px] leading-6">
+          {title}
+        </Copy>
         {subtitle ? (
-          <Copy variant="small" className="text-[11px] leading-[15px] text-secondary">{subtitle}</Copy>
+          <Copy variant="small" className="text-[11px] leading-[15px] text-secondary">
+            {subtitle}
+          </Copy>
         ) : null}
       </View>
       {trailing}

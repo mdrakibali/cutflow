@@ -18,8 +18,7 @@ export async function pickMedia(filter: Filter): Promise<Clip[] | null> {
     id: asset.assetId ?? asset.uri,
     uri: asset.uri,
     kind: asset.type === 'image' ? 'image' : 'video',
-    name:
-      asset.fileName?.replace(/\.[^.]+$/, '') || (asset.type === 'image' ? 'Photo' : 'Video'),
+    name: asset.fileName?.replace(/\.[^.]+$/, '') || (asset.type === 'image' ? 'Photo' : 'Video'),
     duration: asset.duration ?? (asset.type === 'image' ? 3000 : 0),
     role: 'Retake',
   }));

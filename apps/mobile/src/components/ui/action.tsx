@@ -7,7 +7,15 @@ import { colors, gradients } from '@/constants/design-tokens';
 import type { ActionProps } from '@/types/ui';
 import { classes } from '@/utils/classes';
 
-export function Action({ label, onPress, icon, iconSize = 17, kind = 'primary', disabled = false, className }: ActionProps) {
+export function Action({
+  label,
+  onPress,
+  icon,
+  iconSize = 17,
+  kind = 'primary',
+  disabled = false,
+  className,
+}: ActionProps) {
   const primary = kind === 'primary';
   return (
     <Pressable
@@ -36,7 +44,13 @@ export function Action({ label, onPress, icon, iconSize = 17, kind = 'primary', 
           <Icon name={icon} size={iconSize} color={primary ? colors.white : colors.primary} />
         </View>
       ) : null}
-      <Copy variant="button" className={classes('relative z-1 shrink text-center', primary ? 'text-white' : 'text-primary')}>
+      <Copy
+        variant="button"
+        className={classes(
+          'relative z-1 shrink text-center',
+          primary ? 'text-white' : 'text-primary',
+        )}
+      >
         {label}
       </Copy>
     </Pressable>

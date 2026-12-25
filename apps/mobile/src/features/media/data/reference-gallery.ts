@@ -15,4 +15,3 @@ export const referenceFootage = durations.map<Clip>((duration, index) => ({
   duration: duration * 1000,
   role: 'Retake',
 }));
-

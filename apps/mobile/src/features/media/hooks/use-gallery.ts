@@ -71,5 +71,17 @@ export function useGallery() {
     );
   }
 
-  return { reference, filter, setFilter, selected, selectedClips, visible, picking, chooseFromDevice, addClips, toggle, clear: () => setSelected([]) };
+  return {
+    reference,
+    filter,
+    setFilter,
+    selected,
+    selectedClips,
+    visible,
+    picking,
+    chooseFromDevice,
+    addClips,
+    toggle,
+    clear: () => setSelected([]),
+  };
 }

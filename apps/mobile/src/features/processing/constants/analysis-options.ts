@@ -1,4 +1,3 @@
-
 export const edits = [
   { key: 'silence', label: 'Silence', subtitle: 'Long pauses and dead air' },
   { key: 'retakes', label: 'Retakes', subtitle: 'Repeated lines and false starts' },
@@ -10,4 +9,3 @@ export const options = [
   { key: 'model', label: 'Speech model', choices: ['Whisper V3 Turbo', 'ElevenLabs · Scribe'] },
   { key: 'strength', label: 'Cut strength', choices: ['Gentle', 'Balanced', 'Strong'] },
 ] as const;
-
