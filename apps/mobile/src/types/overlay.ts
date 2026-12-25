@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-export type DismissSheet = (afterClose?: () => void) => void;
+export type DismissSheet = (afterClose?: () => void) => boolean;
 
 export type BottomSheetProps = {
   title: string;

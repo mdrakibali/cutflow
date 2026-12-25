@@ -2,6 +2,7 @@ import { Pressable } from 'react-native';
 
 import { Icon } from '@/components/ui/icon';
 import { COLORS } from '@/constants/design-tokens';
+import { FOCUS_OUTLINE } from '@/constants/focus-outline';
 import type { IconActionProps } from '@/types/ui';
 import { classes } from '@/utils/classes';
 
@@ -27,6 +28,7 @@ export function IconAction({
         'size-9 items-center justify-center rounded-surface active:opacity-55',
         boxed && 'border border-outline bg-glass',
         disabled && 'opacity-55',
+        FOCUS_OUTLINE,
         className,
       )}
     >

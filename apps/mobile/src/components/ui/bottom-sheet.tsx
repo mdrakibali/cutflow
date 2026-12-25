@@ -41,13 +41,14 @@ export function BottomSheet({
   );
 
   function dismiss(afterClose?: () => void) {
-    if (pendingClose.current) return;
+    if (pendingClose.current) return false;
     pendingClose.current = () => {
       onClose();
       afterClose?.();
     };
     Keyboard.dismiss();
     animateOut();
+    return true;
   }
 
   useEffect(() => {
@@ -62,6 +63,7 @@ export function BottomSheet({
     <Modal
       visible={visible}
       transparent
+      className="web:focus:outline-none"
       animationType="none"
       onShow={focusHeading}
       onRequestClose={requestClose}

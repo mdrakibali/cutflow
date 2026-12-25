@@ -2,7 +2,7 @@ import { useCameraPermissions, useMicrophonePermissions } from 'expo-camera';
 import type { CameraView } from 'expo-camera';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Linking } from 'react-native';
+import { AppState, Linking } from 'react-native';
 
 import { useLeaveConfirmation } from '@/hooks/use-leave-confirmation';
 import { useProjects } from '@/hooks/use-projects';
@@ -13,8 +13,8 @@ export function useRecording(reference: boolean, scriptChanged: boolean) {
   const router = useRouter();
   const { mode } = useLocalSearchParams<ProjectEntryParams>();
   const { active, createProject, updateProject } = useProjects();
-  const [permission, askCamera] = useCameraPermissions();
-  const [micPermission, askMic] = useMicrophonePermissions();
+  const [permission, askCamera, getCameraPermission] = useCameraPermissions();
+  const [micPermission, askMic, getMicrophonePermission] = useMicrophonePermissions();
   const [focused, setFocused] = useState(false);
   const [ready, setReady] = useState(false);
   const [recording, setRecording] = useState(false);
@@ -49,6 +49,22 @@ export function useRecording(reference: boolean, scriptChanged: boolean) {
     const timer = setInterval(() => setElapsed(Date.now() - startTime.current), 250);
     return () => clearInterval(timer);
   }, [recording]);
+
+  useEffect(() => {
+    if (!focused || reference) return;
+    const listener = AppState.addEventListener('change', (state) => {
+      if (state !== 'active' || preparingRef.current) return;
+      void getCameraPermission()
+        .then(({ granted }) => {
+          if (granted === permission?.granted) return;
+          setReady(false);
+          if (granted) setFeedback(undefined);
+        })
+        .catch(() => undefined);
+      void getMicrophonePermission().catch(() => undefined);
+    });
+    return () => listener.remove();
+  }, [focused, getCameraPermission, getMicrophonePermission, permission?.granted, reference]);
 
   async function startOrStop() {
     if (reference) {

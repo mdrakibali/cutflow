@@ -5,7 +5,9 @@ import { Action } from '@/components/ui/action';
 import { BottomSheet } from '@/components/ui/bottom-sheet';
 import { Copy } from '@/components/ui/copy';
 import { COLORS } from '@/constants/design-tokens';
+import { FOCUS_OUTLINE } from '@/constants/focus-outline';
 import type { ProjectActionsSheetProps } from '@/features/studio/types/studio';
+import { classes } from '@/utils/classes';
 
 export function ProjectActionsSheet({
   project,
@@ -33,7 +35,10 @@ export function ProjectActionsSheet({
             <>
               <Copy variant="label">Project name</Copy>
               <TextInput
-                className="min-h-12 rounded-surface border border-input bg-white px-3 font-body text-base text-ink focus:border-primary"
+                className={classes(
+                  'min-h-12 rounded-surface border border-input bg-white px-3 font-body text-base text-ink focus:border-primary',
+                  FOCUS_OUTLINE,
+                )}
                 accessibilityLabel="Project name"
                 autoFocus
                 value={name}

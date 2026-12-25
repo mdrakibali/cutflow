@@ -4,6 +4,7 @@ import { Copy } from '@/components/ui/copy';
 import { Gradient } from '@/components/ui/gradient';
 import { Icon } from '@/components/ui/icon';
 import { COLORS, GRADIENTS } from '@/constants/design-tokens';
+import { FOCUS_OUTLINE } from '@/constants/focus-outline';
 import type { ActionProps } from '@/types/ui';
 import { classes } from '@/utils/classes';
 
@@ -31,6 +32,7 @@ export function Action({
         kind === 'secondary' && 'border border-outline bg-glass',
         destructive && 'border border-error-edge bg-error-surface',
         disabled && 'opacity-55',
+        FOCUS_OUTLINE,
         className,
       )}
     >

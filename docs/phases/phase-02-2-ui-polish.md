@@ -50,25 +50,25 @@ The second pass uses the shadow-free Phase 02.2 browser archive as its compariso
 
 ### Screen audit
 
-| Screen | Review focus |
-| --- | --- |
-| Splash | Safe area, progress and transition to onboarding or studio |
-| Welcome | Glass overlays, compact text wrapping and entry actions |
-| Empty Studio | Empty state, bottom navigation and import entry |
-| Project Studio | Project actions, rename, delete confirmation and title truncation |
-| Media Permission | Privacy copy, separator, continuation and back navigation |
-| Gallery | Import sheet, tabs, selection targets, clearing and duplicate submission |
-| Clip Order | Reordering, role sheet, protected indicator and save destination |
-| Record | Resolution sheet, teleprompter keyboard, camera feedback and discard guards |
-| Automatic Edits | Toggle and option rows, analysis entry and inline availability feedback |
-| Analysis Progress | Progress status, cancel and resume-later destinations |
-| Interrupted Analysis | Retry, preserved footage context and back destination |
-| Timeline | Toolbar, play and pause labels, menus and editor navigation |
-| Before and After | Preview selection and restore controls, labels and editor return |
-| Captions | Text input focus, preset cards, bounded preview and discard guard |
-| Export Settings | Four option sheets, mode selection, summary and render entry |
-| Rendering | Progress summary, selected preview settings and cancellation |
-| Export Saved | File details and sharing entry |
-| Share | File details, inline availability feedback and completion route |
-| Settings | Four preference sheets, row spacing and system settings entry |
-| AI Model Comparison | Checkbox states, metrics and inline benchmark availability |
+| Screen               | Review focus                                                                |
+| -------------------- | --------------------------------------------------------------------------- |
+| Splash               | Safe area, progress and transition to onboarding or studio                  |
+| Welcome              | Glass overlays, compact text wrapping and entry actions                     |
+| Empty Studio         | Empty state, bottom navigation and import entry                             |
+| Project Studio       | Project actions, rename, delete confirmation and title truncation           |
+| Media Permission     | Privacy copy, separator, continuation and back navigation                   |
+| Gallery              | Import sheet, tabs, selection targets, clearing and duplicate submission    |
+| Clip Order           | Reordering, role sheet, protected indicator and save destination            |
+| Record               | Resolution sheet, teleprompter keyboard, camera feedback and discard guards |
+| Automatic Edits      | Toggle and option rows, analysis entry and inline availability feedback     |
+| Analysis Progress    | Progress status, cancel and resume-later destinations                       |
+| Interrupted Analysis | Retry, preserved footage context and back destination                       |
+| Timeline             | Toolbar, play and pause labels, menus and editor navigation                 |
+| Before and After     | Preview selection and restore controls, labels and editor return            |
+| Captions             | Text input focus, preset cards, bounded preview and discard guard           |
+| Export Settings      | Four option sheets, mode selection, summary and render entry                |
+| Rendering            | Progress summary, selected preview settings and cancellation                |
+| Export Saved         | File details and sharing entry                                              |
+| Share                | File details, inline availability feedback and completion route             |
+| Settings             | Four preference sheets, row spacing and system settings entry               |
+| AI Model Comparison  | Checkbox states, metrics and inline benchmark availability                  |

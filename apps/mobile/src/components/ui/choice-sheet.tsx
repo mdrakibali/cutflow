@@ -3,6 +3,7 @@ import { Pressable } from 'react-native';
 import { BottomSheet } from '@/components/ui/bottom-sheet';
 import { Copy } from '@/components/ui/copy';
 import { Icon } from '@/components/ui/icon';
+import { FOCUS_OUTLINE } from '@/constants/focus-outline';
 import type { ChoiceSheetProps } from '@/types/ui';
 import { classes } from '@/utils/classes';
 
@@ -21,10 +22,13 @@ export function ChoiceSheet<Choice extends string>({
             key={choice}
             accessibilityRole="radio"
             aria-checked={choice === selected}
-            onPress={() => dismiss(() => onChange(choice))}
+            onPress={() => {
+              if (dismiss()) onChange(choice);
+            }}
             className={classes(
               'min-h-12 flex-row items-center justify-between gap-3 active:opacity-55',
               index < choices.length - 1 && 'border-b border-b-divider',
+              FOCUS_OUTLINE,
             )}
           >
             <Copy variant="label">{choice}</Copy>
