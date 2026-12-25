@@ -35,7 +35,8 @@ Native React Native requests do not require browser CORS. For local browser tool
 | `npm run format:check`                          | Verify Prettier formatting                                            |
 | `npm run typecheck`                             | Check TypeScript across workspaces                                    |
 | `npm run test`                                  | Run backend tests with Vitest in the local Workers runtime            |
-| `npm run check`                                 | Run lint, typecheck, and tests                                        |
+| `npm run check:architecture`                    | Check source length and mobile module boundaries                      |
+| `npm run check`                                 | Run architecture, lint, typecheck, and tests                          |
 | `npm run build:api`                             | Validate and bundle the Worker locally with Wrangler's dry-run option |
 | `npm run config -w @cutflow/mobile`             | Resolve and inspect public Expo configuration                         |
 | `npm run check:dependencies -w @cutflow/mobile` | Check dependency versions against the installed Expo SDK              |

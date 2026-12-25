@@ -4,7 +4,7 @@ Cutflow is an AI-powered mobile video editor for Android and iOS. Phase 01 estab
 
 ## Start here
 
-1. Inspect the working tree and branch. Read the [README](README.md), active [phase report](docs/phases/phase-01-foundation.md), and the relevant sections of the [architecture](docs/architecture.md).
+1. Inspect the working tree and branch. Read the [README](README.md), the active phase report for the approved work, and the relevant sections of the [architecture](docs/architecture.md).
 2. Read [coding standards](.agents/rules/coding-standards.md) and [workflow](.agents/rules/workflow.md) for every implementation task. Load additional rules and skills according to the affected area.
 3. Identify workspace ownership, contracts, and acceptance checks before editing. Update the relevant docs and record observed results at handoff.
 
@@ -20,8 +20,10 @@ Cutflow is an AI-powered mobile video editor for Android and iOS. Phase 01 estab
 
 - `apps/mobile` owns Expo Router and user experience. `apps/api` owns the Hono HTTP API and future media job orchestration. Keep FFmpeg rendering in separate compute.
 - Use only declared workspace exports. Put wire types, route constants, and portable runtime guards in `@cutflow/contracts`. Share TypeScript settings through `@cutflow/typescript-config`.
-- Use strict TypeScript, explicit type imports, kebab-case filenames, and named exports where framework conventions permit. Validate data at HTTP and client JSON boundaries. Run root ESLint and Prettier.
+- Use strict TypeScript, explicit type imports, kebab-case filenames, and named exports where framework conventions permit. Validate data at HTTP and client JSON boundaries. Keep manually maintained source files within 250 physical lines. Run the root architecture, ESLint, and Prettier checks.
 - Treat every `EXPO_PUBLIC_*` variable as public. Keep credentials and raw media out of Git, mobile code, and logs. Keep real local environment files ignored and track safe examples.
+
+For mobile work, follow the [mobile rules](.agents/rules/mobile.md) and [mobile architecture](docs/mobile-architecture.md). They govern NativeWind styling, component ownership and direct imports.
 
 ## Skill routing
 
