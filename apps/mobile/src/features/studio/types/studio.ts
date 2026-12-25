@@ -31,5 +31,6 @@ export type ProjectActionsSheetProps = {
   onClose: () => void;
   onOpen: () => void;
   onRename: (name: string) => void;
+  onDuplicate: () => void;
   onDelete: () => void;
 };

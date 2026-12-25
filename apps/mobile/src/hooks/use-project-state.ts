@@ -6,7 +6,21 @@ import {
   persistPreferences,
   persistWelcome,
 } from '@/services/preferences-storage';
-import type { Caption, CaptionStyle, Clip, Preferences, Project } from '@/types/project';
+import { loadProjectsSnapshot, persistProjectsSnapshot } from '@/services/project-storage';
+import type {
+  Caption,
+  CaptionStyle,
+  Clip,
+  ExportOptions,
+  Preferences,
+  Project,
+} from '@/types/project';
+import {
+  PROJECT_SCHEMA_VERSION,
+  buildExportFilename,
+  createLocalProject,
+  duplicateLocalProject,
+} from '@/utils/project-operations';
 
 export function useProjectState() {
   const [ready, setReady] = useState(false);
@@ -14,61 +28,116 @@ export function useProjectState() {
   const [projects, setProjects] = useState<Project[]>([]);
   const [activeId, setActiveId] = useState<string>();
   const [preferences, setPreferences] = useState(DEFAULT_PREFERENCES);
-  const [captions, setCaptions] = useState<Record<string, Caption[]>>({});
-  const [captionStyles, setCaptionStyles] = useState<Record<string, CaptionStyle>>({});
+  const [storageError, setStorageError] = useState<string>();
 
   useEffect(() => {
-    let active = true;
-    void loadPreferences(
-      (seen) => {
-        if (active) setWelcomed(seen);
-      },
-      (value) => {
-        if (active) setPreferences(value);
-      },
-    )
-      .catch(() => undefined)
+    let mounted = true;
+    void Promise.all([
+      loadPreferences(
+        (seen) => {
+          if (mounted) setWelcomed(seen);
+        },
+        (value) => {
+          if (mounted) setPreferences(value);
+        },
+      ),
+      loadProjectsSnapshot(),
+    ])
+      .then(([, snapshot]) => {
+        if (!mounted) return;
+        setProjects(snapshot.projects);
+        setActiveId(snapshot.activeId);
+      })
+      .catch(() => {
+        if (mounted) {
+          setStorageError('Saved projects could not be loaded on this device.');
+        }
+      })
       .finally(() => {
-        if (active) setReady(true);
+        if (mounted) setReady(true);
       });
     return () => {
-      active = false;
+      mounted = false;
     };
   }, []);
+
+  function commitProjects(next: Project[], nextActiveId?: string) {
+    setProjects(next);
+    setActiveId(nextActiveId);
+    setStorageError(undefined);
+    void persistProjectsSnapshot({
+      schemaVersion: PROJECT_SCHEMA_VERSION,
+      projects: next,
+      activeId: nextActiveId,
+    }).catch(() => {
+      setStorageError('Project changes could not be saved locally.');
+    });
+  }
 
   function completeWelcome() {
     setWelcomed(true);
     void persistWelcome().catch(() => undefined);
   }
 
+  function selectProject(id: string) {
+    commitProjects(projects, id);
+  }
+
   function createProject(clips: Clip[]) {
     if (clips.length === 0) return;
-    const id = `project-${Date.now()}`;
-    const name = clips[0]?.name || 'New project';
-    setProjects((current) => [
-      {
-        id,
-        name,
-        clips: clips.map((clip, index) => ({ ...clip, role: index === 0 ? 'Main' : clip.role })),
-      },
-      ...current,
-    ]);
-    setActiveId(id);
+    const project = createLocalProject(clips, preferences.export);
+    commitProjects([project, ...projects], project.id);
+  }
+
+  function duplicateProject(id: string) {
+    const source = projects.find((project) => project.id === id);
+    if (!source) return;
+    const copy = duplicateLocalProject(source);
+    commitProjects([copy, ...projects], copy.id);
   }
 
   function updateProject(project: Project) {
-    setProjects((current) => current.map((item) => (item.id === project.id ? project : item)));
+    const updated: Project = {
+      ...project,
+      schemaVersion: PROJECT_SCHEMA_VERSION,
+      updatedAt: Date.now(),
+      thumbnailUri:
+        project.thumbnailUri ?? project.clips.find((clip) => clip.kind === 'image')?.uri,
+    };
+    commitProjects(
+      projects.map((item) => (item.id === updated.id ? updated : item)),
+      activeId,
+    );
   }
 
   function renameProject(id: string, name: string) {
-    setProjects((current) => current.map((item) => (item.id === id ? { ...item, name } : item)));
+    const trimmed = name.trim();
+    if (!trimmed) return;
+    const now = Date.now();
+    commitProjects(
+      projects.map((item) =>
+        item.id === id
+          ? {
+              ...item,
+              name: trimmed,
+              updatedAt: now,
+              exportConfig: item.exportConfig
+                ? {
+                    ...item.exportConfig,
+                    filename: buildExportFilename(trimmed, item.exportConfig.fileType),
+                  }
+                : undefined,
+            }
+          : item,
+      ),
+      activeId,
+    );
   }
 
   function deleteProject(id: string) {
-    setProjects((current) => current.filter((item) => item.id !== id));
-    setActiveId((current) => (current === id ? undefined : current));
-    setCaptions(({ [id]: _removed, ...current }) => current);
-    setCaptionStyles(({ [id]: _removed, ...current }) => current);
+    const remaining = projects.filter((item) => item.id !== id);
+    const nextActive = activeId === id ? undefined : activeId;
+    commitProjects(remaining, nextActive);
   }
 
   function updatePreferences(next: Preferences) {
@@ -78,25 +147,60 @@ export function useProjectState() {
 
   function saveCaptions(items: Caption[], style: CaptionStyle) {
     if (!activeId) return;
-    setCaptions((current) => ({ ...current, [activeId]: items }));
-    setCaptionStyles((current) => ({ ...current, [activeId]: style }));
+    const now = Date.now();
+    commitProjects(
+      projects.map((item) =>
+        item.id === activeId
+          ? { ...item, captions: items, captionStyle: style, updatedAt: now }
+          : item,
+      ),
+      activeId,
+    );
   }
+
+  function saveProjectExportConfig(exportConfig: ExportOptions) {
+    if (!activeId) return;
+    const now = Date.now();
+    commitProjects(
+      projects.map((item) =>
+        item.id === activeId
+          ? {
+              ...item,
+              aspectRatio: exportConfig.ratio,
+              exportConfig: {
+                ...exportConfig,
+                filename:
+                  exportConfig.filename?.trim() ||
+                  buildExportFilename(item.name, exportConfig.fileType),
+              },
+              updatedAt: now,
+            }
+          : item,
+      ),
+      activeId,
+    );
+  }
+
+  const active = projects.find((project) => project.id === activeId);
 
   return {
     ready,
     welcomed,
+    storageError,
     completeWelcome,
     projects,
-    active: projects.find((project) => project.id === activeId),
-    selectProject: setActiveId,
+    active,
+    selectProject,
     createProject,
+    duplicateProject,
     updateProject,
     renameProject,
     deleteProject,
     preferences,
     updatePreferences,
     saveCaptions,
-    currentCaptions: activeId ? captions[activeId] : undefined,
-    currentCaptionStyle: activeId ? captionStyles[activeId] : undefined,
+    saveProjectExportConfig,
+    currentCaptions: active?.captions,
+    currentCaptionStyle: active?.captionStyle,
   };
 }

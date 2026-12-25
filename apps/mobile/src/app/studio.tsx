@@ -3,45 +3,58 @@ import { StudioAction } from '@/features/studio/components/studio-action';
 import { StudioTab } from '@/features/studio/components/studio-tab';
 import { RecentProject } from '@/features/studio/components/recent-project';
 import { ProjectActionsSheet } from '@/features/studio/components/project-actions-sheet';
+import {
+  PROJECT_LABEL_BY_SORT,
+  PROJECT_SORT_BY_LABEL,
+  PROJECT_SORT_OPTIONS,
+} from '@/features/studio/constants/project-sort-options';
+import type { ProjectSortLabel } from '@/features/studio/constants/project-sort-options';
 
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Pressable } from 'react-native';
+import { Pressable, TextInput } from 'react-native';
 
 import { Icon } from '@/components/ui/icon';
-
 import { MediaImage } from '@/components/ui/media-image';
 import { Action } from '@/components/ui/action';
+import { ChoiceSheet } from '@/components/ui/choice-sheet';
 import { Copy } from '@/components/ui/copy';
 import { ConfirmationDialog } from '@/components/ui/confirmation-dialog';
 import { Glass } from '@/components/ui/glass';
 import { IconAction } from '@/components/ui/icon-action';
-
 import { PressableText } from '@/components/ui/pressable-text';
 import { Row } from '@/components/ui/row';
 import { SectionTitle } from '@/components/ui/section-title';
 import { Screen } from '@/components/ui/screen';
 import { Wordmark } from '@/components/ui/wordmark';
+import { WorkflowNotice } from '@/components/ui/workflow-notice';
 import { DESIGN_ASSETS } from '@/constants/design-assets';
+import { COLORS } from '@/constants/design-tokens';
+import { FOCUS_OUTLINE } from '@/constants/focus-outline';
 import { useDesignReference } from '@/hooks/use-design-reference';
 import { REFERENCE_PROJECT } from '@/data/reference-project';
-
 import { durationLabel, projectDuration } from '@/utils/project-duration';
+import { filterAndSortProjects, formatRelativeDate } from '@/utils/project-operations';
 import { useProjects } from '@/hooks/use-projects';
-import type { Project } from '@/types/project';
+import type { Project, ProjectSort } from '@/types/project';
+import { classes } from '@/utils/classes';
 
 export default function StudioScreen() {
   const router = useRouter();
   const reference = useDesignReference();
   const { state } = useLocalSearchParams<ScreenStateParams>();
-  const { projects, selectProject, renameProject, deleteProject } = useProjects();
+  const { projects, storageError, selectProject, renameProject, duplicateProject, deleteProject } =
+    useProjects();
   const [viewAll, setViewAll] = useState(false);
+  const [query, setQuery] = useState('');
+  const [sort, setSort] = useState<ProjectSort>('updated');
+  const [choosingSort, setChoosingSort] = useState(false);
   const [actionProject, setActionProject] = useState<Project>();
   const [pendingDelete, setPendingDelete] = useState<Project>();
   const isReference = reference && state !== 'empty';
-  const items = isReference ? [REFERENCE_PROJECT] : projects;
+  const items = isReference ? [REFERENCE_PROJECT] : filterAndSortProjects(projects, query, sort);
   const latest = items[0];
-  const populated = Boolean(latest);
+  const populated = isReference || projects.length > 0;
   const showRecent = isReference || items.length > 1;
   const newProject = () => router.push('/media-permission');
   const record = () => router.push('/record');
@@ -85,6 +98,7 @@ export default function StudioScreen() {
       <Copy className="text-[32px] leading-[38px] mb-3" variant="title" accessibilityRole="header">
         Your studio
       </Copy>
+      {storageError ? <WorkflowNotice title="Storage">{storageError}</WorkflowNotice> : null}
       {populated ? (
         <>
           <Row className="items-stretch mb-4">
@@ -102,9 +116,25 @@ export default function StudioScreen() {
               </Glass>
             </Pressable>
           </Row>
+          {!isReference && projects.length > 1 ? (
+            <Row className="gap-2 mb-3">
+              <TextInput
+                className={classes(
+                  'flex-1 min-h-11 rounded-surface border border-input bg-white px-3 font-body text-sm text-ink focus:border-primary',
+                  FOCUS_OUTLINE,
+                )}
+                accessibilityLabel="Search projects"
+                placeholder="Search projects"
+                placeholderTextColor={COLORS.secondary}
+                value={query}
+                onChangeText={setQuery}
+              />
+              <PressableText label="Sort" onPress={() => setChoosingSort(true)} />
+            </Row>
+          ) : null}
           <SectionTitle
             detail={
-              isReference || items.length > 4 ? (
+              isReference || items.length > 3 ? (
                 <PressableText
                   label={viewAll ? 'Show less' : 'View all'}
                   onPress={() => setViewAll((current) => !current)}
@@ -123,7 +153,13 @@ export default function StudioScreen() {
               >
                 <MediaImage
                   className="aspect-[2.13] rounded-surface"
-                  source={isReference ? DESIGN_ASSETS.creatorWide : undefined}
+                  source={
+                    isReference
+                      ? DESIGN_ASSETS.creatorWide
+                      : latest.thumbnailUri
+                        ? { uri: latest.thumbnailUri }
+                        : undefined
+                  }
                   duration={durationLabel(projectDuration(latest.clips))}
                 />
               </Pressable>
@@ -137,7 +173,8 @@ export default function StudioScreen() {
                     {latest.name}
                   </Copy>
                   <Copy className="text-secondary" variant="caption">
-                    {latest.clips.length} clips · Draft
+                    {latest.clips.length} clips ·{' '}
+                    {isReference ? 'Draft' : formatRelativeDate(latest.updatedAt)}
                   </Copy>
                 </Pressable>
                 <IconAction
@@ -148,7 +185,11 @@ export default function StudioScreen() {
                 />
               </Row>
             </Glass>
-          ) : null}
+          ) : (
+            <WorkflowNotice title="No matching projects">
+              Try a different search term to find your saved projects.
+            </WorkflowNotice>
+          )}
           {showRecent ? (
             <>
               <SectionTitle>Recent projects</SectionTitle>
@@ -178,7 +219,8 @@ export default function StudioScreen() {
                         key={project.id}
                         name={project.name}
                         time={durationLabel(projectDuration(project.clips))}
-                        date="Draft"
+                        date={formatRelativeDate(project.updatedAt)}
+                        source={project.thumbnailUri ? { uri: project.thumbnailUri } : undefined}
                         onPress={() => openProject(project.id)}
                       />
                     ))
@@ -212,6 +254,15 @@ export default function StudioScreen() {
           />
         </>
       )}
+      {choosingSort ? (
+        <ChoiceSheet<ProjectSortLabel>
+          title="Sort projects"
+          choices={PROJECT_SORT_OPTIONS}
+          selected={PROJECT_LABEL_BY_SORT[sort]}
+          onChange={(label) => setSort(PROJECT_SORT_BY_LABEL[label])}
+          onClose={() => setChoosingSort(false)}
+        />
+      ) : null}
       {actionProject ? (
         <ProjectActionsSheet
           project={actionProject}
@@ -219,6 +270,7 @@ export default function StudioScreen() {
           onClose={() => setActionProject(undefined)}
           onOpen={() => openProject(actionProject.id)}
           onRename={(name) => renameProject(actionProject.id, name)}
+          onDuplicate={() => duplicateProject(actionProject.id)}
           onDelete={() => setPendingDelete(actionProject)}
         />
       ) : null}

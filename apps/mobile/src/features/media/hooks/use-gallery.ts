@@ -41,13 +41,21 @@ export function useGallery() {
     setPicking(true);
     setError(undefined);
     try {
-      const clips = await pickMedia(choice);
-      if (!clips) return;
+      const result = await pickMedia(choice);
+      if (!result) return;
+      if (result.permissionDenied) {
+        setError('Allow photo and video library access in device settings to import media.');
+        return;
+      }
+      if (result.rejected.length) {
+        setError(`Skipped unsupported media: ${result.rejected[0]}`);
+      }
+      if (!result.clips.length) return;
       setFilter(choice);
       setFootage((existing) => [
-        ...new Map([...existing, ...clips].map((clip) => [clip.id, clip])).values(),
+        ...new Map([...existing, ...result.clips].map((clip) => [clip.id, clip])).values(),
       ]);
-      setSelected((ids) => [...new Set([...ids, ...clips.map((clip) => clip.id)])]);
+      setSelected((ids) => [...new Set([...ids, ...result.clips.map((clip) => clip.id)])]);
     } catch {
       setError('Cutflow could not open the device library. Try again.');
     } finally {

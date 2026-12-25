@@ -15,6 +15,7 @@ export function ProjectActionsSheet({
   onClose,
   onOpen,
   onRename,
+  onDuplicate,
   onDelete,
 }: ProjectActionsSheetProps) {
   const [editing, setEditing] = useState(false);
@@ -66,6 +67,11 @@ export function ProjectActionsSheet({
                     label="Rename project"
                     kind="secondary"
                     onPress={() => setEditing(true)}
+                  />
+                  <Action
+                    label="Duplicate project"
+                    kind="secondary"
+                    onPress={() => dismiss(onDuplicate)}
                   />
                   <Action
                     label="Delete project"

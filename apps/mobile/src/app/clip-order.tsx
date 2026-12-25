@@ -1,5 +1,5 @@
 import { REFERENCE_IMAGES } from '@/features/media/data/reference-clip-images';
-import { ROLE_OPTIONS } from '@/features/media/constants/clip-roles';
+import { ClipActionsSheet } from '@/features/media/components/clip-actions-sheet';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
@@ -8,6 +8,7 @@ import { Icon } from '@/components/ui/icon';
 import { DeviceVideo } from '@/components/ui/device-video';
 import { MediaImage } from '@/components/ui/media-image';
 import { Action } from '@/components/ui/action';
+import { ConfirmationDialog } from '@/components/ui/confirmation-dialog';
 import { Copy } from '@/components/ui/copy';
 import { Glass } from '@/components/ui/glass';
 import { IconAction } from '@/components/ui/icon-action';
@@ -17,7 +18,6 @@ import { Row } from '@/components/ui/row';
 import { SectionTitle } from '@/components/ui/section-title';
 import { Screen } from '@/components/ui/screen';
 import { ScreenHeader } from '@/components/ui/screen-header';
-import { ChoiceSheet } from '@/components/ui/choice-sheet';
 import { DESIGN_ASSETS } from '@/constants/design-assets';
 import { useDesignReference } from '@/hooks/use-design-reference';
 import { REFERENCE_CLIPS, REFERENCE_PROJECT } from '@/data/reference-project';
@@ -33,6 +33,7 @@ export default function ClipOrderScreen() {
   const [referenceOrder, setReferenceOrder] = useState(REFERENCE_CLIPS);
   const [reordering, setReordering] = useState(false);
   const [menuClip, setMenuClip] = useState<Clip>();
+  const [pendingRemove, setPendingRemove] = useState<Clip>();
   const project = reference ? REFERENCE_PROJECT : active;
   const clips = reference ? referenceOrder : (active?.clips ?? []);
   const main = clips.find((clip) => clip.role === 'Main') ?? clips[0];
@@ -51,6 +52,18 @@ export default function ClipOrderScreen() {
         return clip;
       }),
     );
+  }
+
+  function renameClip(id: string, name: string) {
+    changeClips(clips.map((clip) => (clip.id === id ? { ...clip, name } : clip)));
+  }
+
+  function removeClip(id: string) {
+    const remaining = clips.filter((clip) => clip.id !== id);
+    if (remaining.length && !remaining.some((clip) => clip.role === 'Main') && remaining[0]) {
+      remaining[0] = { ...remaining[0], role: 'Main' };
+    }
+    changeClips(remaining);
   }
 
   function move(index: number, delta: number) {
@@ -89,7 +102,7 @@ export default function ClipOrderScreen() {
     >
       <ScreenHeader
         title={projectName}
-        subtitle="New project"
+        subtitle={reference ? 'New project' : `${clips.length} clips`}
         trailing={
           <Pressable
             accessibilityRole="button"
@@ -184,7 +197,7 @@ export default function ClipOrderScreen() {
               <Pill label={clip.role} mood={clip.role === 'Main' ? 'brand' : 'neutral'} />
               <IconAction
                 icon="more"
-                label={`Change role for ${clip.name}`}
+                label={`Actions for ${clip.name}`}
                 onPress={() => setMenuClip(clip)}
                 color={COLORS.secondary}
                 boxed={false}
@@ -223,12 +236,24 @@ export default function ClipOrderScreen() {
         </View>
       ) : null}
       {menuClip ? (
-        <ChoiceSheet<ClipRole>
-          title="Clip role"
-          choices={ROLE_OPTIONS}
-          selected={menuClip.role}
+        <ClipActionsSheet
+          clip={menuClip}
           onClose={() => setMenuClip(undefined)}
-          onChange={(role) => setRole(menuClip.id, role)}
+          onRoleChange={(role) => setRole(menuClip.id, role)}
+          onRename={(name) => renameClip(menuClip.id, name)}
+          onRemove={() => setPendingRemove(menuClip)}
+        />
+      ) : null}
+      {pendingRemove ? (
+        <ConfirmationDialog
+          title="Remove clip?"
+          message={`“${pendingRemove.name}” will be removed from this project. Your original media stays on your device.`}
+          confirmLabel="Remove clip"
+          onCancel={() => setPendingRemove(undefined)}
+          onConfirm={() => {
+            removeClip(pendingRemove.id);
+            setPendingRemove(undefined);
+          }}
         />
       ) : null}
     </Screen>

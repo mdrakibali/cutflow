@@ -23,6 +23,11 @@ import { useLeaveConfirmation } from '@/hooks/use-leave-confirmation';
 
 import { useProjects } from '@/hooks/use-projects';
 import type { CaptionStyle } from '@/types/project';
+import {
+  createEmptyCaption,
+  deleteCaptionById,
+  sortCaptions,
+} from '@/utils/caption-utils';
 
 export default function CaptionsScreen() {
   const router = useRouter();
@@ -45,7 +50,7 @@ export default function CaptionsScreen() {
 
   function done() {
     leave.allowLeave();
-    if (!reference && active) saveCaptions(captions, preset);
+    if (!reference && active) saveCaptions(sortCaptions(captions), preset);
     router.dismissTo({ pathname: '/timeline', params: reference ? { reference: 'v3' } : {} });
   }
 
@@ -173,6 +178,20 @@ export default function CaptionsScreen() {
                   )
                 }
               />
+              {!reference && active ? (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`Delete caption at ${caption.timestamp}`}
+                  hitSlop={6}
+                  onPress={() =>
+                    setCaptions((items) => deleteCaptionById(items, caption.id))
+                  }
+                >
+                  <Copy variant="caption" className="text-error">
+                    Remove
+                  </Copy>
+                </Pressable>
+              ) : null}
             </Row>
           ))}
           {!reference && !captions.length ? (
@@ -188,10 +207,10 @@ export default function CaptionsScreen() {
               kind="secondary"
               icon="plus"
               onPress={() => {
-                const id = `caption-${Date.now()}`;
-                setCaptions((items) => [...items, { id, timestamp: '00:00', text: '' }]);
-                setSelected(id);
-                setNewCaption(id);
+                const created = createEmptyCaption(captions);
+                setCaptions((items) => [...items, created]);
+                setSelected(created.id);
+                setNewCaption(created.id);
               }}
             />
           ) : null}

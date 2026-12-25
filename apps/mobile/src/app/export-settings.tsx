@@ -21,16 +21,32 @@ import { useDesignReference } from '@/hooks/use-design-reference';
 import { REFERENCE_PROJECT } from '@/data/reference-project';
 import { COLORS } from '@/constants/design-tokens';
 import { durationLabel, projectDuration } from '@/utils/project-duration';
+import { buildExportFilename } from '@/utils/project-operations';
 import { useProjects } from '@/hooks/use-projects';
+import type { ExportOptions } from '@/types/project';
 
 export default function ExportSettingsScreen() {
   const router = useRouter();
   const reference = useDesignReference();
-  const { active, preferences } = useProjects();
+  const { active, preferences, saveProjectExportConfig } = useProjects();
   const project = reference ? REFERENCE_PROJECT : active;
-  const [output, setOutput] = useState(preferences.export);
+  const initialOutput: ExportOptions = {
+    ...(project?.exportConfig ?? preferences.export),
+    quality: (project?.exportConfig ?? preferences.export).quality ?? 'High',
+  };
+  const [output, setOutput] = useState<ExportOptions>(initialOutput);
   const [showUnavailable, setShowUnavailable] = useState(false);
   const [field, setField] = useState<(typeof FIELDS)[number]>();
+  const outputFilename = buildExportFilename(project?.name ?? 'Cutflow video', output.fileType);
+
+  function applyOutput(next: ExportOptions) {
+    const withFilename: ExportOptions = {
+      ...next,
+      filename: buildExportFilename(project?.name ?? 'Cutflow video', next.fileType),
+    };
+    setOutput(withFilename);
+    if (!reference && active) saveProjectExportConfig(withFilename);
+  }
 
   function render() {
     if (reference) {
@@ -85,7 +101,7 @@ export default function ExportSettingsScreen() {
             <Pill className="self-start my-[3px]" label="20s removed" mood="success" />
           ) : null}
           <Copy className="text-secondary" variant="caption">
-            Estimated output · {output.fileType}
+            Estimated output · {outputFilename}
           </Copy>
         </View>
       </Glass>
@@ -94,7 +110,7 @@ export default function ExportSettingsScreen() {
         <SettingsRow
           key={item.key}
           label={item.label}
-          value={output[item.key]}
+          value={output[item.key] ?? 'High'}
           onPress={() => setField(item)}
           last={index === FIELDS.length - 1}
         />
@@ -108,7 +124,7 @@ export default function ExportSettingsScreen() {
               accessibilityRole="radio"
               aria-checked={selected}
               key={name}
-              onPress={() => setOutput((value) => ({ ...value, mode: name }))}
+              onPress={() => applyOutput({ ...output, mode: name })}
             >
               <Glass
                 className={classes(
@@ -143,8 +159,8 @@ export default function ExportSettingsScreen() {
         <ChoiceSheet
           title={field.label}
           choices={field.choices}
-          selected={output[field.key]}
-          onChange={(value) => setOutput((state) => ({ ...state, [field.key]: value }))}
+          selected={output[field.key] ?? 'High'}
+          onChange={(value) => applyOutput({ ...output, [field.key]: value })}
           onClose={() => setField(undefined)}
         />
       ) : null}

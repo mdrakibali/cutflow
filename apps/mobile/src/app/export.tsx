@@ -19,6 +19,7 @@ import { DESIGN_ASSETS } from '@/constants/design-assets';
 import { useDesignReference } from '@/hooks/use-design-reference';
 import { REFERENCE_PROJECT } from '@/data/reference-project';
 import { COLORS } from '@/constants/design-tokens';
+import { buildExportFilename } from '@/utils/project-operations';
 import type { ExportRouteParams } from '@/features/export/types/export-route-params';
 
 export default function ExportStatusScreen() {
@@ -82,7 +83,7 @@ export default function ExportStatusScreen() {
         </View>
         <Glass className="flex-row gap-3 p-3 items-center rounded-panel mb-3">
           <View className="flex-1 gap-[2px]">
-            <Copy variant="label">How AI works.{fileType === 'MOV' ? 'mov' : 'mp4'}</Copy>
+            <Copy variant="label">{buildExportFilename(REFERENCE_PROJECT.name, fileType)}</Copy>
             <Copy className="text-secondary" variant="caption">
               {resolution} · {frameRate ?? '30 fps'} · 01:43
             </Copy>

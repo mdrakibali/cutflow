@@ -17,6 +17,7 @@ import { useDesignReference } from '@/hooks/use-design-reference';
 import { REFERENCE_PROJECT } from '@/data/reference-project';
 import { COLORS } from '@/constants/design-tokens';
 import { FOCUS_OUTLINE } from '@/constants/focus-outline';
+import { buildExportFilename } from '@/utils/project-operations';
 import type { ExportRouteParams } from '@/features/export/types/export-route-params';
 import { classes } from '@/utils/classes';
 
@@ -76,7 +77,7 @@ export default function ShareScreen() {
           <Glass className="flex-row items-center gap-3 min-h-[78px] p-3 mb-3 rounded-panel">
             <IconTile icon="film" size={44} />
             <View className="flex-1 gap-[3px]">
-              <Copy variant="label">How AI works.{fileType === 'MOV' ? 'mov' : 'mp4'}</Copy>
+              <Copy variant="label">{buildExportFilename(REFERENCE_PROJECT.name, fileType)}</Copy>
               <Copy className="text-secondary" variant="small">
                 {resolution} · {frameRate} · 01:43
               </Copy>
