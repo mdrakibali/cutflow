@@ -4,20 +4,35 @@
     "slug": "cutflow",
     "scheme": "cutflow",
     "version": "0.1.0",
-    "platforms": [
-      "android",
-      "ios"
-    ],
+    "platforms": ["android", "ios"],
     "ios": {
       "bundleIdentifier": "com.cutflow.mobile"
     },
     "android": {
-      "package": "com.cutflow.mobile"
+      "package": "com.cutflow.mobile",
+      "softwareKeyboardLayoutMode": "resize"
     },
     "plugins": [
       "expo-router",
       "expo-font",
-      "expo-video"
-    ]
+      "expo-video",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow Cutflow to use the camera to record video.",
+          "microphonePermission": "Allow Cutflow to record sound with your video.",
+          "recordAudioAndroid": true
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow Cutflow to select media for your video project.",
+          "cameraPermission": "Allow Cutflow to use the camera to record video.",
+          "microphonePermission": "Allow Cutflow to record sound with your video."
+        }
+      ]
+    ],
+    "userInterfaceStyle": "light"
   }
 }
