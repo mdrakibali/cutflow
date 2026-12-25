@@ -1,14 +1,14 @@
 import type { ScreenStateParams } from '@/types/navigation';
-import { StudioAction } from '@/features/studio/components/studio-action';
+import { StudioEmptyState } from '@/features/studio/components/studio-empty-state';
+import { StudioRecentList } from '@/features/studio/components/studio-recent-list';
 import { StudioTab } from '@/features/studio/components/studio-tab';
-import { RecentProject } from '@/features/studio/components/recent-project';
 import { ProjectActionsSheet } from '@/features/studio/components/project-actions-sheet';
 import {
   PROJECT_LABEL_BY_SORT,
   PROJECT_SORT_BY_LABEL,
   PROJECT_SORT_OPTIONS,
 } from '@/features/studio/constants/project-sort-options';
-import type { ProjectSortLabel } from '@/features/studio/constants/project-sort-options';
+import type { ProjectSortLabel } from '@/features/studio/types/studio';
 
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
@@ -191,68 +191,16 @@ export default function StudioScreen() {
             </WorkflowNotice>
           )}
           {showRecent ? (
-            <>
-              <SectionTitle>Recent projects</SectionTitle>
-              <Row className="flex-wrap items-start gap-2">
-                {isReference ? (
-                  <>
-                    <RecentProject
-                      name="Studio setup"
-                      time="00:21"
-                      date="Yesterday"
-                      source={DESIGN_ASSETS.deskBRoll}
-                      onPress={() => openProject(REFERENCE_PROJECT.id)}
-                    />
-                    <RecentProject
-                      name="AI explainer"
-                      time="00:38"
-                      date="Dec 20"
-                      source={DESIGN_ASSETS.creatorPortrait}
-                      onPress={() => openProject(REFERENCE_PROJECT.id)}
-                    />
-                  </>
-                ) : (
-                  items
-                    .slice(1, viewAll ? undefined : 3)
-                    .map((project) => (
-                      <RecentProject
-                        key={project.id}
-                        name={project.name}
-                        time={durationLabel(projectDuration(project.clips))}
-                        date={formatRelativeDate(project.updatedAt)}
-                        source={project.thumbnailUri ? { uri: project.thumbnailUri } : undefined}
-                        onPress={() => openProject(project.id)}
-                      />
-                    ))
-                )}
-              </Row>
-            </>
+            <StudioRecentList
+              items={items}
+              isReference={isReference}
+              viewAll={viewAll}
+              onOpenProject={openProject}
+            />
           ) : null}
         </>
       ) : (
-        <>
-          <Glass className="min-h-73 items-center justify-center gap-3 p-5 mb-3">
-            <Glass className="w-[90px] h-[90px] rounded-card items-center justify-center mb-[2px]">
-              <Icon name="film" size={58} />
-            </Glass>
-            <Copy variant="heading">No projects yet</Copy>
-            <Copy className="text-secondary text-center max-w-[290px]" variant="small">
-              Create a project by importing your videos or record something new.
-            </Copy>
-          </Glass>
-          <StudioAction
-            title="New project"
-            subtitle="Import videos from your device"
-            icon="plus"
-            onPress={newProject}
-          />
-          <StudioAction
-            title="Record footage"
-            subtitle="Use your camera and teleprompter"
-            icon="camera"
-            onPress={record}
-          />
-        </>
+        <StudioEmptyState onNewProject={newProject} onRecord={record} />
       )}
       {choosingSort ? (
         <ChoiceSheet<ProjectSortLabel>

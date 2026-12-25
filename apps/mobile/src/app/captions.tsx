@@ -1,4 +1,5 @@
 import type { Tab } from '@/features/editor/types/caption-tab';
+import { CaptionPreview } from '@/features/editor/components/caption-preview';
 import { PRESETS, TABS } from '@/features/editor/constants/caption-options';
 import { TRANSCRIPT } from '@/features/editor/data/reference-transcript';
 import { classes } from '@/utils/classes';
@@ -6,8 +7,6 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 
-import { DeviceVideo } from '@/components/ui/device-video';
-import { MediaImage } from '@/components/ui/media-image';
 import { Action } from '@/components/ui/action';
 import { Copy } from '@/components/ui/copy';
 import { ConfirmationDialog } from '@/components/ui/confirmation-dialog';
@@ -17,17 +16,12 @@ import { SectionTitle } from '@/components/ui/section-title';
 import { Screen } from '@/components/ui/screen';
 import { ScreenHeader } from '@/components/ui/screen-header';
 import { WorkflowNotice } from '@/components/ui/workflow-notice';
-import { DESIGN_ASSETS } from '@/constants/design-assets';
 import { useDesignReference } from '@/hooks/use-design-reference';
 import { useLeaveConfirmation } from '@/hooks/use-leave-confirmation';
 
 import { useProjects } from '@/hooks/use-projects';
 import type { CaptionStyle } from '@/types/project';
-import {
-  createEmptyCaption,
-  deleteCaptionById,
-  sortCaptions,
-} from '@/utils/caption-utils';
+import { createEmptyCaption, deleteCaptionById, sortCaptions } from '@/utils/caption-utils';
 
 export default function CaptionsScreen() {
   const router = useRouter();
@@ -78,50 +72,7 @@ export default function CaptionsScreen() {
           </Pressable>
         }
       />
-      <Glass className="aspect-[1.6] items-center overflow-hidden rounded-panel">
-        {clip?.uri && clip.kind !== 'image' ? (
-          <DeviceVideo className="w-full h-full rounded-panel" uri={clip.uri} />
-        ) : (
-          <MediaImage
-            className="h-full aspect-[0.75] rounded-none"
-            source={
-              reference ? DESIGN_ASSETS.creatorPortrait : clip?.uri ? { uri: clip.uri } : undefined
-            }
-          />
-        )}
-        {current?.text ? (
-          <Glass
-            className="absolute bottom-4 min-w-[58%] max-w-[82%] px-2 py-[6px] rounded-[10px]"
-            frosted
-          >
-            {reference &&
-            current.id === 'highlight' &&
-            current.text === TRANSCRIPT[1]?.text &&
-            preset === 'Highlight' ? (
-              <>
-                <Copy className="text-center" variant="label">
-                  AI can help you
-                </Copy>
-                <Copy className="text-center font-emphasis text-[16px] text-primary">
-                  edit faster.
-                </Copy>
-              </>
-            ) : (
-              <Copy
-                className={classes(
-                  preset === 'Highlight' ? 'text-primary' : 'text-ink',
-                  'text-center',
-                  preset === 'Bold' && 'font-emphasis text-[16px]',
-                )}
-                variant="label"
-                numberOfLines={3}
-              >
-                {current.text}
-              </Copy>
-            )}
-          </Glass>
-        ) : null}
-      </Glass>
+      <CaptionPreview clip={clip} current={current} preset={preset} reference={reference} />
       <Glass className="flex-row p-[3px] gap-1 rounded-surface my-2">
         {TABS.map((item) => (
           <Pressable
@@ -183,9 +134,7 @@ export default function CaptionsScreen() {
                   accessibilityRole="button"
                   accessibilityLabel={`Delete caption at ${caption.timestamp}`}
                   hitSlop={6}
-                  onPress={() =>
-                    setCaptions((items) => deleteCaptionById(items, caption.id))
-                  }
+                  onPress={() => setCaptions((items) => deleteCaptionById(items, caption.id))}
                 >
                   <Copy variant="caption" className="text-error">
                     Remove

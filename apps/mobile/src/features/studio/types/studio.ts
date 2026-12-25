@@ -1,7 +1,22 @@
 import type { ImageSourcePropType } from 'react-native';
 
+import type { PROJECT_SORT_OPTIONS } from '@/features/studio/constants/project-sort-options';
 import type { Project } from '@/types/project';
 import type { IconName } from '@/types/ui';
+
+export type ProjectSortLabel = (typeof PROJECT_SORT_OPTIONS)[number];
+
+export type StudioEmptyStateProps = {
+  onNewProject: () => void;
+  onRecord: () => void;
+};
+
+export type StudioRecentListProps = {
+  items: readonly Project[];
+  isReference: boolean;
+  viewAll: boolean;
+  onOpenProject: (id: string) => void;
+};
 
 export type StudioActionProps = {
   title: string;

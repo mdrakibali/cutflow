@@ -1,3 +1,4 @@
+import type { ProjectSortLabel } from '@/features/studio/types/studio';
 import type { ProjectSort } from '@/types/project';
 
 export const PROJECT_SORT_OPTIONS = [
@@ -6,8 +7,6 @@ export const PROJECT_SORT_OPTIONS = [
   'Name (A–Z)',
   'Longest duration',
 ] as const;
-
-export type ProjectSortLabel = (typeof PROJECT_SORT_OPTIONS)[number];
 
 export const PROJECT_SORT_BY_LABEL: Record<ProjectSortLabel, ProjectSort> = {
   'Recently updated': 'updated',

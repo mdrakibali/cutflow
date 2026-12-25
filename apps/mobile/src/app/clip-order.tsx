@@ -1,5 +1,6 @@
 import { REFERENCE_IMAGES } from '@/features/media/data/reference-clip-images';
 import { ClipActionsSheet } from '@/features/media/components/clip-actions-sheet';
+import { useClipOrder } from '@/features/media/hooks/use-clip-order';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
@@ -20,61 +21,20 @@ import { Screen } from '@/components/ui/screen';
 import { ScreenHeader } from '@/components/ui/screen-header';
 import { DESIGN_ASSETS } from '@/constants/design-assets';
 import { useDesignReference } from '@/hooks/use-design-reference';
-import { REFERENCE_CLIPS, REFERENCE_PROJECT } from '@/data/reference-project';
+import { REFERENCE_CLIPS } from '@/data/reference-project';
 import { COLORS } from '@/constants/design-tokens';
 import { durationLabel, projectDuration } from '@/utils/project-duration';
-import { useProjects } from '@/hooks/use-projects';
-import type { Clip, ClipRole } from '@/types/project';
+import type { Clip } from '@/types/project';
 
 export default function ClipOrderScreen() {
   const router = useRouter();
   const reference = useDesignReference();
-  const { active, updateProject } = useProjects();
-  const [referenceOrder, setReferenceOrder] = useState(REFERENCE_CLIPS);
+  const { project, clips, setRole, renameClip, removeClip, move } = useClipOrder(reference);
   const [reordering, setReordering] = useState(false);
   const [menuClip, setMenuClip] = useState<Clip>();
   const [pendingRemove, setPendingRemove] = useState<Clip>();
-  const project = reference ? REFERENCE_PROJECT : active;
-  const clips = reference ? referenceOrder : (active?.clips ?? []);
   const main = clips.find((clip) => clip.role === 'Main') ?? clips[0];
   const projectName = project?.name ?? 'New project';
-
-  function changeClips(next: Clip[]) {
-    if (reference) setReferenceOrder(next);
-    else if (active) updateProject({ ...active, clips: next });
-  }
-
-  function setRole(id: string, role: ClipRole) {
-    changeClips(
-      clips.map((clip) => {
-        if (clip.id === id) return { ...clip, role };
-        if (role === 'Main' && clip.role === 'Main') return { ...clip, role: 'Retake' };
-        return clip;
-      }),
-    );
-  }
-
-  function renameClip(id: string, name: string) {
-    changeClips(clips.map((clip) => (clip.id === id ? { ...clip, name } : clip)));
-  }
-
-  function removeClip(id: string) {
-    const remaining = clips.filter((clip) => clip.id !== id);
-    if (remaining.length && !remaining.some((clip) => clip.role === 'Main') && remaining[0]) {
-      remaining[0] = { ...remaining[0], role: 'Main' };
-    }
-    changeClips(remaining);
-  }
-
-  function move(index: number, delta: number) {
-    const other = index + delta;
-    if (other < 0 || other >= clips.length) return;
-    const next = [...clips];
-    const item = next.splice(index, 1)[0];
-    if (!item) return;
-    next.splice(other, 0, item);
-    changeClips(next);
-  }
 
   function addClips() {
     router.push({

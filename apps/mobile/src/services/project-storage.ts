@@ -1,6 +1,13 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import type { Caption, CaptionStyle, Clip, ExportOptions, Project, ProjectSnapshot } from '@/types/project';
+import type {
+  Caption,
+  CaptionStyle,
+  Clip,
+  ExportOptions,
+  Project,
+  ProjectSnapshot,
+} from '@/types/project';
 import { PROJECT_SCHEMA_VERSION } from '@/utils/project-operations';
 
 const projectsKey = '@cutflow/projects-v1';
@@ -54,7 +61,10 @@ function isProject(value: unknown): value is Project {
   ) {
     return false;
   }
-  if (value.captions !== undefined && (!Array.isArray(value.captions) || !value.captions.every(isCaption))) {
+  if (
+    value.captions !== undefined &&
+    (!Array.isArray(value.captions) || !value.captions.every(isCaption))
+  ) {
     return false;
   }
   if (value.captionStyle !== undefined && !isCaptionStyle(value.captionStyle)) {
