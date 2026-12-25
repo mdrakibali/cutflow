@@ -10,11 +10,13 @@ import { useRouter } from 'expo-router';
 import { VideoView } from 'expo-video';
 
 import { useState } from 'react';
-import { Alert, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { Icon } from '@/components/ui/icon';
 
 import { MediaImage } from '@/components/ui/media-image';
+import { Action } from '@/components/ui/action';
+import { BottomSheet } from '@/components/ui/bottom-sheet';
 import { Copy } from '@/components/ui/copy';
 import { Glass } from '@/components/ui/glass';
 import { IconAction } from '@/components/ui/icon-action';
@@ -37,11 +39,13 @@ export default function TimelineScreen() {
   const project = reference ? REFERENCE_PROJECT : active;
   const [selected, setSelected] = useState(reference ? 1 : 0);
   const [activeTool, setActiveTool] = useState<TimelineTool>('Trim');
+  const [menu, setMenu] = useState<'trim' | 'actions'>();
   const [referencePlaying, setReferencePlaying] = useState(false);
   const [muted, setMuted] = useState(false);
   const activeClip = project?.clips[selected] ?? project?.clips[0];
   const validVideo = activeClip?.uri && activeClip.kind !== 'image' ? activeClip.uri : null;
   const { player, isPlaying, currentTime } = useTimelinePlayback(validVideo, muted);
+  const playing = reference ? referencePlaying : isPlaying;
   const total = reference ? 103_000 : projectDuration(project?.clips ?? []);
   const elapsed = reference
     ? selected * 18_000
@@ -54,6 +58,7 @@ export default function TimelineScreen() {
       router.push({ pathname: '/gallery', params: { ...params, mode: 'append' } });
     else if (label === 'Captions') router.push({ pathname: '/captions', params });
     else if (label === 'AI cuts') router.push({ pathname: '/compare', params });
+    else if (label === 'Trim') setMenu('trim');
     else if (label === 'Audio') {
       setPlaybackMuted(player, !muted);
       setMuted(!muted);
@@ -71,6 +76,7 @@ export default function TimelineScreen() {
           <Pressable
             accessibilityRole="button"
             onPress={() => router.push({ pathname: '/export-settings', params })}
+            hitSlop={7}
           >
             <Glass className="px-3 py-2 rounded-surface">
               <Copy variant="small">Export</Copy>
@@ -98,7 +104,9 @@ export default function TimelineScreen() {
             }
           />
         )}
-        <Pill className="absolute right-[10px] top-2" label="9:16" mood="neutral" />
+        {reference ? (
+          <Pill className="absolute right-[10px] top-2" label="9:16" mood="neutral" />
+        ) : null}
         {reference || currentCaptions?.[0]?.text ? (
           <Glass className="absolute bottom-2 min-w-[47%] max-w-[82%] p-3 rounded-[10px]" frosted>
             <Copy
@@ -107,6 +115,7 @@ export default function TimelineScreen() {
                 'text-center font-emphasis',
               )}
               variant="label"
+              numberOfLines={3}
             >
               {reference ? 'edit faster.' : currentCaptions?.[0]?.text}
             </Copy>
@@ -118,9 +127,9 @@ export default function TimelineScreen() {
           {durationLabel(elapsed)} / {durationLabel(total)}
         </Copy>
         <IconAction
-          className="w-[31px] h-[31px] rounded-pill bg-divider"
-          icon={reference ? (referencePlaying ? 'pause' : 'play') : isPlaying ? 'pause' : 'play'}
-          label={isPlaying ? 'Pause video' : 'Play video'}
+          className="w-[31px] h-[31px] rounded-pill bg-muted-surface"
+          icon={playing ? 'pause' : 'play'}
+          label={playing ? 'Pause video' : 'Play video'}
           onPress={() => {
             if (reference) setReferencePlaying((value) => !value);
             else if (isPlaying) player.pause();
@@ -130,7 +139,7 @@ export default function TimelineScreen() {
         />
         <Row className="flex-1 justify-end gap-[3px]">
           <IconAction
-            className="w-[31px] h-[31px] rounded-pill bg-divider"
+            className="w-[31px] h-[31px] rounded-pill bg-muted-surface"
             icon="back"
             label="Go to start"
             onPress={() => {
@@ -139,18 +148,10 @@ export default function TimelineScreen() {
             }}
           />
           <IconAction
-            className="w-[31px] h-[31px] rounded-pill bg-divider"
+            className="w-[31px] h-[31px] rounded-pill bg-muted-surface"
             icon="more"
             label="Timeline actions"
-            onPress={() =>
-              Alert.alert('Timeline', undefined, [
-                {
-                  text: 'Review AI cuts',
-                  onPress: () => router.push({ pathname: '/compare', params }),
-                },
-                { text: 'Cancel', style: 'cancel' },
-              ])
-            }
+            onPress={() => setMenu('actions')}
           />
         </Row>
       </Row>
@@ -180,6 +181,37 @@ export default function TimelineScreen() {
           <Icon name="chevronRight" />
         </Glass>
       </Pressable>
+      {menu ? (
+        <BottomSheet
+          title={menu === 'trim' ? 'Trim' : 'Timeline actions'}
+          onClose={() => setMenu(undefined)}
+        >
+          {(dismiss) => (
+            <View className="gap-2 pt-2">
+              {menu === 'trim' ? (
+                <>
+                  <Copy className="text-secondary">
+                    Manual trimming is unavailable. You can change clip order in your project.
+                  </Copy>
+                  <Action
+                    label="Open clip order"
+                    kind="secondary"
+                    onPress={() =>
+                      dismiss(() => router.dismissTo({ pathname: '/clip-order', params }))
+                    }
+                  />
+                </>
+              ) : (
+                <Action
+                  label="Review AI cuts"
+                  kind="secondary"
+                  onPress={() => dismiss(() => router.push({ pathname: '/compare', params }))}
+                />
+              )}
+            </View>
+          )}
+        </BottomSheet>
+      ) : null}
     </Screen>
   );
 }

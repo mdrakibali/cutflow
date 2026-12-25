@@ -18,6 +18,7 @@ export function Screen({
     <ScrollView
       contentContainerClassName={contentClassName}
       keyboardShouldPersistTaps="handled"
+      keyboardDismissMode={keyboard ? 'on-drag' : 'none'}
       showsVerticalScrollIndicator={false}
     >
       {children}

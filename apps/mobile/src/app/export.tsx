@@ -28,6 +28,7 @@ export default function ExportStatusScreen() {
     state,
     resolution = '1080p',
     fileType = 'MP4',
+    frameRate,
     mode = 'On-device',
   } = useLocalSearchParams<ExportRouteParams>();
   const complete = reference && state === 'complete';
@@ -42,7 +43,7 @@ export default function ExportStatusScreen() {
           />
         }
       >
-        <ScreenHeader title="Export video" />
+        <ScreenHeader title="Export video" backFallback="/export-settings" />
         <WorkflowNotice title="Rendering unavailable">
           Video rendering is not connected in this version.
         </WorkflowNotice>
@@ -59,7 +60,10 @@ export default function ExportStatusScreen() {
           />
         }
       >
-        <ScreenHeader title="Export complete" />
+        <ScreenHeader
+          title="Export complete"
+          backFallback={{ pathname: '/studio', params: { reference: 'v3' } }}
+        />
         <Glass className="aspect-[1.06] items-center justify-center rounded-panel">
           <MediaImage
             className="w-[61%] h-[92%] rounded-surface"
@@ -74,13 +78,13 @@ export default function ExportStatusScreen() {
           <Copy className="text-secondary" variant="label">
             Video saved to your gallery
           </Copy>
-          <Pill className="bg-divider mt-[3px]" label="SAVED TO DEVICE" mood="neutral" />
+          <Pill className="bg-muted-surface mt-[3px]" label="SAVED TO DEVICE" mood="neutral" />
         </View>
         <Glass className="flex-row gap-3 p-3 items-center rounded-panel mb-3">
           <View className="flex-1 gap-[2px]">
-            <Copy variant="label">How AI works.mp4</Copy>
+            <Copy variant="label">How AI works.{fileType === 'MOV' ? 'mov' : 'mp4'}</Copy>
             <Copy className="text-secondary" variant="caption">
-              1080p · 30 fps · 01:43
+              {resolution} · {frameRate ?? '30 fps'} · 01:43
             </Copy>
           </View>
           <Icon name="check" color={COLORS.success} size={24} />
@@ -89,7 +93,12 @@ export default function ExportStatusScreen() {
           label="Share video"
           icon="share"
           kind="secondary"
-          onPress={() => router.push({ pathname: '/share', params: { reference: 'v3' } })}
+          onPress={() =>
+            router.push({
+              pathname: '/share',
+              params: { reference: 'v3', resolution, fileType, frameRate },
+            })
+          }
         />
       </Screen>
     );
@@ -110,7 +119,11 @@ export default function ExportStatusScreen() {
         </Pressable>
       }
     >
-      <ScreenHeader title="Rendering video" subtitle={REFERENCE_PROJECT.name} />
+      <ScreenHeader
+        title="Rendering video"
+        subtitle={REFERENCE_PROJECT.name}
+        backFallback={{ pathname: '/export-settings', params: { reference: 'v3' } }}
+      />
       <Glass className="aspect-[1.42] items-center justify-center mb-4 rounded-panel">
         <MediaImage
           className="w-[45%] h-[90%] rounded-surface"
@@ -129,6 +142,7 @@ export default function ExportStatusScreen() {
       <Progress value={68} height={7} />
       <Copy className="text-secondary my-3" variant="small">
         {mode} · {resolution} · {fileType}
+        {frameRate ? ` · ${frameRate}` : ''}
       </Copy>
       <JobSteps steps={RENDER_STEPS} />
       <View className="mt-2">

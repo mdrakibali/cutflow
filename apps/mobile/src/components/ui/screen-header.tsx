@@ -12,12 +12,13 @@ export function ScreenHeader({
   trailing,
   back = true,
   onBack,
+  backFallback = '/studio',
 }: ScreenHeaderProps) {
   const router = useRouter();
   function goBack() {
     if (onBack) onBack();
     else if (router.canGoBack()) router.back();
-    else router.replace('/studio');
+    else router.replace(backFallback);
   }
   return (
     <Row className="mb-4 min-h-[46px] gap-[10px]">
@@ -31,7 +32,12 @@ export function ScreenHeader({
         />
       ) : null}
       <View className="flex-1 gap-[2px]">
-        <Copy variant="heading" accessibilityRole="header" className="text-[20px] leading-6">
+        <Copy
+          variant="heading"
+          accessibilityRole="header"
+          className="text-[20px] leading-6"
+          numberOfLines={2}
+        >
           {title}
         </Copy>
         {subtitle ? (

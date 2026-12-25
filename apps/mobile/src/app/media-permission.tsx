@@ -63,7 +63,7 @@ export default function MediaPermissionScreen() {
             </Copy>
           </View>
         </Row>
-        <View className="h-[1px] bg-divider" />
+        <View className="border-b border-b-divider" />
         <Row className="min-h-19 gap-3">
           <IconTile icon="lock" size={39} />
           <View className="flex-1 gap-[3px]">

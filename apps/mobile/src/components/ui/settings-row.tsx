@@ -5,6 +5,7 @@ import { Icon } from '@/components/ui/icon';
 import { IconTile } from '@/components/ui/icon-tile';
 import { Row } from '@/components/ui/row';
 import { COLORS } from '@/constants/design-tokens';
+import { FOCUS_OUTLINE } from '@/constants/focus-outline';
 import type { SettingsRowProps } from '@/types/ui';
 import { classes } from '@/utils/classes';
 
@@ -46,7 +47,7 @@ export function SettingsRow({
     <Pressable
       accessibilityRole="button"
       onPress={onPress}
-      className={classes(border, 'active:opacity-55')}
+      className={classes(border, 'active:opacity-55', FOCUS_OUTLINE)}
     >
       {contents}
     </Pressable>

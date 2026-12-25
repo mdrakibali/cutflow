@@ -1,6 +1,5 @@
-import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useState } from 'react';
-import { Alert } from 'react-native';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
+import { useCallback, useRef, useState } from 'react';
 
 import { REFERENCE_FOOTAGE } from '@/features/media/data/reference-gallery';
 import { pickMedia } from '@/features/media/services/device-library';
@@ -21,6 +20,14 @@ export function useGallery() {
     reference ? REFERENCE_FOOTAGE.slice(0, 3).map(({ id }) => id) : [],
   );
   const [picking, setPicking] = useState(false);
+  const [error, setError] = useState<string>();
+  const pickingRef = useRef(false);
+  const submitted = useRef(false);
+  useFocusEffect(
+    useCallback(() => {
+      submitted.current = false;
+    }, []),
+  );
   const selectedClips = selected.flatMap((id) => footage.filter((clip) => clip.id === id));
   const visible = footage.filter(
     (clip) =>
@@ -28,37 +35,47 @@ export function useGallery() {
       (filter === 'Photos' ? clip.kind === 'image' : clip.kind !== 'image'),
   );
 
-  async function chooseFromDevice() {
-    if (picking) return;
+  async function chooseFromDevice(choice: Filter) {
+    if (pickingRef.current) return;
+    pickingRef.current = true;
     setPicking(true);
+    setError(undefined);
     try {
-      const clips = await pickMedia(filter);
+      const clips = await pickMedia(choice);
       if (!clips) return;
+      setFilter(choice);
       setFootage((existing) => [
         ...new Map([...existing, ...clips].map((clip) => [clip.id, clip])).values(),
       ]);
       setSelected((ids) => [...new Set([...ids, ...clips.map((clip) => clip.id)])]);
     } catch {
-      Alert.alert('Media unavailable', 'Cutflow could not open the device library. Try again.');
+      setError('Cutflow could not open the device library. Try again.');
     } finally {
+      pickingRef.current = false;
       setPicking(false);
     }
   }
 
   function addClips() {
+    if (pickingRef.current || submitted.current || !selectedClips.length) return;
+    submitted.current = true;
     if (reference && selectedClips.every((clip) => !clip.uri)) {
       router.push({ pathname: '/clip-order', params: { reference: 'v3' } });
       return;
     }
     const localClips = selectedClips.filter((clip) => clip.uri);
-    if (!localClips.length) return;
+    if (!localClips.length) {
+      submitted.current = false;
+      return;
+    }
     if (mode === 'append' && active) {
       const existing = new Set(active.clips.map((clip) => clip.id));
       updateProject({
         ...active,
         clips: [...active.clips, ...localClips.filter((clip) => !existing.has(clip.id))],
       });
-      router.back();
+      if (router.canGoBack()) router.back();
+      else router.replace('/clip-order');
       return;
     }
     createProject(localClips);
@@ -79,6 +96,7 @@ export function useGallery() {
     selectedClips,
     visible,
     picking,
+    error,
     chooseFromDevice,
     addClips,
     toggle,

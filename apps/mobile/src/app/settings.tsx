@@ -2,7 +2,7 @@ import type { PreferenceKey } from '@/features/settings/types/preferences';
 import { PREFERENCE_CHOICES } from '@/features/settings/constants/preference-choices';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Linking, View } from 'react-native';
+import { Linking, View } from 'react-native';
 
 import { SectionTitle } from '@/components/ui/section-title';
 import { Screen } from '@/components/ui/screen';
@@ -19,6 +19,7 @@ export default function SettingsScreen() {
   const reference = useDesignReference();
   const { preferences, updatePreferences } = useProjects();
   const [choice, setChoice] = useState<PreferenceKey>();
+  const [permissionsHelp, setPermissionsHelp] = useState(false);
   const output = preferences.export;
   const exportLabel = `${output.resolution} · ${output.fileType} · ${output.frameRate}`;
   const selected = {
@@ -46,13 +47,11 @@ export default function SettingsScreen() {
   }
 
   async function openPermissions() {
+    setPermissionsHelp(false);
     try {
       await Linking.openSettings();
     } catch {
-      Alert.alert(
-        'Media permissions',
-        'Manage Cutflow’s photo and video permissions in your device settings.',
-      );
+      setPermissionsHelp(true);
     }
   }
 
@@ -115,6 +114,11 @@ export default function SettingsScreen() {
         onPress={() => void openPermissions()}
         last
       />
+      {permissionsHelp ? (
+        <WorkflowNotice title="Media permissions">
+          Manage Cutflow’s photo and video permissions in your device settings.
+        </WorkflowNotice>
+      ) : null}
       <View className="mt-4">
         <WorkflowNotice title="Original footage stays unchanged">
           Cloud processing requires your selection.

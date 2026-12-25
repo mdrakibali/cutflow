@@ -11,6 +11,7 @@ import { Screen } from '@/components/ui/screen';
 import { ScreenHeader } from '@/components/ui/screen-header';
 import { ChoiceSheet } from '@/components/ui/choice-sheet';
 import { SettingsRow } from '@/components/ui/settings-row';
+import { WorkflowNotice } from '@/components/ui/workflow-notice';
 import { ProjectSummary } from '@/components/ui/project-summary';
 import { DESIGN_ASSETS } from '@/constants/design-assets';
 import { useDesignReference } from '@/hooks/use-design-reference';
@@ -36,6 +37,7 @@ export default function AutoEditsScreen() {
     strength: 'Balanced',
   });
   const [option, setOption] = useState<(typeof OPTIONS)[number]>();
+  const [showUnavailable, setShowUnavailable] = useState(false);
   const count = project?.clips.length ?? 0;
   return (
     <Screen
@@ -44,20 +46,28 @@ export default function AutoEditsScreen() {
           <Action
             label="Analyze footage"
             disabled={!count}
-            onPress={() =>
-              router.push({
-                pathname: '/analysis',
-                params: reference ? { reference: 'v3' } : { state: 'interrupted' },
-              })
-            }
+            onPress={() => {
+              if (reference) router.push({ pathname: '/analysis', params: { reference: 'v3' } });
+              else setShowUnavailable(true);
+            }}
           />
-          <Copy className="text-secondary text-center" variant="caption">
-            Original source videos stay unchanged
-          </Copy>
+          {showUnavailable ? (
+            <WorkflowNotice title="Analysis unavailable">
+              AI processing is not connected. Your footage is still available in the project.
+            </WorkflowNotice>
+          ) : (
+            <Copy className="text-secondary text-center" variant="caption">
+              Original source videos stay unchanged
+            </Copy>
+          )}
         </>
       }
     >
-      <ScreenHeader title="AI clean up" subtitle={project?.name} />
+      <ScreenHeader
+        title="AI clean up"
+        subtitle={project?.name}
+        backFallback={{ pathname: '/clip-order', params: reference ? { reference: 'v3' } : {} }}
+      />
       <ProjectSummary
         title={`${count} clips ready`}
         subtitle={`${durationLabel(projectDuration(project?.clips ?? []))} · Audio-first analysis`}

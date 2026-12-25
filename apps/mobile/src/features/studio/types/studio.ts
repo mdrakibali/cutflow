@@ -1,5 +1,6 @@
 import type { ImageSourcePropType } from 'react-native';
 
+import type { Project } from '@/types/project';
 import type { IconName } from '@/types/ui';
 
 export type StudioActionProps = {
@@ -22,4 +23,13 @@ export type RecentProjectProps = {
   date: string;
   source?: ImageSourcePropType;
   onPress: () => void;
+};
+
+export type ProjectActionsSheetProps = {
+  project: Project;
+  reference: boolean;
+  onClose: () => void;
+  onOpen: () => void;
+  onRename: (name: string) => void;
+  onDelete: () => void;
 };

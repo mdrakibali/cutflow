@@ -4,18 +4,12 @@ import { FrostedBlur } from '@/components/ui/frosted-blur';
 import type { GlassProps } from '@/types/ui';
 import { classes } from '@/utils/classes';
 
-export function Glass({
-  children,
-  className,
-  frosted = false,
-  blurTarget,
-  raised = true,
-}: GlassProps) {
+export function Glass({ children, className, frosted = false, blurTarget }: GlassProps) {
   return (
     <View
       className={classes(
-        'rounded-card border border-glass-edge bg-glass',
-        raised && 'shadow-glass',
+        'rounded-card border bg-glass',
+        frosted ? 'border-glass-edge' : 'border-outline',
         className,
       )}
     >

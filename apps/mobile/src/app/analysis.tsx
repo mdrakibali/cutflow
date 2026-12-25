@@ -1,7 +1,7 @@
 import type { ScreenStateParams } from '@/types/navigation';
 import { ANALYSIS_STEPS } from '@/features/processing/data/reference-analysis';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Alert, View } from 'react-native';
+import { View } from 'react-native';
 
 import { MediaImage } from '@/components/ui/media-image';
 import { Action } from '@/components/ui/action';
@@ -32,8 +32,21 @@ export default function AnalysisScreen() {
   const reference = useDesignReference();
   const { active } = useProjects();
   const project = reference ? REFERENCE_PROJECT : active;
-  const interrupted = !reference || state === 'interrupted';
+  const interrupted = state === 'interrupted';
   const params = reference ? { reference: 'v3' } : {};
+
+  if (!reference) {
+    return (
+      <Screen
+        footer={<Action label="Back to project" onPress={() => router.dismissTo('/clip-order')} />}
+      >
+        <ScreenHeader title="Analysis" subtitle={project?.name} backFallback="/clip-order" />
+        <WorkflowNotice title="Analysis unavailable">
+          AI processing is not connected. Your original footage stays in your project.
+        </WorkflowNotice>
+      </Screen>
+    );
+  }
 
   if (interrupted)
     return (
@@ -42,14 +55,7 @@ export default function AnalysisScreen() {
           <>
             <Action
               label="Retry analysis"
-              onPress={() =>
-                reference
-                  ? router.replace({ pathname: '/analysis', params })
-                  : Alert.alert(
-                      'Analysis unavailable',
-                      'AI processing is not connected in this version. Your clips are still available in your project.',
-                    )
-              }
+              onPress={() => router.replace({ pathname: '/analysis', params })}
             />
             <View className="items-center py-[6px]">
               <PressableText
@@ -61,7 +67,11 @@ export default function AnalysisScreen() {
           </>
         }
       >
-        <ScreenHeader title="Analysis paused" subtitle={project?.name} />
+        <ScreenHeader
+          title="Analysis paused"
+          subtitle={project?.name}
+          backFallback={{ pathname: '/clip-order', params }}
+        />
         <Glass className="min-h-60 items-center justify-center gap-3 p-5 rounded-panel">
           <IconTile
             icon="info"
@@ -74,9 +84,7 @@ export default function AnalysisScreen() {
             Couldn’t finish analysis
           </Copy>
           <Copy className="text-secondary text-center" variant="small">
-            {reference
-              ? 'Check your internet connection and try again.'
-              : 'AI analysis is unavailable in this version.'}
+            Check your internet connection and try again.
           </Copy>
         </Glass>
         <View className="gap-3 mt-3">
@@ -113,7 +121,11 @@ export default function AnalysisScreen() {
         </>
       }
     >
-      <ScreenHeader title="Analyzing" subtitle={project?.name} />
+      <ScreenHeader
+        title="Analyzing"
+        subtitle={project?.name}
+        backFallback={{ pathname: '/auto-edits', params }}
+      />
       <Glass className="aspect-[1.52] items-center justify-center mb-4">
         <MediaImage className="aspect-[0.8] h-[89%]" source={DESIGN_ASSETS.creatorPortrait}>
           <View className="absolute top-[40%] w-full h-[2px] bg-primary-light" />

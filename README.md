@@ -39,4 +39,5 @@ Use `npm run check` for architecture, lint, type checking, and tests. Use `npm r
 - [Phase 01 completion report](docs/phases/phase-01-foundation.md)
 - [Phase 02 design implementation](docs/phases/phase-02-design.md)
 - [Phase 02.1 mobile architecture refactor](docs/phases/phase-02-1-mobile-architecture.md)
+- [Phase 02.2 mobile UI polish](docs/phases/phase-02-2-ui-polish.md)
 - [Project instructions](AGENTS.md)

@@ -94,8 +94,12 @@ export default function ClipOrderScreen() {
           <Pressable
             accessibilityRole="button"
             onPress={() =>
-              router.replace({ pathname: '/studio', params: reference ? { reference: 'v3' } : {} })
+              router.dismissTo({
+                pathname: '/studio',
+                params: reference ? { reference: 'v3' } : {},
+              })
             }
+            hitSlop={7}
           >
             <Glass className="rounded-surface py-2 px-5">
               <Copy variant="small">Save</Copy>
@@ -189,7 +193,7 @@ export default function ClipOrderScreen() {
           )}
         </Row>
       ))}
-      <Glass className="bg-lavender p-3 rounded-surface gap-[2px] my-2" raised={false}>
+      <Glass className="bg-lavender border-transparent p-3 rounded-surface gap-[2px] my-2">
         <Copy className="text-primary" variant="label">
           Keep = protected footage
         </Copy>

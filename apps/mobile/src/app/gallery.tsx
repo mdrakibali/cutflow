@@ -1,19 +1,23 @@
 import { FILTERS } from '@/features/media/constants/media-filters';
+import { MediaImportSheet } from '@/features/media/components/media-import-sheet';
 import { useGallery } from '@/features/media/hooks/use-gallery';
 import { galleryThumbnail } from '@/features/media/utils/gallery-thumbnail';
 import { classes } from '@/utils/classes';
 
+import { useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 
 import { MediaImage } from '@/components/ui/media-image';
 import { Action } from '@/components/ui/action';
 import { Copy } from '@/components/ui/copy';
+import { ConfirmationDialog } from '@/components/ui/confirmation-dialog';
 import { Glass } from '@/components/ui/glass';
 import { IconAction } from '@/components/ui/icon-action';
 import { Row } from '@/components/ui/row';
 import { SectionTitle } from '@/components/ui/section-title';
 import { Screen } from '@/components/ui/screen';
 import { ScreenHeader } from '@/components/ui/screen-header';
+import { WorkflowNotice } from '@/components/ui/workflow-notice';
 
 import { durationLabel, projectDuration } from '@/utils/project-duration';
 
@@ -26,11 +30,14 @@ export default function GalleryScreen() {
     selectedClips,
     visible,
     picking,
+    error,
     chooseFromDevice,
     addClips,
     toggle,
     clear,
   } = useGallery();
+  const [importing, setImporting] = useState(false);
+  const [confirmClear, setConfirmClear] = useState(false);
   const videoOnly = selectedClips.every((clip) => clip.kind !== 'image');
   const count = selected.length;
   const itemLabel = videoOnly ? 'video' : 'item';
@@ -39,7 +46,7 @@ export default function GalleryScreen() {
       footer={
         <Action
           label={count ? `Add ${count} ${itemLabel}${count === 1 ? '' : 's'}` : 'Add videos'}
-          disabled={!count}
+          disabled={!count || picking}
           onPress={addClips}
         />
       }
@@ -50,8 +57,10 @@ export default function GalleryScreen() {
         trailing={
           <Pressable
             accessibilityRole="button"
-            onPress={() => void chooseFromDevice()}
+            onPress={() => setImporting(true)}
             disabled={picking}
+            accessibilityState={{ disabled: picking, busy: picking }}
+            hitSlop={6}
           >
             <Glass className="px-3 py-2 rounded-surface">
               <Copy variant="small">Albums</Copy>
@@ -63,7 +72,7 @@ export default function GalleryScreen() {
         {FILTERS.map((item) => (
           <Pressable
             className={classes(
-              'flex-1 min-h-10 items-center justify-center rounded-surface bg-white',
+              'flex-1 min-h-11 items-center justify-center rounded-surface bg-white',
               item === filter && 'bg-primary',
             )}
             key={item}
@@ -77,6 +86,7 @@ export default function GalleryScreen() {
           </Pressable>
         ))}
       </Row>
+      {error ? <WorkflowNotice title="Media unavailable">{error}</WorkflowNotice> : null}
       {visible.length ? (
         <View className="flex-row flex-wrap gap-x-[2%] gap-y-[9px] mb-3">
           {visible.map((clip) => {
@@ -124,10 +134,10 @@ export default function GalleryScreen() {
             Select the files you want to add to this project.
           </Copy>
           <Action
-            label="Open albums"
+            label={picking ? 'Opening library…' : 'Open albums'}
             kind="secondary"
             disabled={picking}
-            onPress={() => void chooseFromDevice()}
+            onPress={() => setImporting(true)}
           />
         </Glass>
       )}
@@ -157,15 +167,33 @@ export default function GalleryScreen() {
             <MediaImage className="w-17 h-17" source={galleryThumbnail(clip, reference)} />
           </Pressable>
         ))}
-        {reference && count ? (
+        {count ? (
           <IconAction
-            className="bg-divider rounded-pill"
+            className="bg-muted-surface rounded-pill"
             icon="more"
             label="Manage selected clips"
-            onPress={clear}
+            onPress={() => setConfirmClear(true)}
           />
         ) : null}
       </ScrollView>
+      {importing ? (
+        <MediaImportSheet
+          onChoose={(choice) => void chooseFromDevice(choice)}
+          onClose={() => setImporting(false)}
+        />
+      ) : null}
+      {confirmClear ? (
+        <ConfirmationDialog
+          title="Clear selection?"
+          message="Your media stays in the library. You can select it again."
+          confirmLabel="Clear selection"
+          onCancel={() => setConfirmClear(false)}
+          onConfirm={() => {
+            clear();
+            setConfirmClear(false);
+          }}
+        />
+      ) : null}
     </Screen>
   );
 }

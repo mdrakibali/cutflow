@@ -14,11 +14,13 @@ import { Icon } from '@/components/ui/icon';
 import { MediaImage } from '@/components/ui/media-image';
 import { Action } from '@/components/ui/action';
 import { Copy } from '@/components/ui/copy';
+import { ConfirmationDialog } from '@/components/ui/confirmation-dialog';
 import { Glass } from '@/components/ui/glass';
 import { Pill } from '@/components/ui/pill';
 import { Row } from '@/components/ui/row';
 import { Screen } from '@/components/ui/screen';
 import { ScreenHeader } from '@/components/ui/screen-header';
+import { WorkflowNotice } from '@/components/ui/workflow-notice';
 import { ChoiceSheet } from '@/components/ui/choice-sheet';
 import { DESIGN_ASSETS } from '@/constants/design-assets';
 import { useDesignReference } from '@/hooks/use-design-reference';
@@ -27,32 +29,52 @@ import { durationLabel } from '@/utils/project-duration';
 
 export default function RecordScreen() {
   const reference = useDesignReference();
+  const initialScript = reference ? 'What if AI could help you edit your videos in minutes?' : '';
+  const [script, setScript] = useState(initialScript);
   const {
     camera,
     focused,
     permission,
     recording,
+    pending,
+    stopping,
+    ready,
+    feedback,
+    openSettings,
+    cameraFailed,
+    confirmingDiscard,
+    keepRecording,
+    discardRecording,
     elapsed,
     muted,
     setMuted,
     setReady,
     startOrStop,
-  } = useRecording(reference);
+  } = useRecording(reference, script !== initialScript);
   const cameraSurface = useRef<ComponentRef<typeof View>>(null);
   const [scriptVisible, setScriptVisible] = useState(true);
-  const [script, setScript] = useState(
-    reference ? 'What if AI could help you edit your videos in minutes?' : '',
-  );
   const [resolution, setResolution] = useState<Resolution>('1080p');
   const [choosingResolution, setChoosingResolution] = useState(false);
   const activeRecording = reference || recording;
+  const disabled = !reference && (pending || stopping || (permission?.granted && !ready));
+  const needsSettings = !reference && permission?.canAskAgain === false && !permission.granted;
+  const recordLabel = stopping
+    ? 'Saving take…'
+    : activeRecording
+      ? 'Stop & use take'
+      : pending
+        ? 'Checking permissions…'
+        : permission?.granted && !ready
+          ? 'Preparing camera…'
+          : 'Start recording';
   return (
     <Screen
       keyboard
       footer={
         <Action
-          label={activeRecording ? 'Stop & use take' : 'Start recording'}
-          onPress={() => void startOrStop()}
+          label={needsSettings ? 'Open device settings' : recordLabel}
+          disabled={disabled}
+          onPress={() => void (needsSettings ? openSettings() : startOrStop())}
         />
       }
     >
@@ -60,7 +82,11 @@ export default function RecordScreen() {
         title="Record a take"
         subtitle="Main footage"
         trailing={
-          <Pill label={resolution} mood="neutral" onPress={() => setChoosingResolution(true)} />
+          <Pill
+            label={resolution}
+            mood="neutral"
+            onPress={recording || pending ? undefined : () => setChoosingResolution(true)}
+          />
         }
       />
       <View className="aspect-[0.73] max-h-130 rounded-panel overflow-hidden bg-lavender">
@@ -80,6 +106,7 @@ export default function RecordScreen() {
               mute={muted}
               videoQuality={resolution}
               onCameraReady={() => setReady(true)}
+              onMountError={cameraFailed}
             />
           </BlurSurface>
         ) : (
@@ -113,6 +140,7 @@ export default function RecordScreen() {
           </Glass>
         ) : null}
       </View>
+      {feedback ? <WorkflowNotice title="Camera">{feedback}</WorkflowNotice> : null}
       <Row className="justify-between px-6 pt-4">
         <Pressable
           className="min-w-[42px] gap-1 items-center"
@@ -129,7 +157,9 @@ export default function RecordScreen() {
           className="w-16 h-16 rounded-pill items-center justify-center bg-white"
           accessibilityRole="button"
           accessibilityLabel={activeRecording ? 'Stop recording' : 'Start recording'}
-          onPress={() => void startOrStop()}
+          accessibilityState={{ disabled, busy: pending || stopping }}
+          disabled={disabled}
+          onPress={() => void (needsSettings ? openSettings() : startOrStop())}
         >
           <View
             className={classes('w-9 h-9 rounded-pill bg-error', activeRecording && 'rounded-small')}
@@ -138,8 +168,8 @@ export default function RecordScreen() {
         <Pressable
           className="min-w-[42px] gap-1 items-center"
           accessibilityRole="button"
-          accessibilityState={{ disabled: recording, selected: !muted }}
-          disabled={recording}
+          accessibilityState={{ disabled: recording || pending, selected: !muted }}
+          disabled={recording || pending}
           onPress={() => setMuted((value) => !value)}
         >
           <Icon name={muted ? 'mute' : 'mic'} color={COLORS.text} size={26} />
@@ -155,6 +185,20 @@ export default function RecordScreen() {
           selected={resolution}
           onChange={setResolution}
           onClose={() => setChoosingResolution(false)}
+        />
+      ) : null}
+      {confirmingDiscard ? (
+        <ConfirmationDialog
+          title={recording ? 'Discard this recording?' : 'Discard the script?'}
+          message={
+            recording
+              ? 'The current take will be discarded. Saved clips stay in your project.'
+              : 'Your unsaved teleprompter edits will be lost.'
+          }
+          confirmLabel={recording ? 'Discard recording' : 'Discard script'}
+          cancelLabel={recording ? 'Keep recording' : 'Keep editing'}
+          onCancel={keepRecording}
+          onConfirm={discardRecording}
         />
       ) : null}
     </Screen>

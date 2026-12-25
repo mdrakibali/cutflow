@@ -1,7 +1,7 @@
 import { PROVIDERS, METRICS } from '@/features/settings/constants/model-options';
 import { classes } from '@/utils/classes';
 import { useState } from 'react';
-import { Alert, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { Icon } from '@/components/ui/icon';
 import { Action } from '@/components/ui/action';
@@ -11,6 +11,7 @@ import { Row } from '@/components/ui/row';
 import { SectionTitle } from '@/components/ui/section-title';
 import { Screen } from '@/components/ui/screen';
 import { ScreenHeader } from '@/components/ui/screen-header';
+import { WorkflowNotice } from '@/components/ui/workflow-notice';
 import { ProjectSummary } from '@/components/ui/project-summary';
 import { DESIGN_ASSETS } from '@/constants/design-assets';
 import { useDesignReference } from '@/hooks/use-design-reference';
@@ -20,6 +21,7 @@ import { durationLabel, projectDuration } from '@/utils/project-duration';
 import { useProjects } from '@/hooks/use-projects';
 
 export default function AiModelsScreen() {
+  const [showUnavailable, setShowUnavailable] = useState(false);
   const reference = useDesignReference();
   const { active, projects } = useProjects();
   const project = reference ? REFERENCE_PROJECT : (active ?? projects[0]);
@@ -31,16 +33,15 @@ export default function AiModelsScreen() {
         <Action
           label="Run comparison"
           disabled={!project || !selected.length}
-          onPress={() =>
-            Alert.alert(
-              'Comparison unavailable',
-              'Model benchmarks require a processing service and a reference transcript.',
-            )
-          }
+          onPress={() => setShowUnavailable(true)}
         />
       }
     >
-      <ScreenHeader title="Model comparison" subtitle="Choose your AI models" />
+      <ScreenHeader
+        title="Model comparison"
+        subtitle="Choose your AI models"
+        backFallback="/settings"
+      />
       <ProjectSummary
         title={project?.name ?? 'Choose an input video'}
         subtitle={
@@ -72,7 +73,7 @@ export default function AiModelsScreen() {
             >
               <View
                 className={classes(
-                  'w-[29px] h-[29px] rounded-[8px] items-center justify-center bg-divider',
+                  'w-[29px] h-[29px] rounded-[8px] items-center justify-center bg-muted-surface',
                   checked && 'bg-primary',
                 )}
               >
@@ -106,9 +107,15 @@ export default function AiModelsScreen() {
           </Glass>
         ))}
       </Row>
-      <Copy className="text-secondary" variant="small">
-        Choose models and compare speed, accuracy and API cost.
-      </Copy>
+      {showUnavailable ? (
+        <WorkflowNotice title="Comparison unavailable">
+          Model benchmarks require a processing service and a reference transcript.
+        </WorkflowNotice>
+      ) : (
+        <Copy className="text-secondary" variant="small">
+          Choose models and compare speed, accuracy and API cost.
+        </Copy>
+      )}
     </Screen>
   );
 }
