@@ -34,4 +34,4 @@ Use the rules in [mobile development](../.agents/rules/mobile.md) for component 
 
 ## Validation
 
-Run `npm run check:architecture` for source length, component boundaries, inline types, exports and static style checks. Run `npm run check` and `npm run format:check` before handoff. For styling changes, compare every affected state with its approved reference or the verified prior capture. Report native builds and native device runs separately.
+Run `npm run check:architecture` for the line limit, component boundaries, hook and type locations, cross-directory imports, re-exports, CSS location and inline style checks. Review each module's feature ownership and design token usage alongside the automated checks. Run `npm run check` and `npm run format:check` before handoff. For styling changes, compare every affected state with its approved reference or the verified prior capture. Report native builds and native device runs separately.

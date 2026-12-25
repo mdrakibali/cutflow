@@ -53,7 +53,7 @@ Figma MCP found zero prototype interactions on both screen boards. Route transit
 
 ## Design system and architecture
 
-The mobile workspace owns all Phase 02 routes, presentation, and local interactions. Thin Expo Router entries load screens from the owning feature. The shared UI provides `Screen`, `ScreenHeader`, `Glass`, `Copy`, gradient `Action`, icon tiles, pills, switches, progress bars, media previews, selection sheets, project summaries, and job steps. The Worker and shared wire contracts retain the Phase 01 implementation.
+The mobile workspace owns all Phase 02 routes, presentation, and local interactions. Expo Router entries compose their screens and use modules from the owning feature, as described in the [mobile architecture guide](../mobile-architecture.md). The shared UI provides `Screen`, `ScreenHeader`, `Glass`, `Copy`, gradient `Action`, icon tiles, pills, switches, progress bars, media previews, selection sheets, project summaries, and job steps. The Worker and shared wire contracts retain the Phase 01 implementation.
 
 | Design property  | Implementation                                                                                                                                                                                                                                     |
 | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
