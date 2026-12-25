@@ -5,6 +5,7 @@
 
 @theme {
   --spacing: 4px;
+  --default-border-width: 1px;
   --color-ink: #232238;
   --color-secondary: #5e6077;
   --color-canvas: #f6f7fc;

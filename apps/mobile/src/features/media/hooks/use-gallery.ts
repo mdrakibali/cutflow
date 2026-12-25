@@ -23,9 +23,11 @@ export function useGallery() {
   const [error, setError] = useState<string>();
   const pickingRef = useRef(false);
   const submitted = useRef(false);
-  useFocusEffect(useCallback(() => {
-    submitted.current = false;
-  }, []));
+  useFocusEffect(
+    useCallback(() => {
+      submitted.current = false;
+    }, []),
+  );
   const selectedClips = selected.flatMap((id) => footage.filter((clip) => clip.id === id));
   const visible = footage.filter(
     (clip) =>

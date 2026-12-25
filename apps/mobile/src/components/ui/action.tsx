@@ -23,6 +23,7 @@ export function Action({
       accessibilityRole="button"
       accessibilityState={{ disabled }}
       disabled={disabled}
+      hitSlop={3}
       onPress={onPress}
       className={classes(
         'min-h-[54px] flex-row items-center justify-center gap-2 rounded-control px-4 py-3 active:opacity-55',

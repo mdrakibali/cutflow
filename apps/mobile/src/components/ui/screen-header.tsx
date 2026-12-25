@@ -32,7 +32,12 @@ export function ScreenHeader({
         />
       ) : null}
       <View className="flex-1 gap-[2px]">
-        <Copy variant="heading" accessibilityRole="header" className="text-[20px] leading-6" numberOfLines={2}>
+        <Copy
+          variant="heading"
+          accessibilityRole="header"
+          className="text-[20px] leading-6"
+          numberOfLines={2}
+        >
           {title}
         </Copy>
         {subtitle ? (

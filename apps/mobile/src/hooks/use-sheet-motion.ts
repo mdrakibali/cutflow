@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, Easing, PanResponder, Platform } from 'react-native';
-
-import type { DismissSheet } from '@/types/overlay';
+import { AccessibilityInfo, Animated, Easing, Platform } from 'react-native';
+import type { GestureResponderEvent } from 'react-native';
 
 const USE_NATIVE_DRIVER = Platform.OS !== 'web';
 
@@ -14,6 +13,7 @@ export function useSheetMotion(
   const [offset] = useState(() => new Animated.Value(40));
   const closing = useRef(false);
   const reduceMotion = useRef(false);
+  const dragOrigin = useRef(0);
 
   useEffect(() => {
     let mounted = true;
@@ -39,35 +39,42 @@ export function useSheetMotion(
     };
   }, [offset, opacity]);
 
-  const dismiss: DismissSheet = (afterClose) => {
+  function dismiss() {
     if (closing.current) return;
     closing.current = true;
     const duration = reduceMotion.current ? 0 : 170;
     Animated.parallel([
       Animated.timing(opacity, { toValue: 0, duration, useNativeDriver: USE_NATIVE_DRIVER }),
-      Animated.timing(offset, { toValue: 64, duration, useNativeDriver: USE_NATIVE_DRIVER }),
+      Animated.timing(offset, { toValue: 144, duration, useNativeDriver: USE_NATIVE_DRIVER }),
     ]).start(({ finished }) => {
-      if (!finished) return;
-      onClose();
-      afterClose?.();
+      if (finished) onClose();
     });
-  };
+  }
 
   function restore() {
     if (closing.current) return;
+    if (reduceMotion.current) {
+      offset.setValue(0);
+      return;
+    }
     Animated.spring(offset, { toValue: 0, speed: 24, useNativeDriver: USE_NATIVE_DRIVER }).start();
   }
 
-  const { panHandlers } = PanResponder.create({
-    onMoveShouldSetPanResponder: (_, { dx, dy }) =>
-      dismissible && !closing.current && dy > 6 && dy > Math.abs(dx),
-    onPanResponderMove: (_, { dy }) => offset.setValue(Math.max(0, dy)),
-    onPanResponderRelease: (_, { dy, vy }) => {
-      if (dismissible && (dy > 80 || (dy > 24 && vy > 0.8))) onSwipeDismiss();
+  const dragHandlers = {
+    onStartShouldSetResponder: () => dismissible && !closing.current,
+    onResponderGrant: ({ nativeEvent }: GestureResponderEvent) => {
+      dragOrigin.current = nativeEvent.pageY;
+    },
+    onResponderMove: ({ nativeEvent }: GestureResponderEvent) => {
+      if (!closing.current)
+        offset.setValue(Math.max(0, Math.min(nativeEvent.pageY - dragOrigin.current, 132)));
+    },
+    onResponderRelease: ({ nativeEvent }: GestureResponderEvent) => {
+      if (dismissible && nativeEvent.pageY - dragOrigin.current > 80) onSwipeDismiss();
       else restore();
     },
-    onPanResponderTerminate: restore,
-  });
+    onResponderTerminate: restore,
+  };
 
-  return { opacity, offset, dismiss, panHandlers };
+  return { opacity, offset, dismiss, dragHandlers };
 }

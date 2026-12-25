@@ -49,8 +49,9 @@ export default function CompareScreen() {
       <ScreenHeader
         title="Review AI cuts"
         subtitle={reference ? REFERENCE_PROJECT.name : active?.name}
+        backFallback={{ pathname: '/timeline', params: reference ? { reference: 'v3' } : {} }}
         trailing={
-          <Pressable accessibilityRole="button" onPress={done}>
+          <Pressable accessibilityRole="button" onPress={done} hitSlop={7}>
             <Glass className="px-5 py-2 rounded-surface">
               <Copy variant="small">Done</Copy>
             </Glass>
@@ -122,6 +123,7 @@ export default function CompareScreen() {
                   <Pressable
                     className="min-w-[95px] min-h-[33px] rounded-[9px] bg-lavender items-center justify-center"
                     accessibilityRole="button"
+                    hitSlop={6}
                     onPress={() =>
                       setRestored((previous) =>
                         isRestored

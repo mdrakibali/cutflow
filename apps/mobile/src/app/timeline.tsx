@@ -196,7 +196,9 @@ export default function TimelineScreen() {
                   <Action
                     label="Open clip order"
                     kind="secondary"
-                    onPress={() => dismiss(() => router.dismissTo({ pathname: '/clip-order', params }))}
+                    onPress={() =>
+                      dismiss(() => router.dismissTo({ pathname: '/clip-order', params }))
+                    }
                   />
                 </>
               ) : (

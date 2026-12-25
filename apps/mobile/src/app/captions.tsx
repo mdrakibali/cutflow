@@ -16,6 +16,7 @@ import { Row } from '@/components/ui/row';
 import { SectionTitle } from '@/components/ui/section-title';
 import { Screen } from '@/components/ui/screen';
 import { ScreenHeader } from '@/components/ui/screen-header';
+import { WorkflowNotice } from '@/components/ui/workflow-notice';
 import { DESIGN_ASSETS } from '@/constants/design-assets';
 import { useDesignReference } from '@/hooks/use-design-reference';
 import { useLeaveConfirmation } from '@/hooks/use-leave-confirmation';
@@ -32,6 +33,7 @@ export default function CaptionsScreen() {
   const [captions, setCaptions] = useState(savedCaptions);
   const [preset, setPreset] = useState<CaptionStyle>(savedPreset);
   const [selected, setSelected] = useState(reference ? 'highlight' : captions[0]?.id);
+  const [newCaption, setNewCaption] = useState<string>();
   const [tab, setTab] = useState<Tab>('Transcript');
   const current = captions.find((caption) => caption.id === selected);
   const clip = active?.clips.find((item) => item.role === 'Main') ?? active?.clips[0];
@@ -48,12 +50,16 @@ export default function CaptionsScreen() {
   }
 
   return (
-    <Screen keyboard footer={<Action label="Save captions" onPress={done} />}>
+    <Screen
+      keyboard
+      footer={<Action label="Save captions" onPress={done} disabled={!reference && !active} />}
+    >
       <ScreenHeader
         title="Captions"
         subtitle={reference ? 'English · Auto-detected' : undefined}
+        backFallback={{ pathname: '/timeline', params: reference ? { reference: 'v3' } : {} }}
         trailing={
-          <Pressable accessibilityRole="button" onPress={done}>
+          <Pressable accessibilityRole="button" onPress={done} hitSlop={7}>
             <Glass className="px-4 py-2 rounded-surface">
               <Copy variant="small">Done</Copy>
             </Glass>
@@ -148,8 +154,12 @@ export default function CaptionsScreen() {
                 className="flex-1 font-control text-ink text-[13px] align-top py-2 border-b border-b-transparent focus:border-b-primary"
                 accessibilityLabel={`Caption at ${caption.timestamp}`}
                 value={caption.text}
+                autoFocus={caption.id === newCaption}
                 multiline
-                onFocus={() => setSelected(caption.id)}
+                onFocus={() => {
+                  setSelected(caption.id);
+                  if (caption.id === newCaption) setNewCaption(undefined);
+                }}
                 onChangeText={(text) =>
                   setCaptions((items) =>
                     items.map((item) => (item.id === caption.id ? { ...item, text } : item)),
@@ -158,7 +168,14 @@ export default function CaptionsScreen() {
               />
             </Row>
           ))}
-          {!reference ? (
+          {!reference && !captions.length ? (
+            <WorkflowNotice title="No captions yet">
+              {active
+                ? 'Add a caption to start editing.'
+                : 'Open a project to add and save captions.'}
+            </WorkflowNotice>
+          ) : null}
+          {!reference && active ? (
             <Action
               label="Add caption"
               kind="secondary"
@@ -167,6 +184,7 @@ export default function CaptionsScreen() {
                 const id = `caption-${Date.now()}`;
                 setCaptions((items) => [...items, { id, timestamp: '00:00', text: '' }]);
                 setSelected(id);
+                setNewCaption(id);
               }}
             />
           ) : null}

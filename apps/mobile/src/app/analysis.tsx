@@ -37,7 +37,9 @@ export default function AnalysisScreen() {
 
   if (!reference) {
     return (
-      <Screen footer={<Action label="Back to project" onPress={() => router.dismissTo('/clip-order')} />}>
+      <Screen
+        footer={<Action label="Back to project" onPress={() => router.dismissTo('/clip-order')} />}
+      >
         <ScreenHeader title="Analysis" subtitle={project?.name} backFallback="/clip-order" />
         <WorkflowNotice title="Analysis unavailable">
           AI processing is not connected. Your original footage stays in your project.
@@ -65,7 +67,11 @@ export default function AnalysisScreen() {
           </>
         }
       >
-        <ScreenHeader title="Analysis paused" subtitle={project?.name} backFallback={{ pathname: '/clip-order', params }} />
+        <ScreenHeader
+          title="Analysis paused"
+          subtitle={project?.name}
+          backFallback={{ pathname: '/clip-order', params }}
+        />
         <Glass className="min-h-60 items-center justify-center gap-3 p-5 rounded-panel">
           <IconTile
             icon="info"
@@ -115,7 +121,11 @@ export default function AnalysisScreen() {
         </>
       }
     >
-      <ScreenHeader title="Analyzing" subtitle={project?.name} backFallback={{ pathname: '/auto-edits', params }} />
+      <ScreenHeader
+        title="Analyzing"
+        subtitle={project?.name}
+        backFallback={{ pathname: '/auto-edits', params }}
+      />
       <Glass className="aspect-[1.52] items-center justify-center mb-4">
         <MediaImage className="aspect-[0.8] h-[89%]" source={DESIGN_ASSETS.creatorPortrait}>
           <View className="absolute top-[40%] w-full h-[2px] bg-primary-light" />

@@ -48,17 +48,24 @@ export default function ExportSettingsScreen() {
   }
 
   return (
-    <Screen footer={
-      <>
-        {showUnavailable ? (
-          <WorkflowNotice title="Rendering unavailable">
-            Video rendering is not connected in this version. Your original media stays in your project.
-          </WorkflowNotice>
-        ) : null}
-        <Action label="Render & export" onPress={render} disabled={!project} />
-      </>
-    }>
-      <ScreenHeader title="Export video" subtitle={project?.name} backFallback={{ pathname: '/timeline', params: reference ? { reference: 'v3' } : {} }} />
+    <Screen
+      footer={
+        <>
+          {showUnavailable ? (
+            <WorkflowNotice title="Rendering unavailable">
+              Video rendering is not connected in this version. Your original media stays in your
+              project.
+            </WorkflowNotice>
+          ) : null}
+          <Action label="Render & export" onPress={render} disabled={!project} />
+        </>
+      }
+    >
+      <ScreenHeader
+        title="Export video"
+        subtitle={project?.name}
+        backFallback={{ pathname: '/timeline', params: reference ? { reference: 'v3' } : {} }}
+      />
       <Glass className="flex-row items-center gap-3 min-h-[150px] p-2 mb-3 rounded-panel">
         <MediaImage
           className="w-[29%] aspect-[0.74]"

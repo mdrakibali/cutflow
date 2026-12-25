@@ -37,3 +37,38 @@ The Git-ignored archive `apps/mobile/.expo/phase-02-2-visual-checks.zip` contain
 - `npm run check` passed architecture validation for 119 source files, ESLint, TypeScript and all five Worker tests.
 - `npm run format:check` and `git diff --check` passed.
 - Separate `expo export` runs produced Android and iOS Hermes bundles. ADB listed no attached devices, the Android emulator listed no AVDs, and the Linux host had no iOS Simulator. Device-level appearance and blur verification remain open.
+
+## Comprehensive interaction refinement
+
+The second pass uses the shadow-free Phase 02.2 browser archive as its comparison baseline. Neutral outlines now use `#E5E7EB`, frosted glass edges use `#FFFFFF`, input borders use `#D1D5DB`, and row separators use `#F1F3F5`. The default border width is 1 px. Existing purple selection and focus states, neutral fills, gradients, glass effects, assets and reference route layouts retain their design.
+
+- Rebuilt `ChoiceSheet` on a shared `BottomSheet`. It covers the existing clip role, recording resolution, analysis, export and preference choices. The project and timeline menus moved from alerts to sheets. Media import options, the project rename form and trim guidance use the same sheet. Its modal host provides keyboard avoidance, content-driven height, a scrollable body, safe areas and reduced-motion support. Downward swipes start on the handle. Backdrop, system back and swipe dismissal respect the sheet's dismissal policy.
+- Centered dialogs protect local project deletion, gallery selection clearing, unsaved captions, and unsaved scripts or active recordings. The rename form guards dirty input from passive dismissal and supports the keyboard's Done action. Deleting a project changes session state and leaves source media on the device.
+- The recorder and timeline keep their dedicated routes. Local video playback pauses when its route blurs, and the local clip preview supports player fullscreen. Clip save and append flows return to the owning route. Direct entry to subroutes has a contextual back destination. Native permission requests use the camera API and system picker.
+- Recording and picking block duplicate requests during transitions. Unsupported analysis, rendering, sharing and benchmarks provide inline feedback. Processing and export progress remain explicitly scoped to the development reference routes until the services exist.
+- The mobile rules, architecture guide and mobile-development, feature-development and code-review skills document the shared surface and overlay patterns. The changes use the existing Expo and React Native dependencies.
+
+### Screen audit
+
+| Screen | Review focus |
+| --- | --- |
+| Splash | Safe area, progress and transition to onboarding or studio |
+| Welcome | Glass overlays, compact text wrapping and entry actions |
+| Empty Studio | Empty state, bottom navigation and import entry |
+| Project Studio | Project actions, rename, delete confirmation and title truncation |
+| Media Permission | Privacy copy, separator, continuation and back navigation |
+| Gallery | Import sheet, tabs, selection targets, clearing and duplicate submission |
+| Clip Order | Reordering, role sheet, protected indicator and save destination |
+| Record | Resolution sheet, teleprompter keyboard, camera feedback and discard guards |
+| Automatic Edits | Toggle and option rows, analysis entry and inline availability feedback |
+| Analysis Progress | Progress status, cancel and resume-later destinations |
+| Interrupted Analysis | Retry, preserved footage context and back destination |
+| Timeline | Toolbar, play and pause labels, menus and editor navigation |
+| Before and After | Preview selection and restore controls, labels and editor return |
+| Captions | Text input focus, preset cards, bounded preview and discard guard |
+| Export Settings | Four option sheets, mode selection, summary and render entry |
+| Rendering | Progress summary, selected preview settings and cancellation |
+| Export Saved | File details and sharing entry |
+| Share | File details, inline availability feedback and completion route |
+| Settings | Four preference sheets, row spacing and system settings entry |
+| AI Model Comparison | Checkbox states, metrics and inline benchmark availability |

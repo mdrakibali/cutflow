@@ -29,6 +29,8 @@ import { durationLabel } from '@/utils/project-duration';
 
 export default function RecordScreen() {
   const reference = useDesignReference();
+  const initialScript = reference ? 'What if AI could help you edit your videos in minutes?' : '';
+  const [script, setScript] = useState(initialScript);
   const {
     camera,
     focused,
@@ -48,12 +50,9 @@ export default function RecordScreen() {
     setMuted,
     setReady,
     startOrStop,
-  } = useRecording(reference);
+  } = useRecording(reference, script !== initialScript);
   const cameraSurface = useRef<ComponentRef<typeof View>>(null);
   const [scriptVisible, setScriptVisible] = useState(true);
-  const [script, setScript] = useState(
-    reference ? 'What if AI could help you edit your videos in minutes?' : '',
-  );
   const [resolution, setResolution] = useState<Resolution>('1080p');
   const [choosingResolution, setChoosingResolution] = useState(false);
   const activeRecording = reference || recording;
@@ -190,10 +189,14 @@ export default function RecordScreen() {
       ) : null}
       {confirmingDiscard ? (
         <ConfirmationDialog
-          title="Discard this recording?"
-          message="The current take will be discarded. Saved clips stay in your project."
-          confirmLabel="Discard recording"
-          cancelLabel="Keep recording"
+          title={recording ? 'Discard this recording?' : 'Discard the script?'}
+          message={
+            recording
+              ? 'The current take will be discarded. Saved clips stay in your project.'
+              : 'Your unsaved teleprompter edits will be lost.'
+          }
+          confirmLabel={recording ? 'Discard recording' : 'Discard script'}
+          cancelLabel={recording ? 'Keep recording' : 'Keep editing'}
           onCancel={keepRecording}
           onConfirm={discardRecording}
         />

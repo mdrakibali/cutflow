@@ -9,7 +9,7 @@ import { useProjects } from '@/hooks/use-projects';
 import type { ProjectEntryParams } from '@/types/navigation';
 import type { Clip } from '@/types/project';
 
-export function useRecording(reference: boolean) {
+export function useRecording(reference: boolean, scriptChanged: boolean) {
   const router = useRouter();
   const { mode } = useLocalSearchParams<ProjectEntryParams>();
   const { active, createProject, updateProject } = useProjects();
@@ -30,7 +30,7 @@ export function useRecording(reference: boolean) {
   const preparingRef = useRef(false);
   const stoppingRef = useRef(false);
   const discardRef = useRef(false);
-  const leave = useLeaveConfirmation(recording || stopping);
+  const leave = useLeaveConfirmation(recording || stopping || scriptChanged);
 
   useFocusEffect(
     useCallback(() => {
@@ -52,6 +52,7 @@ export function useRecording(reference: boolean) {
 
   async function startOrStop() {
     if (reference) {
+      leave.allowLeave();
       router.dismissTo({ pathname: '/clip-order', params: { reference: 'v3' } });
       return;
     }
@@ -70,14 +71,18 @@ export function useRecording(reference: boolean) {
       if (!permission?.granted) {
         const result = await askCamera();
         if (!result.granted)
-          setFeedback('Allow camera access to record footage. You can also enable it in device settings.');
+          setFeedback(
+            'Allow camera access to record footage. You can also enable it in device settings.',
+          );
         return;
       }
       if (!muted && !micPermission?.granted) {
         const result = await askMic();
         if (!result.granted) {
           setMuted(true);
-          setFeedback('Microphone access is off. Start a recording to capture video without audio.');
+          setFeedback(
+            'Microphone access is off. Start a recording to capture video without audio.',
+          );
           return;
         }
       }
@@ -149,7 +154,7 @@ export function useRecording(reference: boolean) {
     keepRecording: leave.cancel,
     discardRecording: () => {
       discardRef.current = true;
-      if (!stoppingRef.current) camera.current?.stopRecording();
+      if (recordingRef.current && !stoppingRef.current) camera.current?.stopRecording();
       leave.discard();
     },
     elapsed,

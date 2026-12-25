@@ -37,7 +37,11 @@ export default function AiModelsScreen() {
         />
       }
     >
-      <ScreenHeader title="Model comparison" subtitle="Choose your AI models" backFallback="/settings" />
+      <ScreenHeader
+        title="Model comparison"
+        subtitle="Choose your AI models"
+        backFallback="/settings"
+      />
       <ProjectSummary
         title={project?.name ?? 'Choose an input video'}
         subtitle={

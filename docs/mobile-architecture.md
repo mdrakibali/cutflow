@@ -20,8 +20,14 @@ Use the rules in [mobile development](../.agents/rules/mobile.md) for component 
 - `global.css` defines the Tailwind theme and reads classes from `src`. The root Expo layout imports it once.
 - `postcss.config.js` loads Tailwind for Expo Metro. `metro.config.cjs` enables NativeWind for native and browser previews. The workspace pins the native compiler’s Lightning CSS dependency at `1.30.1` to preserve serialization compatibility.
 - Keep class names statically discoverable. Compose variants with the `classes()` utility, which resolves conflicts between base and caller utilities. Use theme values for shared colors, type, spacing and corners. Screen-specific dimensions can use explicit utilities when the approved layout requires them.
-- Shared cards, secondary actions and boxed icon buttons use a solid `border-divider` outline for separation. Frosted glass retains its translucent fill, blur and `border-glass-edge` outline. Primary actions use their existing gradient for contrast. Selected and destructive states use their semantic border colors.
+- Use the 1 px `border` utility with `border-outline` on neutral surfaces and `border-glass-edge` on frosted glass. Use `border-input` on outlined fields and `border-b-divider` on subtle row separators. `muted-surface` preserves the approved neutral fill on controls. Primary actions retain their gradient. Selected, focused and destructive states use semantic colors.
 - Expo’s gradient and blur adapters retain their native props. The device OS supplies safe areas. Browser comparison uses the same screen components with simulated representative device insets.
+
+## Overlays and navigation
+
+- `BottomSheet` uses React Native `Modal`, `Animated` and a handle-only gesture. It sizes to content, scrolls within the viewport, and uses modal safe areas and keyboard avoidance. `ChoiceSheet` supplies accessible selection rows. Feature sheets supply their own forms and actions.
+- `ConfirmationDialog` centers destructive decisions and provides an explicit cancel button. Use `useLeaveConfirmation` to protect drafts and active recordings from route removal. Permission requests stay with the native camera and picker APIs.
+- Keep the timeline, recorder and complex workflows in their existing routes. Use `WorkflowNotice` for brief feedback, and reserve progress screens for an active job or an explicitly enabled design reference.
 
 ### Native style exceptions
 

@@ -133,7 +133,9 @@ export default function StudioScreen() {
                   accessibilityRole="button"
                   onPress={() => openProject(latest.id)}
                 >
-                  <Copy variant="label" numberOfLines={1}>{latest.name}</Copy>
+                  <Copy variant="label" numberOfLines={1}>
+                    {latest.name}
+                  </Copy>
                   <Copy className="text-secondary" variant="caption">
                     {latest.clips.length} clips · Draft
                   </Copy>

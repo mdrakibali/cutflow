@@ -1,5 +1,6 @@
-import { useRouter } from 'expo-router';
-import { Alert, Pressable, View } from 'react-native';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useState } from 'react';
+import { Pressable, View } from 'react-native';
 
 import { Icon } from '@/components/ui/icon';
 import { MediaImage } from '@/components/ui/media-image';
@@ -15,19 +16,33 @@ import { DESIGN_ASSETS } from '@/constants/design-assets';
 import { useDesignReference } from '@/hooks/use-design-reference';
 import { REFERENCE_PROJECT } from '@/data/reference-project';
 import { COLORS } from '@/constants/design-tokens';
+import type { ExportRouteParams } from '@/features/export/types/export-route-params';
 
 export default function ShareScreen() {
   const router = useRouter();
   const reference = useDesignReference();
+  const {
+    resolution = '1080p',
+    fileType = 'MP4',
+    frameRate = '30 fps',
+  } = useLocalSearchParams<ExportRouteParams>();
+  const [showUnavailable, setShowUnavailable] = useState(false);
   const finish = () =>
     router.dismissTo({ pathname: '/studio', params: reference ? { reference: 'v3' } : {} });
-  const unavailable = () =>
-    Alert.alert('No exported video', 'Share options are available after rendering a video.');
+  const unavailable = () => setShowUnavailable(true);
   return (
     <Screen footer={<Action label="Back to projects" onPress={finish} />}>
       <ScreenHeader
         title="Share video"
         subtitle={reference ? REFERENCE_PROJECT.name : undefined}
+        backFallback={
+          reference
+            ? {
+                pathname: '/export',
+                params: { reference: 'v3', state: 'complete', resolution, fileType, frameRate },
+              }
+            : '/studio'
+        }
         trailing={
           <Pressable accessibilityRole="button" onPress={finish}>
             <Glass className="px-4 py-2 rounded-surface">
@@ -54,9 +69,9 @@ export default function ShareScreen() {
           <Glass className="flex-row items-center gap-3 min-h-[78px] p-3 mb-3 rounded-panel">
             <IconTile icon="film" size={44} />
             <View className="flex-1 gap-[3px]">
-              <Copy variant="label">How AI works.mp4</Copy>
+              <Copy variant="label">How AI works.{fileType === 'MOV' ? 'mov' : 'mp4'}</Copy>
               <Copy className="text-secondary" variant="small">
-                1080p · 30 fps · 01:43
+                {resolution} · {frameRate} · 01:43
               </Copy>
             </View>
             <Icon name="check" color={COLORS.success} size={23} />
@@ -65,7 +80,7 @@ export default function ShareScreen() {
             <Glass className="flex-row items-center gap-3 min-h-[78px] p-3 mb-3 rounded-panel min-h-22">
               <IconTile icon="share" size={56} />
               <View className="flex-1 gap-[3px]">
-                <Copy variant="section">Share MP4</Copy>
+                <Copy variant="section">Share {fileType}</Copy>
                 <Copy className="text-secondary" variant="small">
                   Choose an app or nearby device
                 </Copy>
@@ -73,6 +88,11 @@ export default function ShareScreen() {
               <Icon name="chevronRight" />
             </Glass>
           </Pressable>
+          {showUnavailable ? (
+            <WorkflowNotice title="No exported video">
+              Sharing and saving a copy require a rendered file. This screen is a design preview.
+            </WorkflowNotice>
+          ) : null}
           <Pressable accessibilityRole="button" onPress={unavailable}>
             <Glass className="flex-row items-center gap-3 min-h-[78px] p-3 mb-3 rounded-panel min-h-22">
               <IconTile icon="download" size={56} />

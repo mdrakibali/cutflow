@@ -57,8 +57,16 @@ export function ProjectActionsSheet({
               <Action label="Edit project" onPress={() => dismiss(onOpen)} />
               {!reference ? (
                 <>
-                  <Action label="Rename project" kind="secondary" onPress={() => setEditing(true)} />
-                  <Action label="Delete project" kind="destructive" onPress={() => dismiss(onDelete)} />
+                  <Action
+                    label="Rename project"
+                    kind="secondary"
+                    onPress={() => setEditing(true)}
+                  />
+                  <Action
+                    label="Delete project"
+                    kind="destructive"
+                    onPress={() => dismiss(onDelete)}
+                  />
                 </>
               ) : null}
             </>

@@ -94,7 +94,10 @@ export default function ClipOrderScreen() {
           <Pressable
             accessibilityRole="button"
             onPress={() =>
-              router.dismissTo({ pathname: '/studio', params: reference ? { reference: 'v3' } : {} })
+              router.dismissTo({
+                pathname: '/studio',
+                params: reference ? { reference: 'v3' } : {},
+              })
             }
             hitSlop={7}
           >

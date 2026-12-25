@@ -29,7 +29,12 @@ export function BottomSheet({
   const { heading, focusHeading } = useOverlayHeading();
   const [visible, setVisible] = useState(true);
   const pendingClose = useRef<(() => void) | undefined>(undefined);
-  const { opacity, offset, dismiss: animateOut, panHandlers } = useSheetMotion(
+  const {
+    opacity,
+    offset,
+    dismiss: animateOut,
+    dragHandlers,
+  } = useSheetMotion(
     () => setVisible(false),
     dismissible,
     () => dismiss(),
@@ -92,8 +97,9 @@ export function BottomSheet({
               <Glass frosted className="shrink overflow-hidden rounded-large bg-sheet px-5 pb-4">
                 {dismissible ? (
                   <View
-                    {...panHandlers}
-                    className="h-6 items-center justify-center"
+                    {...dragHandlers}
+                    testID="cutflow-sheet-handle"
+                    className="h-6 items-center justify-center web:touch-none"
                     importantForAccessibility="no"
                   >
                     <View className="h-1 w-9 rounded-pill bg-input" />
@@ -101,7 +107,9 @@ export function BottomSheet({
                 ) : null}
                 <Row className="min-h-12 gap-4 justify-between">
                   <View ref={heading} accessible accessibilityRole="header" className="flex-1">
-                    <Copy variant="heading" numberOfLines={2}>{title}</Copy>
+                    <Copy variant="heading" numberOfLines={2}>
+                      {title}
+                    </Copy>
                   </View>
                   <PressableText label={closeLabel} onPress={() => dismiss()} />
                 </Row>

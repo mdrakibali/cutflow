@@ -63,7 +63,11 @@ export default function AutoEditsScreen() {
         </>
       }
     >
-      <ScreenHeader title="AI clean up" subtitle={project?.name} backFallback={{ pathname: '/clip-order', params: reference ? { reference: 'v3' } : {} }} />
+      <ScreenHeader
+        title="AI clean up"
+        subtitle={project?.name}
+        backFallback={{ pathname: '/clip-order', params: reference ? { reference: 'v3' } : {} }}
+      />
       <ProjectSummary
         title={`${count} clips ready`}
         subtitle={`${durationLabel(projectDuration(project?.clips ?? []))} · Audio-first analysis`}

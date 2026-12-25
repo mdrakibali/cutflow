@@ -47,6 +47,7 @@ export default function SettingsScreen() {
   }
 
   async function openPermissions() {
+    setPermissionsHelp(false);
     try {
       await Linking.openSettings();
     } catch {
@@ -93,11 +94,6 @@ export default function SettingsScreen() {
         onPress={() => setChoice('rendering')}
         last
       />
-      {permissionsHelp ? (
-        <WorkflowNotice title="Media permissions">
-          Manage Cutflow’s photo and video permissions in your device settings.
-        </WorkflowNotice>
-      ) : null}
       <View className="mt-4">
         <SectionTitle className="text-[20px] leading-[25px]">AI & privacy</SectionTitle>
       </View>
@@ -118,6 +114,11 @@ export default function SettingsScreen() {
         onPress={() => void openPermissions()}
         last
       />
+      {permissionsHelp ? (
+        <WorkflowNotice title="Media permissions">
+          Manage Cutflow’s photo and video permissions in your device settings.
+        </WorkflowNotice>
+      ) : null}
       <View className="mt-4">
         <WorkflowNotice title="Original footage stays unchanged">
           Cloud processing requires your selection.
