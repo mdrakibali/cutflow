@@ -16,6 +16,8 @@ export interface Bindings {
   R2_BUCKET_NAME?: string;
   R2_ACCESS_KEY_ID?: string;
   R2_SECRET_ACCESS_KEY?: string;
+  AI_TRANSCRIPTION_MODEL?: string;
+  AI_HIGHLIGHT_MODEL?: string;
   DB?: D1Database;
   KV_CACHE?: KVNamespace;
   R2_BUCKET?: R2Bucket;

@@ -30,3 +30,25 @@ export const JOB_STATUSES = [
   'CANCEL_REQUESTED',
   'CANCELLED',
 ] as const;
+export const TRANSCRIPT_STATUSES = ['PENDING', 'PROCESSING', 'COMPLETED', 'FAILED'] as const;
+export const ANALYSIS_STAGES = [
+  'PREPARING_MEDIA',
+  'TRANSCRIBING',
+  'ANALYZING',
+  'RANKING',
+  'REFINING',
+  'SAVING_RESULTS',
+  'COMPLETED',
+  'FAILED',
+  'CANCELLED',
+] as const;
+export const HIGHLIGHT_STATUSES = ['SUGGESTED', 'ACCEPTED', 'REJECTED'] as const;
+export const CONTENT_CATEGORIES = [
+  'podcast',
+  'interview',
+  'education',
+  'tutorial',
+  'storytelling',
+  'commentary',
+  'talking_head',
+] as const;

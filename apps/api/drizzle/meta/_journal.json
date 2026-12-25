@@ -22,6 +22,13 @@
       "when": 1798187528729,
       "tag": "0002_lucky_misty_knight",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1798187776912,
+      "tag": "0003_swift_silk_fever",
+      "breakpoints": true
     }
   ]
 }
