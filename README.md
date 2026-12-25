@@ -30,11 +30,13 @@ The health response is `{"status":"ok","service":"cutflow-api"}`. Set the correc
 | `packages/contracts`         | Shared API paths, types, and portable runtime guards            |
 | `packages/typescript-config` | Shared strict TypeScript options                                |
 
-Use `npm run check` for lint, type checking, and tests. Use `npm run format` to apply Prettier, `npm run format:check` to verify formatting, and `npm run build:api` for the local Wrangler dry run.
+Use `npm run check` for architecture, lint, type checking, and tests. Use `npm run format` to apply Prettier, `npm run format:check` to verify formatting, and `npm run build:api` for the local Wrangler dry run.
 
 - [Architecture](docs/architecture.md)
+- [Mobile architecture](docs/mobile-architecture.md)
 - [Development guide](docs/development-guide.md)
 - [Project roadmap](docs/project-roadmap.md)
 - [Phase 01 completion report](docs/phases/phase-01-foundation.md)
 - [Phase 02 design implementation](docs/phases/phase-02-design.md)
+- [Phase 02.1 mobile architecture refactor](docs/phases/phase-02-1-mobile-architecture.md)
 - [Project instructions](AGENTS.md)

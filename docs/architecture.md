@@ -18,21 +18,18 @@ The Worker owns the public API, validation, safe errors, request correlation, an
 
 `@cutflow/contracts` exposes the route prefix and path, health response and guard, and error envelope. The Expo and Worker toolchains bundle its TypeScript source from the exported entry. It has no runtime dependencies. `@cutflow/typescript-config` shares strict settings. Each app owns its runtime-specific TypeScript configuration. Workspace imports use package exports and follow the dependency graph shown above.
 
-### Future folder conventions
+## Workspace conventions
 
-| Area                                                  | Ownership                                                                                    |
-| ----------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| `apps/mobile/src/app/`                                | Thin Expo Router entries and layouts                                                         |
-| `apps/mobile/src/features/<feature>/`                 | Feature components, hooks, and services that belong to one capability                        |
-| `apps/mobile/src/{components,hooks,lib,types,utils}/` | App-wide code with shared consumers. The HTTP client lives in `lib/`.                        |
-| `apps/mobile/src/{config,stores}/`                    | Public configuration and, when needed, genuinely shared client state with Zustand            |
-| `apps/mobile/assets/`                                 | Approved native assets and design exports when introduced                                    |
-| `apps/api/src/{routes,middleware,config}/`            | Versioned routes, cross-cutting HTTP behavior, and runtime binding access                    |
-| `apps/api/src/modules/<module>/`                      | Feature-owned validation and services. Add repository adapters when persistence is approved. |
-| `apps/api/src/{lib,types,utils}/`                     | Shared Worker utilities and local types                                                      |
-| `apps/api/tests/`                                     | Worker runtime tests for public routes, contracts, and relevant errors                       |
+The [mobile architecture guide](mobile-architecture.md) describes the Expo Router, NativeWind and feature module conventions used by the mobile app.
 
-Add folders when they have an owner and content. At future route boundaries, validate untrusted parameters, query values, and JSON before invoking the service. Map malformed input to a typed HTTP 400 response and test its wire shape. Pick a schema library when an approved endpoint requires it. The current health route accepts no application inputs.
+| Area                                       | Ownership                                                                |
+| ------------------------------------------ | ------------------------------------------------------------------------ |
+| `apps/api/src/{routes,middleware,config}/` | Versioned routes, cross-cutting HTTP behavior and runtime bindings       |
+| `apps/api/src/modules/<module>/`           | Feature-owned validation, services and repository adapters when approved |
+| `apps/api/src/{lib,types,utils}/`          | Shared Worker utilities and local types                                  |
+| `apps/api/tests/`                          | Worker runtime tests for routes, contracts and error behavior            |
+
+Add folders when they have an owner and content. At route boundaries, validate untrusted parameters, query values and JSON before invoking a service. Map malformed input to a typed HTTP 400 response and test its wire shape. The current health route accepts no application inputs.
 
 ## Infrastructure roadmap
 
