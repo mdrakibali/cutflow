@@ -2,3 +2,7 @@ APP_ENV=development
 DEV_CORS_ORIGINS=http://localhost:8081,http://127.0.0.1:8081
 # BETTER_AUTH_SECRET=replace-with-32-plus-random-bytes
 # BETTER_AUTH_URL=http://127.0.0.1:8787
+# R2_ACCOUNT_ID=your-cloudflare-account-id
+# R2_BUCKET_NAME=cutflow-media
+# R2_ACCESS_KEY_ID=your-r2-access-key-id
+# R2_SECRET_ACCESS_KEY=your-r2-secret-access-key

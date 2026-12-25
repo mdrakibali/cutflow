@@ -8,10 +8,30 @@ import { catchAsync } from '../../utils/catchAsync';
 import type {
   createMediaRoute,
   deleteMediaRoute,
+  getMediaByIdRoute,
   getMediaByProjectRoute,
+  getMediaDownloadUrlRoute,
   updateMediaRoute,
 } from './media.routes';
 import * as mediaService from './media.service';
+
+export const getMediaById = catchAsync<typeof getMediaByIdRoute, AppContext>(async (c) => {
+  const user = c.get('user');
+  if (!user) throw ApiError.unauthorized();
+  const { id } = c.req.valid('param');
+  const data = await mediaService.getMediaById(getDatabase(c.env), user.id, id);
+  return sendResponse(c, { statusCode: StatusCodes.OK, message: 'Media asset retrieved', data });
+});
+
+export const getMediaDownloadUrl = catchAsync<typeof getMediaDownloadUrlRoute, AppContext>(
+  async (c) => {
+    const user = c.get('user');
+    if (!user) throw ApiError.unauthorized();
+    const { id } = c.req.valid('param');
+    const data = await mediaService.getMediaDownloadUrl(getDatabase(c.env), c.env, user.id, id);
+    return sendResponse(c, { statusCode: StatusCodes.OK, message: 'Download URL created', data });
+  },
+);
 
 export const getMediaByProject = catchAsync<typeof getMediaByProjectRoute, AppContext>(
   async (c) => {

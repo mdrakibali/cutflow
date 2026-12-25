@@ -4,6 +4,7 @@ export { mediaAssets } from './media.schema';
 export { clips } from './clip.schema';
 export { captions } from './caption.schema';
 export { exportConfigs } from './export.schema';
+export { uploadSessions, uploadParts } from './upload.schema';
 export {
   userRelations,
   projectRelations,

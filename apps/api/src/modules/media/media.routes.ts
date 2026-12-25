@@ -41,6 +41,32 @@ export const createMediaRoute = createRoute({
   },
 });
 
+export const getMediaByIdRoute = createRoute({
+  method: 'get',
+  path: '/assets/{id}',
+  tags: ['Media Metadata'],
+  summary: 'Get media asset metadata by ID',
+  security: [{ bearerAuth: [] }],
+  request: { params: mediaIdParamSchema },
+  responses: {
+    200: { description: 'Media asset retrieved' },
+    404: createErrorResponseSchema('Not found', 404),
+  },
+});
+
+export const getMediaDownloadUrlRoute = createRoute({
+  method: 'get',
+  path: '/assets/{id}/download-url',
+  tags: ['Media Metadata'],
+  summary: 'Generate short-lived presigned download URL',
+  security: [{ bearerAuth: [] }],
+  request: { params: mediaIdParamSchema },
+  responses: {
+    200: { description: 'Download URL created' },
+    400: createErrorResponseSchema('Not uploaded', 400),
+  },
+});
+
 export const updateMediaRoute = createRoute({
   method: 'patch',
   path: '/assets/{id}',
@@ -76,6 +102,8 @@ export function createMediaRouter(resolveSession?: SessionResolver) {
   router.use('/projects/*', auth);
   router.use('/assets/*', auth);
   router.openapi(getMediaByProjectRoute, controller.getMediaByProject);
+  router.openapi(getMediaByIdRoute, controller.getMediaById);
+  router.openapi(getMediaDownloadUrlRoute, controller.getMediaDownloadUrl);
   router.openapi(createMediaRoute, controller.createMedia);
   router.openapi(updateMediaRoute, controller.updateMedia);
   router.openapi(deleteMediaRoute, controller.deleteMedia);

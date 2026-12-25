@@ -6,6 +6,7 @@ import { createClipRouter } from '../../modules/clip/clip.routes';
 import { createExportRouter } from '../../modules/export/export.routes';
 import { createMediaRouter } from '../../modules/media/media.routes';
 import { createProjectRouter } from '../../modules/project/project.routes';
+import { createUploadRouter } from '../../modules/upload/upload.routes';
 import { createUserRouter } from '../../modules/user/user.routes';
 import type { AppContext, SessionResolver } from '../../types';
 
@@ -49,6 +50,7 @@ export function createV1Router(resolveSession?: SessionResolver) {
   v1Router.route('/users', createUserRouter(resolveSession));
   v1Router.route('/projects', createProjectRouter(resolveSession));
   v1Router.route('/', createMediaRouter(resolveSession));
+  v1Router.route('/', createUploadRouter(resolveSession));
   v1Router.route('/', createClipRouter(resolveSession));
   v1Router.route('/', createCaptionRouter(resolveSession));
   v1Router.route('/', createExportRouter(resolveSession));
