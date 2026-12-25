@@ -1,7 +1,4 @@
 APP_ENV=development
 DEV_CORS_ORIGINS=http://localhost:8081,http://127.0.0.1:8081
-# DATABASE_URL=postgresql://user:password@host/cutflow?sslmode=require
-# BETTER_AUTH_SECRET=replace-with-32-plus-random-characters
+# BETTER_AUTH_SECRET=replace-with-32-plus-random-bytes
 # BETTER_AUTH_URL=http://127.0.0.1:8787
-# GOOGLE_CLIENT_ID=your-google-oauth-client-id
-# GOOGLE_CLIENT_SECRET=your-google-oauth-client-secret

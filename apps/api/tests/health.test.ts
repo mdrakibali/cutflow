@@ -2,6 +2,12 @@ import { describe, expect, it } from 'vitest';
 
 import { createApp } from '../src/app';
 import worker from '../src/index';
+import {
+  createRandomToken,
+  hashPassword,
+  hashToken,
+  verifyPassword,
+} from '../src/modules/auth/auth.utils';
 
 const ORIGIN = 'https://cutflow.example';
 
@@ -29,6 +35,11 @@ describe('Cutflow OpenAPI & D1 Worker API', () => {
     expect(spec.openapi).toBe('3.1.0');
     expect(spec.paths['/api/v1/projects']).toBeTruthy();
     expect(spec.paths['/api/v1/auth/me']).toBeTruthy();
+    expect(spec.paths['/api/v1/auth/register']).toBeTruthy();
+    expect(spec.paths['/api/v1/auth/login']).toBeTruthy();
+    expect(spec.paths['/api/v1/auth/logout']).toBeTruthy();
+    expect(spec.paths['/api/v1/auth/forgot-password']).toBeTruthy();
+    expect(spec.paths['/api/v1/auth/reset-password']).toBeTruthy();
 
     const refRes = await worker.fetch(new Request(`${ORIGIN}/reference`), {});
     expect(refRes.status).toBe(200);
@@ -71,6 +82,18 @@ describe('Cutflow OpenAPI & D1 Worker API', () => {
     expect(body.success).toBe(true);
     expect(body.statusCode).toBe(200);
     expect(body.data.id).toBe('user-1');
+  });
+
+  it('hashes and verifies passwords and session tokens securely', async () => {
+    const hash = await hashPassword('StrongPass123!');
+    expect(hash).toContain(':');
+    expect(await verifyPassword('StrongPass123!', hash)).toBe(true);
+    expect(await verifyPassword('WrongPass123!', hash)).toBe(false);
+
+    const token = createRandomToken(32);
+    const tokenHash = await hashToken(token);
+    expect(token.length).toBe(64);
+    expect(tokenHash).not.toBe(token);
   });
 
   it('handles unhandled errors safely with 500 envelope', async () => {

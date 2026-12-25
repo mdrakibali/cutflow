@@ -13,8 +13,15 @@
     {
       "binding": "DB",
       "database_name": "cutflow-db",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "e5d6fb1e-8c6c-4da9-83f7-56443807ebfe",
       "migrations_dir": "drizzle",
+    },
+  ],
+  "kv_namespaces": [
+    {
+      "binding": "KV_CACHE",
+      "id": "6900cfa8f0e142f487e787f6434ee63b",
+      "preview_id": "8a4240212bfb4e8e8ddec7255c51abf9",
     },
   ],
   "dev": {

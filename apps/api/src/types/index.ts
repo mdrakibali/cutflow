@@ -12,8 +12,6 @@ export interface Bindings {
   DEV_CORS_ORIGINS?: string;
   BETTER_AUTH_SECRET?: string;
   BETTER_AUTH_URL?: string;
-  GOOGLE_CLIENT_ID?: string;
-  GOOGLE_CLIENT_SECRET?: string;
   DB?: D1Database;
   KV_CACHE?: KVNamespace;
 }

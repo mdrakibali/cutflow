@@ -7,7 +7,8 @@ Phase 04 aligns `apps/api` with the `yourcr-backend` functional layered modular 
 - **Stack:** Cloudflare Workers, Hono (`OpenAPIHono`), TypeScript, **Cloudflare D1**, Drizzle ORM (`drizzle-orm/d1`), `@hono/zod-openapi`, `@scalar/hono-api-reference`, `http-status-codes`, Zod, Vitest, Wrangler.
 - **Database:** `apps/api/src/db/schema/` (9 tables: `user`, `session`, `account`, `verification`, `projects`, `media_assets`, `clips`, `captions`, `export_configs`) and generated migration `apps/api/drizzle/0000_adorable_weapon_omega.sql`.
 - **Shared infra:** `src/utils/{apiError,apiResponse,catchAsync,paginate,cache}.ts`, `src/middleware/{auth.middleware,defaultHook,errorHandler.middleware,rateLimiter.middleware,requestLogger.middleware}.ts`, `src/types/index.ts`.
-- **Functional modules:** `auth`, `user`, `project`, `media`, `clip`, `caption`, and `export` under `apps/api/src/modules/`, each with `*.interface.ts`, `*.validation.ts`, `*.repository.ts`, `*.service.ts`, `*.controller.ts`, and `*.routes.ts`.
+- **Functional modules:** `auth` (direct email/password register, login, logout, forgot-password, reset-password, and `/me` backed by D1), `user`, `project`, `media`, `clip`, `caption`, and `export` under `apps/api/src/modules/`, each with `*.interface.ts`, `*.validation.ts`, `*.repository.ts`, `*.service.ts`, `*.controller.ts`, and `*.routes.ts`.
+- **Auth secret:** generated a 32-byte `BETTER_AUTH_SECRET` locally in git-ignored `apps/api/.dev.vars` (Google OAuth removed per owner direction).
 - **Interactive docs:** `/openapi.json` (OpenAPI 3.1 auto-generated) and `/reference` (Scalar API Reference).
 - **Routing:** `src/routes/index.ts` -> `src/routes/v1/index.ts` under `/api/v1`, plus root `/health`.
 - **Agent rules & skills:** updated `.agents/rules/backend.md`, `.agents/skills/backend-development/SKILL.md`, and added `.agents/skills/create-module/SKILL.md`.
@@ -22,6 +23,6 @@ Phase 04 aligns `apps/api` with the `yourcr-backend` functional layered modular 
 ## Remaining items for Phase 05
 
 - Create a real Cloudflare D1 database ID, replace the placeholder ID in `wrangler.jsonc`, and apply `drizzle/0000_adorable_weapon_omega.sql`.
-- Wire Better Auth D1 adapter + Google OAuth credentials (`BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`).
+- Set production `BETTER_AUTH_SECRET` in Cloudflare Worker secrets (`wrangler secret put BETTER_AUTH_SECRET`) and connect an email sender (e.g., Resend) for production password reset delivery.
 - Bind `KV_CACHE` namespace ID if edge rate limiting is desired in production.
 - Add Cloudflare R2 presigned upload/download flow for media binaries.
