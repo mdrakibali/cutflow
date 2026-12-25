@@ -45,7 +45,7 @@ export default function CaptionsScreen() {
 
   function done() {
     leave.allowLeave();
-    if (!reference) saveCaptions(captions, preset);
+    if (!reference && active) saveCaptions(captions, preset);
     router.dismissTo({ pathname: '/timeline', params: reference ? { reference: 'v3' } : {} });
   }
 
@@ -59,7 +59,14 @@ export default function CaptionsScreen() {
         subtitle={reference ? 'English · Auto-detected' : undefined}
         backFallback={{ pathname: '/timeline', params: reference ? { reference: 'v3' } : {} }}
         trailing={
-          <Pressable accessibilityRole="button" onPress={done} hitSlop={7}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ disabled: !reference && !active }}
+            disabled={!reference && !active}
+            onPress={done}
+            hitSlop={7}
+            className={classes(!reference && !active && 'opacity-55')}
+          >
             <Glass className="px-4 py-2 rounded-surface">
               <Copy variant="small">Done</Copy>
             </Glass>

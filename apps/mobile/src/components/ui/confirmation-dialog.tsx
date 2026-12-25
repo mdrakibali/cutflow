@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { Modal, ScrollView, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 
@@ -16,13 +17,27 @@ export function ConfirmationDialog({
   onCancel,
 }: ConfirmationDialogProps) {
   const { heading, focusHeading } = useOverlayHeading();
+  const acted = useRef(false);
+
+  function cancel() {
+    if (acted.current) return;
+    acted.current = true;
+    onCancel();
+  }
+
+  function confirm() {
+    if (acted.current) return;
+    acted.current = true;
+    onConfirm();
+  }
+
   return (
     <Modal
       transparent
       animationType="fade"
       className="web:focus:outline-none"
       onShow={focusHeading}
-      onRequestClose={onCancel}
+      onRequestClose={cancel}
     >
       <SafeAreaProvider>
         <SafeAreaView className="flex-1 bg-scrim">
@@ -36,8 +51,8 @@ export function ConfirmationDialog({
                   <Copy className="text-secondary">{message}</Copy>
                 </ScrollView>
                 <View className="gap-2">
-                  <Action label={cancelLabel} kind="secondary" onPress={onCancel} />
-                  <Action label={confirmLabel} kind="destructive" onPress={onConfirm} />
+                  <Action label={cancelLabel} kind="secondary" onPress={cancel} />
+                  <Action label={confirmLabel} kind="destructive" onPress={confirm} />
                 </View>
               </Glass>
             </View>

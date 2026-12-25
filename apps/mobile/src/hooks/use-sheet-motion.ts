@@ -13,12 +13,13 @@ export function useSheetMotion(
   const [offset] = useState(() => new Animated.Value(40));
   const closing = useRef(false);
   const reduceMotion = useRef(false);
+  const mounted = useRef(true);
   const dragOrigin = useRef(0);
 
   useEffect(() => {
-    let mounted = true;
+    mounted.current = true;
     const animation = (reduced: boolean) => {
-      if (!mounted || closing.current) return;
+      if (!mounted.current || closing.current) return;
       reduceMotion.current = reduced;
       const duration = reduced ? 0 : 220;
       Animated.parallel([
@@ -33,7 +34,7 @@ export function useSheetMotion(
     };
     void AccessibilityInfo.isReduceMotionEnabled().then(animation, () => animation(false));
     return () => {
-      mounted = false;
+      mounted.current = false;
       opacity.stopAnimation();
       offset.stopAnimation();
     };
@@ -46,8 +47,8 @@ export function useSheetMotion(
     Animated.parallel([
       Animated.timing(opacity, { toValue: 0, duration, useNativeDriver: USE_NATIVE_DRIVER }),
       Animated.timing(offset, { toValue: 144, duration, useNativeDriver: USE_NATIVE_DRIVER }),
-    ]).start(({ finished }) => {
-      if (finished) onClose();
+    ]).start(() => {
+      if (mounted.current) onClose();
     });
   }
 

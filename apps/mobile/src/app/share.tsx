@@ -16,7 +16,9 @@ import { DESIGN_ASSETS } from '@/constants/design-assets';
 import { useDesignReference } from '@/hooks/use-design-reference';
 import { REFERENCE_PROJECT } from '@/data/reference-project';
 import { COLORS } from '@/constants/design-tokens';
+import { FOCUS_OUTLINE } from '@/constants/focus-outline';
 import type { ExportRouteParams } from '@/features/export/types/export-route-params';
+import { classes } from '@/utils/classes';
 
 export default function ShareScreen() {
   const router = useRouter();
@@ -44,7 +46,12 @@ export default function ShareScreen() {
             : '/studio'
         }
         trailing={
-          <Pressable accessibilityRole="button" onPress={finish}>
+          <Pressable
+            accessibilityRole="button"
+            onPress={finish}
+            hitSlop={7}
+            className={classes('active:opacity-55', FOCUS_OUTLINE)}
+          >
             <Glass className="px-4 py-2 rounded-surface">
               <Copy variant="small">Done</Copy>
             </Glass>
@@ -76,8 +83,12 @@ export default function ShareScreen() {
             </View>
             <Icon name="check" color={COLORS.success} size={23} />
           </Glass>
-          <Pressable accessibilityRole="button" onPress={unavailable}>
-            <Glass className="flex-row items-center gap-3 min-h-[78px] p-3 mb-3 rounded-panel min-h-22">
+          <Pressable
+            accessibilityRole="button"
+            onPress={unavailable}
+            className={classes('active:opacity-55', FOCUS_OUTLINE)}
+          >
+            <Glass className="flex-row items-center gap-3 min-h-22 p-3 mb-3 rounded-panel">
               <IconTile icon="share" size={56} />
               <View className="flex-1 gap-[3px]">
                 <Copy variant="section">Share {fileType}</Copy>
@@ -93,8 +104,12 @@ export default function ShareScreen() {
               Sharing and saving a copy require a rendered file. This screen is a design preview.
             </WorkflowNotice>
           ) : null}
-          <Pressable accessibilityRole="button" onPress={unavailable}>
-            <Glass className="flex-row items-center gap-3 min-h-[78px] p-3 mb-3 rounded-panel min-h-22">
+          <Pressable
+            accessibilityRole="button"
+            onPress={unavailable}
+            className={classes('active:opacity-55', FOCUS_OUTLINE)}
+          >
+            <Glass className="flex-row items-center gap-3 min-h-22 p-3 mb-3 rounded-panel">
               <IconTile icon="download" size={56} />
               <View className="flex-1 gap-[3px]">
                 <Copy variant="section">Save a copy</Copy>

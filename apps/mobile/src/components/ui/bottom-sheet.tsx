@@ -51,8 +51,14 @@ export function BottomSheet({
     return true;
   }
 
+  function runPendingClose() {
+    const callback = pendingClose.current;
+    pendingClose.current = undefined;
+    callback?.();
+  }
+
   useEffect(() => {
-    if (!visible && Platform.OS !== 'ios') pendingClose.current?.();
+    if (!visible && Platform.OS !== 'ios') runPendingClose();
   }, [visible]);
 
   function requestClose() {
@@ -68,14 +74,14 @@ export function BottomSheet({
       onShow={focusHeading}
       onRequestClose={requestClose}
       onDismiss={() => {
-        if (Platform.OS === 'ios') pendingClose.current?.();
+        if (Platform.OS === 'ios') runPendingClose();
       }}
     >
       <SafeAreaProvider>
         <Animated.View className="absolute inset-0 bg-scrim" style={{ opacity }}>
           {dismissible ? (
             <Pressable
-              accessibilityLabel="Dismiss choices"
+              accessibilityLabel="Dismiss sheet"
               accessible={false}
               importantForAccessibility="no"
               tabIndex={-1}

@@ -52,18 +52,22 @@ export function useRecording(reference: boolean, scriptChanged: boolean) {
 
   useEffect(() => {
     if (!focused || reference) return;
+    let activeListener = true;
     const listener = AppState.addEventListener('change', (state) => {
       if (state !== 'active' || preparingRef.current) return;
       void getCameraPermission()
         .then(({ granted }) => {
-          if (granted === permission?.granted) return;
+          if (!activeListener || granted === permission?.granted) return;
           setReady(false);
           if (granted) setFeedback(undefined);
         })
         .catch(() => undefined);
       void getMicrophonePermission().catch(() => undefined);
     });
-    return () => listener.remove();
+    return () => {
+      activeListener = false;
+      listener.remove();
+    };
   }, [focused, getCameraPermission, getMicrophonePermission, permission?.granted, reference]);
 
   async function startOrStop() {
