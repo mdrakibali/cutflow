@@ -3,6 +3,7 @@ import type { ImageSourcePropType, TextProps, View } from 'react-native';
 
 import type { copyVariants } from '@/constants/typography';
 import type { iconPaths } from '@/constants/icon-paths';
+import type { iconTileSizes } from '@/constants/icon-tile-sizes';
 
 export type IconName = keyof typeof iconPaths;
 export type IconProps = {
@@ -42,11 +43,10 @@ export type IconActionProps = ClassNameProps & {
   disabled?: boolean;
 };
 
-export type IconTileProps = {
+export type IconTileProps = ClassNameProps & {
   icon: IconName;
-  size?: number;
+  size?: keyof typeof iconTileSizes;
   color?: string;
-  background?: string;
   iconSize?: number;
 };
 

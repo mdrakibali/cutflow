@@ -1,5 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 
@@ -173,12 +174,11 @@ const tracked = execFileSync(
   },
 );
 const sources = [...new Set(tracked.split('\0'))].filter(
-  (path) =>
-    sourceExtension.test(path) && existsSync(new URL(path, new URL('../', import.meta.url))),
+  (path) => sourceExtension.test(path) && existsSync(join(root, path)),
 );
 let mobileCount = 0;
 for (const path of sources) {
-  const content = readFileSync(new URL(path, new URL('../', import.meta.url)), 'utf8');
+  const content = readFileSync(join(root, path), 'utf8');
   const lines = content === '' ? 0 : content.replace(/\r?\n$/, '').split(/\r?\n/).length;
   if (lines > maxLines)
     issues.push(`${path}:1 ${lines} physical lines exceed the ${maxLines}-line limit.`);

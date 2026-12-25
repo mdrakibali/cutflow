@@ -11,7 +11,6 @@ import { Row } from '@/components/ui/row';
 import { Screen } from '@/components/ui/screen';
 import { ScreenHeader } from '@/components/ui/screen-header';
 import { designAssets } from '@/constants/design-assets';
-import { colors } from '@/constants/design-tokens';
 
 export default function MediaPermissionScreen() {
   const router = useRouter();
@@ -46,7 +45,7 @@ export default function MediaPermissionScreen() {
           source={designAssets.creatorPortrait}
         />
         <Glass className="absolute bottom-[14px] rounded-control">
-          <IconTile icon="shield" size={52} background={colors.white} iconSize={36} />
+          <IconTile icon="shield" size={52} className="bg-white" iconSize={36} />
         </Glass>
       </Glass>
       <Copy className="mb-3" variant="title" accessibilityRole="header">

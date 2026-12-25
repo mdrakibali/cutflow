@@ -68,7 +68,7 @@ export default function AnalysisScreen() {
             icon="info"
             size={82}
             color={colors.error}
-            background={colors.errorSurface}
+            className="bg-error-surface"
             iconSize={52}
           />
           <Copy className="text-[24px] leading-[28px] text-center" variant="heading">

@@ -13,7 +13,7 @@ export function MediaImage({ source, children, className, duration, blurTarget }
       {source ? (
         <Image
           source={source}
-          className="absolute inset-0 size-full"
+          className="absolute! inset-0 h-full! w-full!"
           resizeMode="cover"
           accessible={false}
         />
