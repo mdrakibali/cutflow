@@ -1,26 +1,29 @@
-# Database schema
+# Database schema (Cloudflare D1)
 
-Cutflow uses PostgreSQL (target: Neon) for persistent application metadata. Video binaries are **never** stored in PostgreSQL; only metadata and object-storage references (`storage_ref`) belong in database tables.
+Cutflow uses **Cloudflare D1** (SQLite at the edge) with **Drizzle ORM (`drizzle-orm/d1`)**. Video binaries are never stored in D1—only metadata and storage references (`storage_ref`).
 
-The versioned SQL migration lives in `packages/database/migrations/0001_initial_schema.sql`, with matching TypeScript row types in `packages/database/src/schema.ts`.
+Schemas live in `apps/api/src/db/schema/` and versioned SQL migrations are generated into `apps/api/drizzle/` via `drizzle-kit generate` (`dialect: 'sqlite'`).
 
-## Tables & relationships
+## Tables
 
-| Table            | Purpose                                      | Key constraints                                                                                      |
-| ---------------- | -------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `users`          | Account identity and status                  | `email` UNIQUE; status CHECK (`active`, `suspended`, `deleted`)                                      |
-| `projects`       | User-owned video projects                    | FK `owner_id -> users(id) ON DELETE CASCADE`; `revision >= 1`; indexed `(owner_id, updated_at DESC)` |
-| `media_assets`   | Imported/uploaded media metadata (no bytes)  | FK `owner_id`, `project_id ON DELETE CASCADE`; `file_size >= 0`; `duration_ms >= 0`                  |
-| `clips`          | Ordered non-destructive timeline clip ranges | FK `project_id ON DELETE CASCADE`, `source_asset_id ON DELETE RESTRICT`; `end_ms > start_ms >= 0`    |
-| `captions`       | Manual caption segments & styles             | FK `project_id ON DELETE CASCADE`, optional `clip_id ON DELETE SET NULL`; `end_ms > start_ms >= 0`   |
-| `export_configs` | Per-project export preferences               | UNIQUE FK `project_id -> projects(id) ON DELETE CASCADE`                                             |
+| Table            | Purpose                                    | Notes                                                  |
+| ---------------- | ------------------------------------------ | ------------------------------------------------------ |
+| `user`           | Better Auth-compatible user accounts       | Text UUID PK, unique `email`                           |
+| `session`        | Better Auth-compatible sessions            | FK `user_id -> user.id ON DELETE CASCADE`              |
+| `account`        | Better Auth-compatible OAuth/auth accounts | FK `user_id -> user.id ON DELETE CASCADE`              |
+| `verification`   | Better Auth verification records           | Text PK                                                |
+| `projects`       | User-owned video projects                  | FK `owner_id`, `revision`, soft delete `is_deleted`    |
+| `media_assets`   | Media metadata only (no binaries)          | FK `owner_id`, `project_id`, `storage_ref`, `status`   |
+| `clips`          | Non-destructive clip ranges                | FK `project_id`, `source_asset_id ON DELETE RESTRICT`  |
+| `captions`       | Manual caption segments                    | FK `project_id`, optional `clip_id ON DELETE SET NULL` |
+| `export_configs` | Per-project export preferences             | UNIQUE FK `project_id`                                 |
 
-## Applying migrations
-
-Once `DATABASE_URL` is provisioned in your environment (never commit credentials):
+## Migration commands
 
 ```bash
-psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f packages/database/migrations/0001_initial_schema.sql
-```
+# Generate SQLite migration from Drizzle schemas
+cd apps/api && npx drizzle-kit generate
 
-Always test migrations against a clean development or test database before applying to production.
+# Apply locally via Wrangler (after configuring D1 database_id)
+cd apps/api && npx wrangler d1 migrations apply cutflow-db --local
+```

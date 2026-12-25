@@ -1,46 +1,80 @@
-import {
-  API_V1_PREFIX,
-  HEALTH_ROUTE,
-  type ApiErrorResponse,
-  type HealthResponse,
-} from '@cutflow/contracts';
-import { Hono } from 'hono';
+import { OpenAPIHono } from '@hono/zod-openapi';
+import { apiReference } from '@scalar/hono-api-reference';
+import { cors } from 'hono/cors';
+import { secureHeaders } from 'hono/secure-headers';
+import { StatusCodes } from 'http-status-codes';
 
-import { devCors } from './middleware/dev-cors.middleware';
-import { requestLog } from './middleware/request-log.middleware';
-import { createV1Routes, type V1RoutesOptions } from './routes/v1.routes';
-import type { ApiEnv } from './types/env.type';
+import { errorHandler } from './middleware/errorHandler.middleware';
+import { rateLimiter } from './middleware/rateLimiter.middleware';
+import { requestLogger } from './middleware/requestLogger.middleware';
+import { createApiRouter } from './routes';
+import type { AppContext, SessionResolver } from './types';
 
-export function createApp(options: V1RoutesOptions = {}) {
-  const app = new Hono<ApiEnv>();
+function isAllowedOrigin(origin: string, appEnv?: string, devOrigins?: string): boolean {
+  if (!origin || appEnv !== 'development') return false;
+  const list = devOrigins ?? 'http://localhost:8081,http://127.0.0.1:8081';
+  return list.split(',').some((item) => item.trim() === origin);
+}
 
-  app.use('*', requestLog);
-  app.use(`${API_V1_PREFIX}/*`, devCors);
+export function createApp(resolveSession?: SessionResolver) {
+  const app = new OpenAPIHono<AppContext>();
 
-  app.get(HEALTH_ROUTE, (context) => {
-    context.header('Cache-Control', 'no-store');
-    return context.json<HealthResponse>({ status: 'ok', service: 'cutflow-api' }, 200);
-  });
+  app.use('*', secureHeaders());
+  app.use('*', requestLogger);
+  app.use(
+    '/api/v1/*',
+    cors({
+      origin: (origin, c) =>
+        isAllowedOrigin(origin, c.env?.APP_ENV, c.env?.DEV_CORS_ORIGINS) ? origin : null,
+      allowMethods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+      allowHeaders: ['Content-Type', 'Authorization'],
+    }),
+  );
+  app.use('/api/*', rateLimiter);
 
-  app.route(API_V1_PREFIX, createV1Routes(options));
-
-  app.notFound((context) =>
-    context.json<ApiErrorResponse>(
+  app.onError(errorHandler);
+  app.notFound((c) =>
+    c.json(
       {
-        error: { code: 'NOT_FOUND', message: 'Route not found.', requestId: context.var.requestId },
+        success: false,
+        statusCode: StatusCodes.NOT_FOUND,
+        message: 'Route not found.',
+        requestId: c.get('requestId'),
+        timestamp: new Date().toISOString(),
       },
-      404,
+      StatusCodes.NOT_FOUND,
     ),
   );
 
-  app.onError((_error, context) => {
-    const { requestId } = context.var;
-    console.error({ event: 'http.request.failed', requestId });
+  app.openAPIRegistry.registerComponent('securitySchemes', 'bearerAuth', {
+    type: 'http',
+    scheme: 'bearer',
+    bearerFormat: 'Session Token',
+  });
 
-    return context.json<ApiErrorResponse>(
-      { error: { code: 'INTERNAL_ERROR', message: 'Internal server error.', requestId } },
-      500,
-    );
+  app.route('/api', createApiRouter(resolveSession));
+
+  app.doc('/openapi.json', {
+    openapi: '3.1.0',
+    info: {
+      title: 'Cutflow API',
+      version: '1.0.0',
+      description: 'Cutflow Cloudflare Workers + D1 + Drizzle ORM API Reference.',
+    },
+  });
+
+  app.get(
+    '/reference',
+    apiReference({
+      theme: 'purple',
+      pageTitle: 'Cutflow — API Reference',
+      url: '/openapi.json',
+    }),
+  );
+
+  app.get('/health', (c) => {
+    c.header('Cache-Control', 'no-store');
+    return c.json({ status: 'ok', service: 'cutflow-api' }, StatusCodes.OK);
   });
 
   return app;

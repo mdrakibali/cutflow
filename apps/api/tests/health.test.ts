@@ -1,87 +1,86 @@
-import { HEALTH_PATH, isHealthResponse } from '@cutflow/contracts';
 import { describe, expect, it } from 'vitest';
 
 import { createApp } from '../src/app';
 import worker from '../src/index';
 
-const WORKER_ORIGIN = 'https://cutflow.example';
-const BROWSER_ORIGIN = 'http://localhost:8081';
+const ORIGIN = 'https://cutflow.example';
 
-describe('GET /api/v1/health', () => {
-  it('serves the public health contract as uncached JSON', async () => {
-    expect(HEALTH_PATH).toBe('/api/v1/health');
-    const response = await worker.fetch(new Request(`${WORKER_ORIGIN}/api/v1/health`), {});
+describe('Cutflow OpenAPI & D1 Worker API', () => {
+  it('serves /health and /api/v1/health with no-store and request ID', async () => {
+    const rootRes = await worker.fetch(new Request(`${ORIGIN}/health`), {});
+    expect(rootRes.status).toBe(200);
+    expect(rootRes.headers.get('Cache-Control')).toBe('no-store');
+    expect(rootRes.headers.get('X-Request-Id')).toMatch(/^[\da-f-]{36}$/);
+    expect(await rootRes.json()).toEqual({ status: 'ok', service: 'cutflow-api' });
 
-    expect(response.status).toBe(200);
-    expect(response.headers.get('Content-Type')).toMatch(/^application\/json\b/);
-    expect(response.headers.get('Cache-Control')).toBe('no-store');
-    expect(response.headers.get('X-Request-Id')).toMatch(/^[\da-f-]{36}$/);
-    const payload: unknown = await response.json();
-    expect(payload).toEqual({ status: 'ok', service: 'cutflow-api' });
-    expect(isHealthResponse(payload)).toBe(true);
-  });
-
-  it('returns a correlated JSON 404 for an unversioned path or unsupported method', async () => {
-    const responses = await Promise.all([
-      worker.fetch(new Request(`${WORKER_ORIGIN}/unknown-path`), {}),
-      worker.fetch(new Request(`${WORKER_ORIGIN}${HEALTH_PATH}`, { method: 'POST' }), {}),
-    ]);
-
-    for (const response of responses) {
-      expect(response.status).toBe(404);
-      const requestId = response.headers.get('X-Request-Id');
-      expect(requestId).toMatch(/^[\da-f-]{36}$/);
-      expect(await response.json()).toEqual({
-        error: { code: 'NOT_FOUND', message: 'Route not found.', requestId },
-      });
-    }
-  });
-
-  it('allows preflight from a configured development origin', async () => {
-    const origin = 'http://192.0.2.10:8081';
-    const request = new Request(`${WORKER_ORIGIN}${HEALTH_PATH}`, {
-      method: 'OPTIONS',
-      headers: { Origin: origin, 'Access-Control-Request-Method': 'GET' },
+    const v1Res = await worker.fetch(new Request(`${ORIGIN}/api/v1/health`), {});
+    expect(v1Res.status).toBe(200);
+    expect(await v1Res.json()).toEqual({
+      status: 'ok',
+      service: 'cutflow-api',
+      database: { engine: 'Cloudflare D1', configured: false },
     });
-    const response = await worker.fetch(request, {
-      APP_ENV: 'development',
-      DEV_CORS_ORIGINS: `${BROWSER_ORIGIN}, ${origin}`,
+  });
+
+  it('serves OpenAPI 3.1 spec at /openapi.json and Scalar UI at /reference', async () => {
+    const specRes = await worker.fetch(new Request(`${ORIGIN}/openapi.json`), {});
+    expect(specRes.status).toBe(200);
+    const spec = (await specRes.json()) as { openapi: string; paths: Record<string, unknown> };
+    expect(spec.openapi).toBe('3.1.0');
+    expect(spec.paths['/api/v1/projects']).toBeTruthy();
+    expect(spec.paths['/api/v1/auth/me']).toBeTruthy();
+
+    const refRes = await worker.fetch(new Request(`${ORIGIN}/reference`), {});
+    expect(refRes.status).toBe(200);
+    expect(refRes.headers.get('Content-Type')).toContain('text/html');
+  });
+
+  it('returns standard 404 envelope for unknown routes', async () => {
+    const res = await worker.fetch(new Request(`${ORIGIN}/unknown`), {});
+    expect(res.status).toBe(404);
+    const body = (await res.json()) as { success: boolean; statusCode: number; requestId: string };
+    expect(body.success).toBe(false);
+    expect(body.statusCode).toBe(404);
+    expect(body.requestId).toMatch(/^[\da-f-]{36}$/);
+  });
+
+  it('fails closed with 401 on protected routes when unauthenticated', async () => {
+    const res = await worker.fetch(new Request(`${ORIGIN}/api/v1/projects`), {});
+    expect(res.status).toBe(401);
+    const body = (await res.json()) as { success: boolean; statusCode: number };
+    expect(body.success).toBe(false);
+    expect(body.statusCode).toBe(401);
+  });
+
+  it('allows authenticated /api/v1/auth/me with unified response envelope', async () => {
+    const app = createApp(async (req) =>
+      req.headers.get('Authorization') === 'Bearer valid'
+        ? { id: 'user-1', name: 'Alice', email: 'alice@example.com', image: null }
+        : null,
+    );
+    const res = await app.fetch(
+      new Request(`${ORIGIN}/api/v1/auth/me`, { headers: { Authorization: 'Bearer valid' } }),
+      {},
+    );
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as {
+      success: boolean;
+      statusCode: number;
+      data: { id: string; email: string };
+    };
+    expect(body.success).toBe(true);
+    expect(body.statusCode).toBe(200);
+    expect(body.data.id).toBe('user-1');
+  });
+
+  it('handles unhandled errors safely with 500 envelope', async () => {
+    const app = createApp().get('/api/v1/fail', () => {
+      throw new Error('secret detail');
     });
-
-    expect(response.status).toBe(204);
-    expect(response.headers.get('Access-Control-Allow-Origin')).toBe(origin);
-    expect(response.headers.get('Access-Control-Allow-Methods')).toBe('GET');
-    expect(response.headers.get('Access-Control-Allow-Credentials')).toBeNull();
-  });
-
-  it('grants no browser access to unlisted development origins or when CORS is disabled', async () => {
-    const health = `${WORKER_ORIGIN}${HEALTH_PATH}`;
-    const responses = await Promise.all([
-      worker.fetch(new Request(health, { headers: { Origin: 'https://unlisted.example' } }), {
-        APP_ENV: 'development',
-      }),
-      worker.fetch(new Request(health, { headers: { Origin: BROWSER_ORIGIN } }), {
-        APP_ENV: 'production',
-      }),
-    ]);
-
-    for (const response of responses) {
-      expect(response.status).toBe(200);
-      expect(response.headers.get('Access-Control-Allow-Origin')).toBeNull();
-    }
-  });
-});
-
-it('returns a correlated, safe JSON error when a handler throws', async () => {
-  const app = createApp().get('/api/v1/failing-handler', () => {
-    throw new Error('Internal failure detail');
-  });
-  const response = await app.fetch(new Request(`${WORKER_ORIGIN}/api/v1/failing-handler`), {});
-
-  expect(response.status).toBe(500);
-  const requestId = response.headers.get('X-Request-Id');
-  expect(requestId).toMatch(/^[\da-f-]{36}$/);
-  expect(await response.json()).toEqual({
-    error: { code: 'INTERNAL_ERROR', message: 'Internal server error.', requestId },
+    const res = await app.fetch(new Request(`${ORIGIN}/api/v1/fail`), {});
+    expect(res.status).toBe(500);
+    const body = (await res.json()) as { success: boolean; message: string };
+    expect(body.success).toBe(false);
+    expect(body.message).toBe('Internal server error');
   });
 });

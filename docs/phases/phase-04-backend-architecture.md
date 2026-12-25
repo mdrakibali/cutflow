@@ -1,31 +1,27 @@
-# Phase 04 — Backend architecture, database & API integration
+# Phase 04 — Backend architecture (Your CR pattern + Cloudflare D1)
 
-Phase 04 establishes the typed REST API routes, shared runtime-validated wire contracts, PostgreSQL (Neon) schema & migration, ownership/auth middleware boundary, mobile API client enhancements, and isolated Workers Vitest integration tests directly on `main`.
+Phase 04 aligns `apps/api` with the `yourcr-backend` functional layered modular architecture (`Routes -> Controller -> Service -> Repository`) using **Cloudflare D1 + Drizzle ORM (`drizzle-orm/d1`)** instead of Neon PostgreSQL (per owner requirement).
 
-## Delivered scope
+## Delivered architecture
 
-- **`@cutflow/contracts`**: expanded with `api-error`, `auth`, `pagination`, `project`, `media-asset`, `clip`, `caption`, and `export-config` contracts plus zero-dependency runtime guards.
-- **`@cutflow/database`**: new workspace package containing `migrations/0001_initial_schema.sql` (6 relational PostgreSQL tables: `users`, `projects`, `media_assets`, `clips`, `captions`, `export_configs`) and matching row types in `src/schema.ts`.
-- **`apps/api`**:
-  - Added `GET /health` alongside `GET /api/v1/health`.
-  - Added `requireAuth` middleware (`401 UNAUTHORIZED` by default when no session resolver is wired).
-  - Added `WorkspaceRepository` interface and isolated test-only `createMemoryWorkspaceRepository` (ownership enforcement, pagination, optimistic revision conflict `409 CONFLICT`, cascading project deletion).
-  - Added routes for `/auth/me`, `/projects`, `/projects/:projectId/assets`, `/assets/:assetId`, `/projects/:projectId/clips`, `/clips/:clipId`, `/projects/:projectId/captions`, `/captions/:captionId`, and `/projects/:projectId/export-config`.
-  - Updated `apps/api/.dev.vars.example` and `WorkerBindings` with safe placeholder declarations.
-- **`apps/mobile`**:
-  - Enhanced `src/services/api-client.ts` with HTTP methods, `AbortController` timeout, optional bearer token, and typed remote calls while preserving local-first Phase 03 offline functionality.
-  - Added `src/types/sync.ts` and `src/utils/sync-payload.ts` to keep device-local media URIs out of remote API payloads.
-- **Tests**: added `apps/api/tests/workspace-api.test.ts` covering health, unauthenticated `401`, `/auth/me`, project CRUD, pagination, revision conflict (`409`), cross-user isolation (`403`), device-local URI rejection (`400`), clip range validation (`400`), captions, and export config.
-- **Docs**: added `docs/database-schema.md`, `docs/api-reference.md`, and `docs/backend-architecture.md`.
+- **Stack:** Cloudflare Workers, Hono (`OpenAPIHono`), TypeScript, **Cloudflare D1**, Drizzle ORM (`drizzle-orm/d1`), `@hono/zod-openapi`, `@scalar/hono-api-reference`, `http-status-codes`, Zod, Vitest, Wrangler.
+- **Database:** `apps/api/src/db/schema/` (9 tables: `user`, `session`, `account`, `verification`, `projects`, `media_assets`, `clips`, `captions`, `export_configs`) and generated migration `apps/api/drizzle/0000_adorable_weapon_omega.sql`.
+- **Shared infra:** `src/utils/{apiError,apiResponse,catchAsync,paginate,cache}.ts`, `src/middleware/{auth.middleware,defaultHook,errorHandler.middleware,rateLimiter.middleware,requestLogger.middleware}.ts`, `src/types/index.ts`.
+- **Functional modules:** `auth`, `user`, `project`, `media`, `clip`, `caption`, and `export` under `apps/api/src/modules/`, each with `*.interface.ts`, `*.validation.ts`, `*.repository.ts`, `*.service.ts`, `*.controller.ts`, and `*.routes.ts`.
+- **Interactive docs:** `/openapi.json` (OpenAPI 3.1 auto-generated) and `/reference` (Scalar API Reference).
+- **Routing:** `src/routes/index.ts` -> `src/routes/v1/index.ts` under `/api/v1`, plus root `/health`.
+- **Agent rules & skills:** updated `.agents/rules/backend.md`, `.agents/skills/backend-development/SKILL.md`, and added `.agents/skills/create-module/SKILL.md`.
 
-## Blockers & unverified live services
+## Security improvements over reference
 
-- **Neon PostgreSQL**: `DATABASE_URL` is not configured in this environment, so `0001_initial_schema.sql` has not been executed against a live database.
-- **Better Auth / Google OAuth**: `BETTER_AUTH_SECRET`, `GOOGLE_CLIENT_ID`, and `GOOGLE_CLIENT_SECRET` are not configured; `src/index.ts` intentionally leaves `resolveSession` and `repository` unattached so protected routes fail closed with `401 UNAUTHORIZED`.
-- **Cloudflare deployment**: Worker was validated via dry-run build only (`npm run build:api`); no live deployment was performed.
+- Zero `any` in `sendResponse` and controllers.
+- Safe exact-origin CORS strictly in `development` mode (no wildcard fallback).
+- Unhandled `500` errors never leak stack traces or internal details to clients.
+- Protected endpoints fail closed with `401 UNAUTHORIZED` until a real Better Auth session resolver is configured.
 
-## Next recommended phase (Phase 05)
+## Remaining items for Phase 05
 
-1. Provision Neon PostgreSQL + apply `0001_initial_schema.sql` and wire Drizzle/SQL repository implementation.
-2. Configure Better Auth + Google OAuth credentials and Expo secure session storage (`expo-secure-store`).
-3. Implement Cloudflare R2 presigned media upload/download flow so imported videos persist across devices.
+- Create a real Cloudflare D1 database ID, replace the placeholder ID in `wrangler.jsonc`, and apply `drizzle/0000_adorable_weapon_omega.sql`.
+- Wire Better Auth D1 adapter + Google OAuth credentials (`BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`).
+- Bind `KV_CACHE` namespace ID if edge rate limiting is desired in production.
+- Add Cloudflare R2 presigned upload/download flow for media binaries.
