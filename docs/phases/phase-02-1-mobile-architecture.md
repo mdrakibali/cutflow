@@ -23,7 +23,7 @@ The shared primitive, screen, media, workflow and settings modules group several
 - [x] Consolidate export-only route wrappers and update imports directly to their source modules.
 - [x] Enforce the source line limit and mobile architecture rules in the root quality checks.
 - [x] Update the project rules, skills and architecture documentation.
-- [ ] Verify types, lint, formatting, tests, both platform configurations and bundles, navigation, and all 20 visual states against the baseline.
+- [x] Verify types, lint, formatting, tests, both platform configurations and bundles, navigation, and all 20 visual states against the baseline.
 
 ## Delivered structure
 
@@ -41,3 +41,19 @@ Of the 55 original mobile paths, 23 were modified in place and 26 were removed o
 This workspace uses Expo SDK 58.1.5 and React Native 0.88.2. NativeWind `5.0.0-rc.2` and `react-native-css` `4.0.0-rc.1` are pinned as a pair. Tailwind CSS and its PostCSS plugin are pinned at `4.3.5`. Metro loads PostCSS from `postcss.config.js`. The utility output is unlayered so the Expo browser preview preserves the established React Native Web style precedence. [NativeWind SDK 58 release notes](https://github.com/nativewind/nativewind/releases)
 
 The first native export reproduced the Lightning CSS deserialization failure with `1.33.0`. The root and mobile development dependencies and the scoped CSS engine override pin `1.30.1` so the compiler resolves the intended version in the npm workspace. Vitest’s Vite dependency retained its `1.33.0` version. [NativeWind installation guidance](https://www.nativewind.dev/v5/getting-started/installation)
+
+## Verification results
+
+| Check                                         | Observed result                                                                                                                                                                                            |
+| --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run check:architecture`                  | Passed for 118 repository source files and 100 mobile source modules. No file exceeds 250 physical lines.                                                                                                  |
+| `npm run check`                               | Architecture, ESLint and TypeScript passed. All five existing Worker tests passed.                                                                                                                         |
+| `npm run format:check` and `git diff --check` | Passed.                                                                                                                                                                                                    |
+| Expo configuration and dependency validation  | Android and iOS public configuration resolved, and SDK compatibility check passed. The standalone native CSS compilation emitted 361 style keys and zero diagnostics.                                      |
+| Native exports                                | Metro produced Android and iOS Hermes bundles at about 4.6 MB each.                                                                                                                                        |
+| Navigation and interactions                   | Six browser scenarios passed, covering onboarding, media selection and ordering, analysis routing, editor controls and captions, export and sharing routes, and settings and model selection.              |
+| Reference viewport                            | All 20 states loaded fonts and images at 390 × 844. Nineteen captures were pixel-identical to the verified prior screenshots. The timeline differed by one channel value at one pixel.                     |
+| Compact and large viewports                   | All eight captures at 320 × 700 and all four at 430 × 932 were pixel-identical to the baseline.                                                                                                            |
+| Native device checks                          | Android ADB reported no attached device and the emulator listed no AVD. This Linux host has no iOS Simulator. Native visual appearance, camera, picker and keyboard behavior still require device testing. |
+
+The before-and-after captures, diagnostics and six interaction results are available locally at `apps/mobile/.expo/phase-02-1-visual-checks.zip`. This archive is ignored by Git. The [mobile architecture guide](../mobile-architecture.md#native-style-exceptions) lists the remaining platform API and runtime style values. The three original design photographs and the API and shared package source trees match the starting revision.
