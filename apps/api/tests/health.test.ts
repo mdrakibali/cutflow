@@ -23,7 +23,7 @@ describe('GET /api/v1/health', () => {
 
   it('returns a correlated JSON 404 for an unversioned path or unsupported method', async () => {
     const responses = await Promise.all([
-      worker.fetch(new Request(`${WORKER_ORIGIN}/health`), {}),
+      worker.fetch(new Request(`${WORKER_ORIGIN}/unknown-path`), {}),
       worker.fetch(new Request(`${WORKER_ORIGIN}${HEALTH_PATH}`, { method: 'POST' }), {}),
     ]);
 
