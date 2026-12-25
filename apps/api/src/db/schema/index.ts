@@ -5,6 +5,7 @@ export { clips } from './clip.schema';
 export { captions } from './caption.schema';
 export { exportConfigs } from './export.schema';
 export { uploadSessions, uploadParts } from './upload.schema';
+export { processingJobs, processingJobAttempts } from './job.schema';
 export {
   userRelations,
   projectRelations,

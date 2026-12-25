@@ -4,6 +4,7 @@ import { createAuthRouter } from '../../modules/auth/auth.routes';
 import { createCaptionRouter } from '../../modules/caption/caption.routes';
 import { createClipRouter } from '../../modules/clip/clip.routes';
 import { createExportRouter } from '../../modules/export/export.routes';
+import { createJobRouter } from '../../modules/job/job.routes';
 import { createMediaRouter } from '../../modules/media/media.routes';
 import { createProjectRouter } from '../../modules/project/project.routes';
 import { createUploadRouter } from '../../modules/upload/upload.routes';
@@ -51,6 +52,7 @@ export function createV1Router(resolveSession?: SessionResolver) {
   v1Router.route('/projects', createProjectRouter(resolveSession));
   v1Router.route('/', createMediaRouter(resolveSession));
   v1Router.route('/', createUploadRouter(resolveSession));
+  v1Router.route('/', createJobRouter(resolveSession));
   v1Router.route('/', createClipRouter(resolveSession));
   v1Router.route('/', createCaptionRouter(resolveSession));
   v1Router.route('/', createExportRouter(resolveSession));
