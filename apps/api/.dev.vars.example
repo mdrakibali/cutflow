@@ -1,0 +1,5 @@
+# APP_ENV is set to development by npm run dev:api.
+# Optional exact browser origins, comma-separated. Native clients do not need CORS.
+DEV_CORS_ORIGINS="http://localhost:8081,http://127.0.0.1:8081"
+
+# Future Worker bindings and server-only variable names are in docs/architecture.md.

@@ -1,0 +1,10 @@
+{
+  "extends": ["expo/tsconfig.base", "@cutflow/typescript-config/base.json"],
+  "compilerOptions": {
+    "paths": {
+      "@/*": ["./src/*"]
+    },
+    "types": ["node", "react"]
+  },
+  "include": ["src/**/*.ts", "src/**/*.tsx"]
+}

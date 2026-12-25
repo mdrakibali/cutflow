@@ -1,0 +1,22 @@
+{
+  "name": "@cutflow/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --local --var APP_ENV:development",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "build": "wrangler deploy --dry-run --outdir dist"
+  },
+  "dependencies": {
+    "@cutflow/contracts": "0.1.0",
+    "hono": "^4.13.28"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "^1.4.0",
+    "@cutflow/typescript-config": "0.1.0",
+    "vitest": "^5.1.1",
+    "wrangler": "^4.176.0"
+  }
+}
