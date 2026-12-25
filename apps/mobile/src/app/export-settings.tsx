@@ -1,4 +1,4 @@
-import { fields, modes } from '@/features/export/constants/export-options';
+import { FIELDS, MODES } from '@/features/export/constants/export-options';
 import { classes } from '@/utils/classes';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
@@ -15,10 +15,10 @@ import { Screen } from '@/components/ui/screen';
 import { ScreenHeader } from '@/components/ui/screen-header';
 import { ChoiceSheet } from '@/components/ui/choice-sheet';
 import { SettingsRow } from '@/components/ui/settings-row';
-import { designAssets } from '@/constants/design-assets';
+import { DESIGN_ASSETS } from '@/constants/design-assets';
 import { useDesignReference } from '@/hooks/use-design-reference';
-import { referenceProject } from '@/data/reference-project';
-import { colors } from '@/constants/design-tokens';
+import { REFERENCE_PROJECT } from '@/data/reference-project';
+import { COLORS } from '@/constants/design-tokens';
 import { durationLabel, projectDuration } from '@/utils/project-duration';
 import { useProjects } from '@/hooks/use-projects';
 
@@ -26,9 +26,9 @@ export default function ExportSettingsScreen() {
   const router = useRouter();
   const reference = useDesignReference();
   const { active, preferences } = useProjects();
-  const project = reference ? referenceProject : active;
+  const project = reference ? REFERENCE_PROJECT : active;
   const [output, setOutput] = useState(preferences.export);
-  const [field, setField] = useState<(typeof fields)[number]>();
+  const [field, setField] = useState<(typeof FIELDS)[number]>();
 
   function render() {
     if (reference) {
@@ -54,7 +54,7 @@ export default function ExportSettingsScreen() {
       <Glass className="flex-row items-center gap-3 min-h-[150px] p-2 mb-3 rounded-panel">
         <MediaImage
           className="w-[29%] aspect-[0.74]"
-          source={reference ? designAssets.creatorPortrait : undefined}
+          source={reference ? DESIGN_ASSETS.creatorPortrait : undefined}
         />
         <View className="flex-1 gap-[5px]">
           <Copy variant="heading">{project?.name ?? 'Your project'}</Copy>
@@ -75,18 +75,18 @@ export default function ExportSettingsScreen() {
         </View>
       </Glass>
       <SectionTitle>Video settings</SectionTitle>
-      {fields.map((item, index) => (
+      {FIELDS.map((item, index) => (
         <SettingsRow
           key={item.key}
           label={item.label}
           value={output[item.key]}
           onPress={() => setField(item)}
-          last={index === fields.length - 1}
+          last={index === FIELDS.length - 1}
         />
       ))}
       <View className="gap-2 mt-3">
         <SectionTitle>Rendering mode</SectionTitle>
-        {modes.map(({ name, detail }) => {
+        {MODES.map(({ name, detail }) => {
           const selected = name === output.mode;
           return (
             <Pressable
@@ -109,7 +109,7 @@ export default function ExportSettingsScreen() {
                 >
                   <Icon
                     name={selected ? 'check' : 'contrast'}
-                    color={selected ? colors.white : colors.secondary}
+                    color={selected ? COLORS.white : COLORS.secondary}
                     size={selected ? 21 : 11}
                   />
                 </View>

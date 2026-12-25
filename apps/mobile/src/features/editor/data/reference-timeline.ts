@@ -1,15 +1,15 @@
-import { designAssets } from '@/constants/design-assets';
+import { DESIGN_ASSETS } from '@/constants/design-assets';
 
-export const referenceFrames = [
-  designAssets.creatorPortrait,
-  designAssets.creatorPortrait,
-  designAssets.creatorPortrait,
-  designAssets.creatorWide,
-  designAssets.creatorWide,
-  designAssets.deskBRoll,
-  designAssets.deskBRoll,
+export const REFERENCE_FRAMES = [
+  DESIGN_ASSETS.creatorPortrait,
+  DESIGN_ASSETS.creatorPortrait,
+  DESIGN_ASSETS.creatorPortrait,
+  DESIGN_ASSETS.creatorWide,
+  DESIGN_ASSETS.creatorWide,
+  DESIGN_ASSETS.deskBRoll,
+  DESIGN_ASSETS.deskBRoll,
 ];
-export const waveformClasses = [
+export const WAVEFORM_CLASSES = [
   'h-[7px]',
   'h-[16px]',
   'h-[12px]',
@@ -69,5 +69,5 @@ export const waveformClasses = [
   'h-[10px]',
   'h-[17px]',
 ];
-export const referenceMarks = ['00:00', '00:25', '00:50', '01:15', '01:43'];
-export const referenceCaptions = ['Today we’re exploring', 'AI can help you', 'Let’s start'];
+export const REFERENCE_MARKS = ['00:00', '00:25', '00:50', '01:15', '01:43'];
+export const REFERENCE_CAPTIONS = ['Today we’re exploring', 'AI can help you', 'Let’s start'];

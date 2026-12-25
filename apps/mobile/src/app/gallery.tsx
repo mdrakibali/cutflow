@@ -1,4 +1,4 @@
-import { filters } from '@/features/media/constants/media-filters';
+import { FILTERS } from '@/features/media/constants/media-filters';
 import { useGallery } from '@/features/media/hooks/use-gallery';
 import { galleryThumbnail } from '@/features/media/utils/gallery-thumbnail';
 import { classes } from '@/utils/classes';
@@ -60,7 +60,7 @@ export default function GalleryScreen() {
         }
       />
       <Row className="gap-[6px] mb-3">
-        {filters.map((item) => (
+        {FILTERS.map((item) => (
           <Pressable
             className={classes(
               'flex-1 min-h-10 items-center justify-center rounded-surface bg-white',
@@ -71,10 +71,7 @@ export default function GalleryScreen() {
             accessibilityState={{ selected: item === filter }}
             onPress={() => setFilter(item)}
           >
-            <Copy
-              className={classes(item === filter ? 'text-white' : 'text-secondary')}
-              variant="label"
-            >
+            <Copy className={item === filter ? 'text-white' : 'text-secondary'} variant="label">
               {item}
             </Copy>
           </Pressable>
@@ -106,10 +103,7 @@ export default function GalleryScreen() {
                       !!number && 'bg-primary',
                     )}
                   >
-                    <Copy
-                      className={classes(number ? 'text-white' : 'text-secondary')}
-                      variant="caption"
-                    >
+                    <Copy className={number ? 'text-white' : 'text-secondary'} variant="caption">
                       {number || '○'}
                     </Copy>
                   </View>
@@ -139,7 +133,6 @@ export default function GalleryScreen() {
       )}
       <SectionTitle
         className="text-[14px]"
-
         detail={
           <Copy className="text-secondary" variant="small">
             {durationLabel(projectDuration(selectedClips))} total
@@ -152,7 +145,6 @@ export default function GalleryScreen() {
         className="grow-0"
         horizontal
         showsHorizontalScrollIndicator={false}
-
         contentContainerClassName="gap-2 items-center"
       >
         {selectedClips.map((clip) => (

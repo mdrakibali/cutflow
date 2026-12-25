@@ -1,4 +1,4 @@
-import { thumbnails } from '@/features/onboarding/data/welcome-thumbnails';
+import { THUMBNAILS } from '@/features/onboarding/data/welcome-thumbnails';
 import { useRouter } from 'expo-router';
 import { useRef } from 'react';
 import type { ComponentRef } from 'react';
@@ -14,7 +14,7 @@ import { PressableText } from '@/components/ui/pressable-text';
 import { Row } from '@/components/ui/row';
 import { Screen } from '@/components/ui/screen';
 import { Wordmark } from '@/components/ui/wordmark';
-import { designAssets } from '@/constants/design-assets';
+import { DESIGN_ASSETS } from '@/constants/design-assets';
 
 import { useProjects } from '@/hooks/use-projects';
 
@@ -35,8 +35,7 @@ export default function WelcomeScreen() {
       <Glass className="aspect-[1.12] justify-between items-center p-4">
         <MediaImage
           className="w-[50%] h-[79%] rounded-control"
-          source={designAssets.creatorPortrait}
-
+          source={DESIGN_ASSETS.creatorPortrait}
           blurTarget={portrait}
         />
         <Glass
@@ -66,7 +65,7 @@ export default function WelcomeScreen() {
           </View>
         </Glass>
         <Row className="w-full gap-[3px] px-[5px]">
-          {thumbnails.map((source, index) => (
+          {THUMBNAILS.map((source, index) => (
             <MediaImage
               className="flex-1 aspect-[1.16] rounded-[5px]"
               key={index}

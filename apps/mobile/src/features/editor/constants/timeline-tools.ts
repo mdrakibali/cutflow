@@ -1,4 +1,4 @@
-export const timelineTools = [
+export const TIMELINE_TOOLS = [
   { label: 'Media', icon: 'plus' },
   { label: 'Trim', icon: 'scissors' },
   { label: 'Captions', icon: 'film' },

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-import { defaultPreferences } from '@/constants/default-preferences';
+import { DEFAULT_PREFERENCES } from '@/constants/default-preferences';
 import {
   loadPreferences,
   persistPreferences,
@@ -13,7 +13,7 @@ export function useProjectState() {
   const [welcomed, setWelcomed] = useState(false);
   const [projects, setProjects] = useState<Project[]>([]);
   const [activeId, setActiveId] = useState<string>();
-  const [preferences, setPreferences] = useState(defaultPreferences);
+  const [preferences, setPreferences] = useState(DEFAULT_PREFERENCES);
   const [captions, setCaptions] = useState<Record<string, Caption[]>>({});
   const [captionStyles, setCaptionStyles] = useState<Record<string, CaptionStyle>>({});
 

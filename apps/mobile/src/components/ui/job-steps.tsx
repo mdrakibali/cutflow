@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import { Copy } from '@/components/ui/copy';
 import { Icon } from '@/components/ui/icon';
 import { Row } from '@/components/ui/row';
-import { colors } from '@/constants/design-tokens';
+import { COLORS } from '@/constants/design-tokens';
 import type { JobStepsProps } from '@/types/ui';
 import { classes } from '@/utils/classes';
 
@@ -22,7 +22,7 @@ export function JobSteps({ steps }: JobStepsProps) {
               )}
             >
               {complete ? (
-                <Icon name="check" color={colors.success} size={18} />
+                <Icon name="check" color={COLORS.success} size={18} />
               ) : (
                 <Copy variant="small" className={active ? 'text-primary' : 'text-secondary'}>
                   {index + 1}

@@ -10,7 +10,7 @@ import { PressableText } from '@/components/ui/pressable-text';
 import { Row } from '@/components/ui/row';
 import { Screen } from '@/components/ui/screen';
 import { ScreenHeader } from '@/components/ui/screen-header';
-import { designAssets } from '@/constants/design-assets';
+import { DESIGN_ASSETS } from '@/constants/design-assets';
 
 export default function MediaPermissionScreen() {
   const router = useRouter();
@@ -23,7 +23,6 @@ export default function MediaPermissionScreen() {
             <PressableText
               className="text-secondary"
               label="Not now"
-
               onPress={() => (router.canGoBack() ? router.back() : router.replace('/studio'))}
             />
           </View>
@@ -34,15 +33,15 @@ export default function MediaPermissionScreen() {
       <Glass className="h-[218px] items-center justify-center mb-4">
         <MediaImage
           className="w-[28%] h-[55%] absolute rounded-surface left-[5%]"
-          source={designAssets.creatorWide}
+          source={DESIGN_ASSETS.creatorWide}
         />
         <MediaImage
           className="w-[28%] h-[55%] absolute rounded-surface right-[5%]"
-          source={designAssets.deskBRoll}
+          source={DESIGN_ASSETS.deskBRoll}
         />
         <MediaImage
           className="w-[41%] h-[85%] rounded-control"
-          source={designAssets.creatorPortrait}
+          source={DESIGN_ASSETS.creatorPortrait}
         />
         <Glass className="absolute bottom-[14px] rounded-control">
           <IconTile icon="shield" size={52} className="bg-white" iconSize={36} />

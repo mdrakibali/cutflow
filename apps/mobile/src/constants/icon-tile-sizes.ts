@@ -1,4 +1,4 @@
-export const iconTileSizes = {
+export const ICON_TILE_SIZES = {
   30: 'size-[30px] rounded-[8.1px]',
   32: 'size-8 rounded-[8.64px]',
   36: 'size-9 rounded-[9.72px]',

@@ -4,7 +4,7 @@ import { Copy } from '@/components/ui/copy';
 import { Icon } from '@/components/ui/icon';
 import { IconTile } from '@/components/ui/icon-tile';
 import { Row } from '@/components/ui/row';
-import { colors } from '@/constants/design-tokens';
+import { COLORS } from '@/constants/design-tokens';
 import type { SettingsRowProps } from '@/types/ui';
 import { classes } from '@/utils/classes';
 
@@ -37,7 +37,7 @@ export function SettingsRow({
       ) : null}
       {trailing ??
         (onPress && showChevron ? (
-          <Icon name="chevronRight" color={colors.secondary} size={18} />
+          <Icon name="chevronRight" color={COLORS.secondary} size={18} />
         ) : null)}
     </Row>
   );

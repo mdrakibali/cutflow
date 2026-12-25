@@ -1,4 +1,4 @@
-export const colors = {
+export const COLORS = {
   text: '#232238',
   secondary: '#5E6077',
   background: '#F6F7FC',
@@ -10,8 +10,8 @@ export const colors = {
   error: '#C13C53',
 } as const;
 
-export const gradients = {
+export const GRADIENTS = {
   screen: ['#F2EEFF', '#F9FAFF', '#EBF5FC'],
   screenStops: [0, 0.52, 1],
-  primary: [colors.primaryLight, colors.primaryDark],
+  primary: [COLORS.primaryLight, COLORS.primaryDark],
 } as const;

@@ -1,3 +1,3 @@
-import type { tabs } from '@/features/editor/constants/caption-options';
+import type { TABS } from '@/features/editor/constants/caption-options';
 
-export type Tab = (typeof tabs)[number];
+export type Tab = (typeof TABS)[number];

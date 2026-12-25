@@ -1,5 +1,5 @@
-import { cuts } from '@/features/editor/data/reference-cuts';
-import { classes } from '@/utils/classes';
+import { CUTS } from '@/features/editor/data/reference-cuts';
+
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
@@ -15,10 +15,10 @@ import { Row } from '@/components/ui/row';
 import { SectionTitle } from '@/components/ui/section-title';
 import { Screen } from '@/components/ui/screen';
 import { ScreenHeader } from '@/components/ui/screen-header';
-import { designAssets } from '@/constants/design-assets';
+import { DESIGN_ASSETS } from '@/constants/design-assets';
 import { useDesignReference } from '@/hooks/use-design-reference';
-import { referenceProject } from '@/data/reference-project';
-import { colors } from '@/constants/design-tokens';
+import { REFERENCE_PROJECT } from '@/data/reference-project';
+import { COLORS } from '@/constants/design-tokens';
 import { useProjects } from '@/hooks/use-projects';
 
 export default function CompareScreen() {
@@ -27,7 +27,7 @@ export default function CompareScreen() {
   const { active } = useProjects();
   const [restored, setRestored] = useState<string[]>([]);
   const [preview, setPreview] = useState('Edited');
-  const visibleCuts = reference ? cuts : [];
+  const visibleCuts = reference ? CUTS : [];
   const remaining = visibleCuts.filter((cut) => !restored.includes(cut.title));
   const saved = remaining.reduce((total, cut) => total + cut.seconds, 0);
   function done() {
@@ -48,7 +48,7 @@ export default function CompareScreen() {
     >
       <ScreenHeader
         title="Review AI cuts"
-        subtitle={reference ? referenceProject.name : active?.name}
+        subtitle={reference ? REFERENCE_PROJECT.name : active?.name}
         trailing={
           <Pressable accessibilityRole="button" onPress={done}>
             <Glass className="px-5 py-2 rounded-surface">
@@ -60,8 +60,8 @@ export default function CompareScreen() {
       {reference ? (
         <Row className="items-start gap-3 mb-6">
           {[
-            { label: 'Original', source: designAssets.creatorWide, time: '02:03' },
-            { label: 'Edited', source: designAssets.creatorPortrait, time: '01:43' },
+            { label: 'Original', source: DESIGN_ASSETS.creatorWide, time: '02:03' },
+            { label: 'Edited', source: DESIGN_ASSETS.creatorPortrait, time: '01:43' },
           ].map(({ label, source, time }) => (
             <Pressable
               className="flex-1 gap-[5px]"
@@ -77,12 +77,12 @@ export default function CompareScreen() {
               />
               <Row className="justify-between">
                 <Copy
-                  className={classes(preview === label ? 'text-primary' : 'text-secondary')}
+                  className={preview === label ? 'text-primary' : 'text-secondary'}
                   variant="small"
                 >
                   {label}
                 </Copy>
-                <Icon name="play" color={preview === label ? colors.primary : colors.secondary} />
+                <Icon name="play" color={preview === label ? COLORS.primary : COLORS.secondary} />
               </Row>
             </Pressable>
           ))}
@@ -98,7 +98,7 @@ export default function CompareScreen() {
             detail={
               <PressableText
                 label="Restore all"
-                onPress={() => setRestored(cuts.map((cut) => cut.title))}
+                onPress={() => setRestored(CUTS.map((cut) => cut.title))}
               />
             }
           >
@@ -110,10 +110,7 @@ export default function CompareScreen() {
               <Glass className="p-3 gap-[3px] min-h-25 rounded-panel mb-3" key={cut.title}>
                 <Row className="justify-between">
                   <Copy variant="label">{cut.title}</Copy>
-                  <Copy
-                    className={classes(isRestored ? 'text-success' : 'text-error')}
-                    variant="label"
-                  >
+                  <Copy className={isRestored ? 'text-success' : 'text-error'} variant="label">
                     {isRestored ? 'Restored' : `−${cut.seconds}s`}
                   </Copy>
                 </Row>

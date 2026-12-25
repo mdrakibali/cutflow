@@ -3,7 +3,7 @@ import { TimelineTrack } from '@/features/editor/components/timeline-track';
 import { useTimelinePlayback } from '@/features/editor/hooks/use-timeline-playback';
 import type { TimelineTool } from '@/features/editor/types/timeline';
 import { setPlaybackMuted } from '@/features/editor/utils/video-playback';
-import { absoluteFill } from '@/constants/native-layout';
+import { ABSOLUTE_FILL } from '@/constants/native-layout';
 import { classes } from '@/utils/classes';
 
 import { useRouter } from 'expo-router';
@@ -23,9 +23,9 @@ import { Pill } from '@/components/ui/pill';
 import { Row } from '@/components/ui/row';
 import { Screen } from '@/components/ui/screen';
 import { ScreenHeader } from '@/components/ui/screen-header';
-import { designAssets } from '@/constants/design-assets';
+import { DESIGN_ASSETS } from '@/constants/design-assets';
 import { useDesignReference } from '@/hooks/use-design-reference';
-import { referenceProject } from '@/data/reference-project';
+import { REFERENCE_PROJECT } from '@/data/reference-project';
 
 import { durationLabel, projectDuration } from '@/utils/project-duration';
 import { useProjects } from '@/hooks/use-projects';
@@ -34,7 +34,7 @@ export default function TimelineScreen() {
   const router = useRouter();
   const reference = useDesignReference();
   const { active, currentCaptions, currentCaptionStyle } = useProjects();
-  const project = reference ? referenceProject : active;
+  const project = reference ? REFERENCE_PROJECT : active;
   const [selected, setSelected] = useState(reference ? 1 : 0);
   const [activeTool, setActiveTool] = useState<TimelineTool>('Trim');
   const [referencePlaying, setReferencePlaying] = useState(false);
@@ -84,14 +84,14 @@ export default function TimelineScreen() {
             player={player}
             nativeControls={false}
             contentFit="contain"
-            style={absoluteFill}
+            style={ABSOLUTE_FILL}
           />
         ) : (
           <MediaImage
             className="h-full aspect-[0.565] rounded-none"
             source={
               reference
-                ? designAssets.creatorPortrait
+                ? DESIGN_ASSETS.creatorPortrait
                 : activeClip?.uri
                   ? { uri: activeClip.uri }
                   : undefined
@@ -133,7 +133,6 @@ export default function TimelineScreen() {
             className="w-[31px] h-[31px] rounded-pill bg-divider"
             icon="back"
             label="Go to start"
-
             onPress={() => {
               setSelected(0);
               if (validVideo) player.seekBy(-player.currentTime);
@@ -143,7 +142,6 @@ export default function TimelineScreen() {
             className="w-[31px] h-[31px] rounded-pill bg-divider"
             icon="more"
             label="Timeline actions"
-
             onPress={() =>
               Alert.alert('Timeline', undefined, [
                 {

@@ -1,4 +1,4 @@
-export const iconPaths = {
+export const ICON_PATHS = {
   back: 'M19 12H5m7 7-7-7 7-7',
   arrowRight: 'M5 12h14m-7-7 7 7-7 7',
   arrowUp: 'M12 19V5m-7 7 7-7 7 7',
@@ -33,7 +33,7 @@ export const iconPaths = {
   download: 'M12 3v13m-5-5 5 5 5-5M4 16v5h16v-5',
   volume: 'M3 9v6h4l5 4V5L7 9H3Zm13-1a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14',
   mute: 'M3 9v6h4l5 4V5L7 9H3Zm13 0 5 6m0-6-5 6',
-  grid: 'M3 3h7v7H3zm11 0h7v7h-7zm0 11h7v7h-7zM3 14h7v7H3z',
+  'project-grid': 'M3 3h7v7H3zm11 0h7v7h-7zm0 11h7v7h-7zM3 14h7v7H3z',
   list: 'M8 5h13M8 12h13M8 19h13M3 5h.01M3 12h.01M3 19h.01',
   drag: 'M5 7h14M5 12h14M5 17h14',
   layers: 'm12 2 10 6-10 6L2 8l10-6ZM2 12l10 6 10-6M2 16l10 6 10-6',

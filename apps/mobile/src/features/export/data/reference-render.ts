@@ -1,5 +1,5 @@
 import type { Step } from '@/types/ui';
-export const renderSteps: Step[] = [
+export const RENDER_STEPS: Step[] = [
   { label: 'Compose edit', status: 'complete' },
   { label: 'Apply captions', status: 'complete' },
   { label: 'Encode video', status: 'active' },

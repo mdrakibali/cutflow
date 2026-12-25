@@ -1,7 +1,7 @@
 import { BlurSurface } from '@/components/ui/blur-surface';
 import { useRecording } from '@/features/media/hooks/use-recording';
 import type { Resolution } from '@/features/media/types/media';
-import { absoluteFill } from '@/constants/native-layout';
+import { ABSOLUTE_FILL } from '@/constants/native-layout';
 import { classes } from '@/utils/classes';
 
 import { CameraView } from 'expo-camera';
@@ -20,9 +20,9 @@ import { Row } from '@/components/ui/row';
 import { Screen } from '@/components/ui/screen';
 import { ScreenHeader } from '@/components/ui/screen-header';
 import { ChoiceSheet } from '@/components/ui/choice-sheet';
-import { designAssets } from '@/constants/design-assets';
+import { DESIGN_ASSETS } from '@/constants/design-assets';
 import { useDesignReference } from '@/hooks/use-design-reference';
-import { colors } from '@/constants/design-tokens';
+import { COLORS } from '@/constants/design-tokens';
 import { durationLabel } from '@/utils/project-duration';
 
 export default function RecordScreen() {
@@ -67,15 +67,14 @@ export default function RecordScreen() {
         {reference ? (
           <MediaImage
             className="absolute inset-0"
-            source={designAssets.creatorPortrait}
-
+            source={DESIGN_ASSETS.creatorPortrait}
             blurTarget={cameraSurface}
           />
         ) : focused && permission?.granted ? (
           <BlurSurface ref={cameraSurface} className="absolute inset-0">
             <CameraView
               ref={camera}
-              style={absoluteFill}
+              style={ABSOLUTE_FILL}
               mode="video"
               facing="front"
               mute={muted}
@@ -108,7 +107,7 @@ export default function RecordScreen() {
               value={script}
               onChangeText={setScript}
               placeholder="Add your script"
-              placeholderTextColor={colors.secondary}
+              placeholderTextColor={COLORS.secondary}
               multiline
             />
           </Glass>
@@ -121,7 +120,7 @@ export default function RecordScreen() {
           accessibilityState={{ selected: scriptVisible }}
           onPress={() => setScriptVisible((value) => !value)}
         >
-          <Icon name="film" color={colors.text} size={26} />
+          <Icon name="film" color={COLORS.text} size={26} />
           <Copy className="text-secondary" variant="caption">
             Script
           </Copy>
@@ -143,7 +142,7 @@ export default function RecordScreen() {
           disabled={recording}
           onPress={() => setMuted((value) => !value)}
         >
-          <Icon name={muted ? 'mute' : 'mic'} color={colors.text} size={26} />
+          <Icon name={muted ? 'mute' : 'mic'} color={COLORS.text} size={26} />
           <Copy className="text-secondary" variant="caption">
             {muted ? 'Mic off' : 'Mic on'}
           </Copy>

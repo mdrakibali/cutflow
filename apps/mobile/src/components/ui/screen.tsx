@@ -2,7 +2,7 @@ import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Gradient } from '@/components/ui/gradient';
-import { gradients } from '@/constants/design-tokens';
+import { GRADIENTS } from '@/constants/design-tokens';
 import type { ScreenProps } from '@/types/ui';
 import { classes } from '@/utils/classes';
 
@@ -27,8 +27,8 @@ export function Screen({
   );
   return (
     <Gradient
-      colors={gradients.screen}
-      locations={gradients.screenStops}
+      colors={GRADIENTS.screen}
+      locations={GRADIENTS.screenStops}
       start={{ x: 0, y: 0.36 }}
       end={{ x: 1, y: 0.55 }}
       className="flex-1"

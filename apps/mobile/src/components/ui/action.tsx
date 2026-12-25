@@ -3,7 +3,7 @@ import { Pressable, View } from 'react-native';
 import { Copy } from '@/components/ui/copy';
 import { Gradient } from '@/components/ui/gradient';
 import { Icon } from '@/components/ui/icon';
-import { colors, gradients } from '@/constants/design-tokens';
+import { COLORS, GRADIENTS } from '@/constants/design-tokens';
 import type { ActionProps } from '@/types/ui';
 import { classes } from '@/utils/classes';
 
@@ -33,7 +33,7 @@ export function Action({
     >
       {primary ? (
         <Gradient
-          colors={gradients.primary}
+          colors={GRADIENTS.primary}
           start={{ x: 0, y: 0.5 }}
           end={{ x: 1, y: 0.5 }}
           className="absolute inset-0 rounded-control"
@@ -41,7 +41,7 @@ export function Action({
       ) : null}
       {icon ? (
         <View className="relative z-1">
-          <Icon name={icon} size={iconSize} color={primary ? colors.white : colors.primary} />
+          <Icon name={icon} size={iconSize} color={primary ? COLORS.white : COLORS.primary} />
         </View>
       ) : null}
       <Copy

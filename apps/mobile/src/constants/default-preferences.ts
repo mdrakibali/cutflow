@@ -1,6 +1,6 @@
 import type { Preferences } from '@/types/project';
 
-export const defaultPreferences: Preferences = {
+export const DEFAULT_PREFERENCES: Preferences = {
   language: 'English',
   captions: 'Auto',
   export: {

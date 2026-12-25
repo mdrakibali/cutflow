@@ -11,10 +11,10 @@ import { Pill } from '@/components/ui/pill';
 import { Screen } from '@/components/ui/screen';
 import { ScreenHeader } from '@/components/ui/screen-header';
 import { WorkflowNotice } from '@/components/ui/workflow-notice';
-import { designAssets } from '@/constants/design-assets';
+import { DESIGN_ASSETS } from '@/constants/design-assets';
 import { useDesignReference } from '@/hooks/use-design-reference';
-import { referenceProject } from '@/data/reference-project';
-import { colors } from '@/constants/design-tokens';
+import { REFERENCE_PROJECT } from '@/data/reference-project';
+import { COLORS } from '@/constants/design-tokens';
 
 export default function ShareScreen() {
   const router = useRouter();
@@ -27,7 +27,7 @@ export default function ShareScreen() {
     <Screen footer={<Action label="Back to projects" onPress={finish} />}>
       <ScreenHeader
         title="Share video"
-        subtitle={reference ? referenceProject.name : undefined}
+        subtitle={reference ? REFERENCE_PROJECT.name : undefined}
         trailing={
           <Pressable accessibilityRole="button" onPress={finish}>
             <Glass className="px-4 py-2 rounded-surface">
@@ -41,7 +41,7 @@ export default function ShareScreen() {
           <Glass className="aspect-[1.18] items-center justify-center mb-3 rounded-panel">
             <MediaImage
               className="h-[90%] w-[53%] rounded-surface"
-              source={designAssets.creatorPortrait}
+              source={DESIGN_ASSETS.creatorPortrait}
             >
               <Pill
                 className="absolute bottom-3 self-center"
@@ -59,7 +59,7 @@ export default function ShareScreen() {
                 1080p · 30 fps · 01:43
               </Copy>
             </View>
-            <Icon name="check" color={colors.success} size={23} />
+            <Icon name="check" color={COLORS.success} size={23} />
           </Glass>
           <Pressable accessibilityRole="button" onPress={unavailable}>
             <Glass className="flex-row items-center gap-3 min-h-[78px] p-3 mb-3 rounded-panel min-h-22">

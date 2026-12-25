@@ -18,7 +18,7 @@ Use the rules in [mobile development](../.agents/rules/mobile.md) for component 
 ## Styling pipeline
 
 - `global.css` defines the Tailwind theme and reads classes from `src`. The root Expo layout imports it once.
-- `postcss.config.js` loads Tailwind for Expo Metro. `metro.config.cjs` enables NativeWind for native and browser previews.
+- `postcss.config.js` loads Tailwind for Expo Metro. `metro.config.cjs` enables NativeWind for native and browser previews. The workspace pins the native compiler’s Lightning CSS dependency at `1.30.1` to preserve serialization compatibility.
 - Keep class names statically discoverable. Compose variants with the `classes()` utility, which resolves conflicts between base and caller utilities. Use theme values for shared colors, type, spacing, corners and shadows. Screen-specific dimensions can use explicit utilities when the approved layout requires them.
 - Expo’s gradient and blur adapters retain their native props. The device OS supplies safe areas. Browser comparison uses the same screen components with simulated representative device insets.
 

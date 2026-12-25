@@ -1,5 +1,5 @@
 import type { ScreenStateParams } from '@/types/navigation';
-import { analysisSteps } from '@/features/processing/data/reference-analysis';
+import { ANALYSIS_STEPS } from '@/features/processing/data/reference-analysis';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Alert, View } from 'react-native';
 
@@ -19,10 +19,10 @@ import { JobSteps } from '@/components/ui/job-steps';
 import { ProjectSummary } from '@/components/ui/project-summary';
 import { WorkflowNotice } from '@/components/ui/workflow-notice';
 
-import { designAssets } from '@/constants/design-assets';
+import { DESIGN_ASSETS } from '@/constants/design-assets';
 import { useDesignReference } from '@/hooks/use-design-reference';
-import { referenceProject } from '@/data/reference-project';
-import { colors } from '@/constants/design-tokens';
+import { REFERENCE_PROJECT } from '@/data/reference-project';
+import { COLORS } from '@/constants/design-tokens';
 import { durationLabel, projectDuration } from '@/utils/project-duration';
 import { useProjects } from '@/hooks/use-projects';
 
@@ -31,7 +31,7 @@ export default function AnalysisScreen() {
   const { state } = useLocalSearchParams<ScreenStateParams>();
   const reference = useDesignReference();
   const { active } = useProjects();
-  const project = reference ? referenceProject : active;
+  const project = reference ? REFERENCE_PROJECT : active;
   const interrupted = !reference || state === 'interrupted';
   const params = reference ? { reference: 'v3' } : {};
 
@@ -55,7 +55,6 @@ export default function AnalysisScreen() {
               <PressableText
                 className="text-secondary"
                 label="Back to project"
-
                 onPress={() => router.dismissTo({ pathname: '/clip-order', params })}
               />
             </View>
@@ -67,7 +66,7 @@ export default function AnalysisScreen() {
           <IconTile
             icon="info"
             size={82}
-            color={colors.error}
+            color={COLORS.error}
             className="bg-error-surface"
             iconSize={52}
           />
@@ -84,7 +83,7 @@ export default function AnalysisScreen() {
           <ProjectSummary
             title={project?.name ?? 'Your project'}
             subtitle={`${project?.clips.length ?? 0} clips · ${durationLabel(projectDuration(project?.clips ?? []))}`}
-            media={reference ? designAssets.creatorWide : undefined}
+            media={reference ? DESIGN_ASSETS.creatorWide : undefined}
           >
             <Pill label="Draft preserved" mood="success" />
           </ProjectSummary>
@@ -108,7 +107,6 @@ export default function AnalysisScreen() {
             <PressableText
               className="text-secondary"
               label="Cancel analysis"
-
               onPress={() => router.dismissTo({ pathname: '/clip-order', params })}
             />
           </View>
@@ -117,7 +115,7 @@ export default function AnalysisScreen() {
     >
       <ScreenHeader title="Analyzing" subtitle={project?.name} />
       <Glass className="aspect-[1.52] items-center justify-center mb-4">
-        <MediaImage className="aspect-[0.8] h-[89%]" source={designAssets.creatorPortrait}>
+        <MediaImage className="aspect-[0.8] h-[89%]" source={DESIGN_ASSETS.creatorPortrait}>
           <View className="absolute top-[40%] w-full h-[2px] bg-primary-light" />
           <Pill
             className="absolute bottom-1 self-center w-[82%] bg-white"
@@ -135,7 +133,7 @@ export default function AnalysisScreen() {
         Step 2 of 4 · Transcribing audio
       </Copy>
       <SectionTitle>Analysis steps</SectionTitle>
-      <JobSteps steps={analysisSteps} />
+      <JobSteps steps={ANALYSIS_STEPS} />
     </Screen>
   );
 }

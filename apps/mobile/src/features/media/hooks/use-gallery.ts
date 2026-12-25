@@ -2,7 +2,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Alert } from 'react-native';
 
-import { referenceFootage } from '@/features/media/data/reference-gallery';
+import { REFERENCE_FOOTAGE } from '@/features/media/data/reference-gallery';
 import { pickMedia } from '@/features/media/services/device-library';
 import type { Filter } from '@/features/media/types/media';
 import { useDesignReference } from '@/hooks/use-design-reference';
@@ -16,9 +16,9 @@ export function useGallery() {
   const { mode } = useLocalSearchParams<ProjectEntryParams>();
   const { active, createProject, updateProject } = useProjects();
   const [filter, setFilter] = useState<Filter>('Videos');
-  const [footage, setFootage] = useState<Clip[]>(() => (reference ? referenceFootage : []));
+  const [footage, setFootage] = useState<Clip[]>(() => (reference ? REFERENCE_FOOTAGE : []));
   const [selected, setSelected] = useState<string[]>(() =>
-    reference ? referenceFootage.slice(0, 3).map(({ id }) => id) : [],
+    reference ? REFERENCE_FOOTAGE.slice(0, 3).map(({ id }) => id) : [],
   );
   const [picking, setPicking] = useState(false);
   const selectedClips = selected.flatMap((id) => footage.filter((clip) => clip.id === id));

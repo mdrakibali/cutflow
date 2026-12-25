@@ -1,4 +1,4 @@
-export const preferenceChoices = {
+export const PREFERENCE_CHOICES = {
   language: { title: 'App language', choices: ['English'] },
   captions: { title: 'Caption language', choices: ['Auto', 'English', 'Bangla', 'Spanish'] },
   export: {

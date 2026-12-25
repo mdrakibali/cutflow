@@ -20,9 +20,9 @@ import { Row } from '@/components/ui/row';
 import { SectionTitle } from '@/components/ui/section-title';
 import { Screen } from '@/components/ui/screen';
 import { Wordmark } from '@/components/ui/wordmark';
-import { designAssets } from '@/constants/design-assets';
+import { DESIGN_ASSETS } from '@/constants/design-assets';
 import { useDesignReference } from '@/hooks/use-design-reference';
-import { referenceProject } from '@/data/reference-project';
+import { REFERENCE_PROJECT } from '@/data/reference-project';
 
 import { durationLabel, projectDuration } from '@/utils/project-duration';
 import { useProjects } from '@/hooks/use-projects';
@@ -34,7 +34,7 @@ export default function StudioScreen() {
   const { projects, selectProject } = useProjects();
   const [viewAll, setViewAll] = useState(false);
   const isReference = reference && state !== 'empty';
-  const items = isReference ? [referenceProject] : projects;
+  const items = isReference ? [REFERENCE_PROJECT] : projects;
   const latest = items[0];
   const populated = Boolean(latest);
   const showRecent = isReference || items.length > 1;
@@ -52,7 +52,12 @@ export default function StudioScreen() {
     <Screen
       footer={
         <Glass className="flex-row min-h-[62px] rounded-card justify-around items-center">
-          <StudioTab label="Projects" icon="grid" active onPress={() => setViewAll(false)} />
+          <StudioTab
+            label="Projects"
+            icon="project-grid"
+            active
+            onPress={() => setViewAll(false)}
+          />
           <StudioTab label="Create" icon="plus" onPress={newProject} />
           <StudioTab label="Models" icon="gear" onPress={() => router.push('/ai-models')} />
         </Glass>
@@ -68,7 +73,7 @@ export default function StudioScreen() {
             onPress={() => router.push('/settings')}
           />
           {isReference ? (
-            <MediaImage className="w-7 h-7 rounded-pill" source={designAssets.creatorPortrait} />
+            <MediaImage className="w-7 h-7 rounded-pill" source={DESIGN_ASSETS.creatorPortrait} />
           ) : null}
         </Row>
       </Row>
@@ -113,7 +118,7 @@ export default function StudioScreen() {
               >
                 <MediaImage
                   className="aspect-[2.13] rounded-surface"
-                  source={isReference ? designAssets.creatorWide : undefined}
+                  source={isReference ? DESIGN_ASSETS.creatorWide : undefined}
                   duration={durationLabel(projectDuration(latest.clips))}
                 />
               </Pressable>
@@ -152,15 +157,15 @@ export default function StudioScreen() {
                       name="Studio setup"
                       time="00:21"
                       date="Yesterday"
-                      source={designAssets.deskBRoll}
-                      onPress={() => openProject(referenceProject.id)}
+                      source={DESIGN_ASSETS.deskBRoll}
+                      onPress={() => openProject(REFERENCE_PROJECT.id)}
                     />
                     <RecentProject
                       name="AI explainer"
                       time="00:38"
                       date="Dec 20"
-                      source={designAssets.creatorPortrait}
-                      onPress={() => openProject(referenceProject.id)}
+                      source={DESIGN_ASSETS.creatorPortrait}
+                      onPress={() => openProject(REFERENCE_PROJECT.id)}
                     />
                   </>
                 ) : (

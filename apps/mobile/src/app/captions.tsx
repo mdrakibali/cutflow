@@ -1,6 +1,6 @@
 import type { Tab } from '@/features/editor/types/caption-tab';
-import { presets, tabs } from '@/features/editor/constants/caption-options';
-import { transcript } from '@/features/editor/data/reference-transcript';
+import { PRESETS, TABS } from '@/features/editor/constants/caption-options';
+import { TRANSCRIPT } from '@/features/editor/data/reference-transcript';
 import { classes } from '@/utils/classes';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
@@ -15,7 +15,7 @@ import { Row } from '@/components/ui/row';
 import { SectionTitle } from '@/components/ui/section-title';
 import { Screen } from '@/components/ui/screen';
 import { ScreenHeader } from '@/components/ui/screen-header';
-import { designAssets } from '@/constants/design-assets';
+import { DESIGN_ASSETS } from '@/constants/design-assets';
 import { useDesignReference } from '@/hooks/use-design-reference';
 
 import { useProjects } from '@/hooks/use-projects';
@@ -25,7 +25,7 @@ export default function CaptionsScreen() {
   const router = useRouter();
   const reference = useDesignReference();
   const { active, currentCaptions, currentCaptionStyle, saveCaptions } = useProjects();
-  const [captions, setCaptions] = useState(reference ? transcript : (currentCaptions ?? []));
+  const [captions, setCaptions] = useState(reference ? TRANSCRIPT : (currentCaptions ?? []));
   const [preset, setPreset] = useState<CaptionStyle>(
     reference ? 'Highlight' : (currentCaptionStyle ?? 'Clean'),
   );
@@ -59,7 +59,7 @@ export default function CaptionsScreen() {
           <MediaImage
             className="h-full aspect-[0.75] rounded-none"
             source={
-              reference ? designAssets.creatorPortrait : clip?.uri ? { uri: clip.uri } : undefined
+              reference ? DESIGN_ASSETS.creatorPortrait : clip?.uri ? { uri: clip.uri } : undefined
             }
           />
         )}
@@ -70,7 +70,7 @@ export default function CaptionsScreen() {
           >
             {reference &&
             current.id === 'highlight' &&
-            current.text === transcript[1]?.text &&
+            current.text === TRANSCRIPT[1]?.text &&
             preset === 'Highlight' ? (
               <>
                 <Copy className="text-center" variant="label">
@@ -96,7 +96,7 @@ export default function CaptionsScreen() {
         ) : null}
       </Glass>
       <Glass className="flex-row p-[3px] gap-1 rounded-surface my-2">
-        {tabs.map((item) => (
+        {TABS.map((item) => (
           <Pressable
             className={classes(
               'flex-1 min-h-[30px] items-center justify-center rounded-[7px]',
@@ -107,7 +107,7 @@ export default function CaptionsScreen() {
             accessibilityState={{ selected: item === tab }}
             onPress={() => setTab(item)}
           >
-            <Copy className={classes(item === tab ? 'text-ink' : 'text-secondary')} variant="small">
+            <Copy className={item === tab ? 'text-ink' : 'text-secondary'} variant="small">
               {item}
             </Copy>
           </Pressable>
@@ -129,7 +129,7 @@ export default function CaptionsScreen() {
                 onPress={() => setSelected(caption.id)}
               >
                 <Copy
-                  className={classes(selected === caption.id ? 'text-primary' : 'text-secondary')}
+                  className={selected === caption.id ? 'text-primary' : 'text-secondary'}
                   variant="caption"
                 >
                   {caption.timestamp}
@@ -165,7 +165,7 @@ export default function CaptionsScreen() {
       ) : null}
       <SectionTitle>Style presets</SectionTitle>
       <Row className="items-stretch">
-        {presets.map((item) => (
+        {PRESETS.map((item) => (
           <Pressable
             className="flex-1"
             key={item}
@@ -179,14 +179,11 @@ export default function CaptionsScreen() {
                 item === preset && 'bg-lavender border-primary border-[1.5px]',
               )}
             >
-              <Copy
-                className={classes(item === preset ? 'text-primary' : 'text-ink')}
-                variant="heading"
-              >
+              <Copy className={item === preset ? 'text-primary' : 'text-ink'} variant="heading">
                 Aa
               </Copy>
               <Copy
-                className={classes(item === preset ? 'text-primary' : 'text-secondary')}
+                className={item === preset ? 'text-primary' : 'text-secondary'}
                 variant="caption"
               >
                 {item}

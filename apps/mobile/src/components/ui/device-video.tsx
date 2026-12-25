@@ -1,7 +1,7 @@
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { View } from 'react-native';
 
-import { absoluteFill } from '@/constants/native-layout';
+import { ABSOLUTE_FILL } from '@/constants/native-layout';
 import type { DeviceVideoProps } from '@/types/ui';
 import { classes } from '@/utils/classes';
 
@@ -11,7 +11,7 @@ export function DeviceVideo({ uri, className }: DeviceVideoProps) {
     <View className={classes('overflow-hidden rounded-surface bg-lavender', className)}>
       <VideoView
         player={player}
-        style={absoluteFill}
+        style={ABSOLUTE_FILL}
         nativeControls
         fullscreenOptions={{ enable: false }}
         contentFit="contain"

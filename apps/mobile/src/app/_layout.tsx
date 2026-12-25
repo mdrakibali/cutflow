@@ -11,7 +11,7 @@ import { SplashScreen, Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
-import { colors } from '@/constants/design-tokens';
+import { COLORS } from '@/constants/design-tokens';
 import { ProjectProvider } from '@/stores/project-provider';
 
 void SplashScreen.preventAutoHideAsync().catch(() => undefined);
@@ -34,7 +34,7 @@ export default function RootLayout() {
     <ProjectProvider>
       <StatusBar style="dark" />
       <Stack
-        screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}
+        screenOptions={{ headerShown: false, contentStyle: { backgroundColor: COLORS.background } }}
       />
     </ProjectProvider>
   );

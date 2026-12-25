@@ -1,5 +1,5 @@
 import type { PreferenceKey } from '@/features/settings/types/preferences';
-import { preferenceChoices } from '@/features/settings/constants/preference-choices';
+import { PREFERENCE_CHOICES } from '@/features/settings/constants/preference-choices';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Linking, View } from 'react-native';
@@ -122,8 +122,8 @@ export default function SettingsScreen() {
       </View>
       {choice ? (
         <ChoiceSheet
-          title={preferenceChoices[choice].title}
-          choices={preferenceChoices[choice].choices}
+          title={PREFERENCE_CHOICES[choice].title}
+          choices={PREFERENCE_CHOICES[choice].choices}
           selected={selected[choice]}
           onChange={update}
           onClose={() => setChoice(undefined)}

@@ -1,7 +1,7 @@
 import { Pressable } from 'react-native';
 
 import { Icon } from '@/components/ui/icon';
-import { colors } from '@/constants/design-tokens';
+import { COLORS } from '@/constants/design-tokens';
 import type { IconActionProps } from '@/types/ui';
 import { classes } from '@/utils/classes';
 
@@ -9,7 +9,7 @@ export function IconAction({
   icon,
   label,
   onPress,
-  color = colors.text,
+  color = COLORS.text,
   boxed = true,
   size = 18,
   className,

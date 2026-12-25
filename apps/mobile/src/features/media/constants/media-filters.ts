@@ -1,1 +1,1 @@
-export const filters = ['Videos', 'Photos', 'All files'] as const;
+export const FILTERS = ['Videos', 'Photos', 'All files'] as const;

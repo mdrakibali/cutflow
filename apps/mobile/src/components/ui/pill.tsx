@@ -2,12 +2,12 @@ import { Pressable, View } from 'react-native';
 
 import { Copy } from '@/components/ui/copy';
 import { Icon } from '@/components/ui/icon';
-import { pillPalette } from '@/constants/pill-palette';
+import { PILL_PALETTE } from '@/constants/pill-palette';
 import type { PillProps } from '@/types/ui';
 import { classes } from '@/utils/classes';
 
 export function Pill({ label, mood = 'brand', active, onPress, icon, className }: PillProps) {
-  const palette = pillPalette[mood];
+  const palette = PILL_PALETTE[mood];
   const content = (
     <>
       {icon ? <Icon name={icon} size={12} color={palette.icon} /> : null}

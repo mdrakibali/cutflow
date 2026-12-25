@@ -1,4 +1,4 @@
-import { providers, metrics } from '@/features/settings/constants/model-options';
+import { PROVIDERS, METRICS } from '@/features/settings/constants/model-options';
 import { classes } from '@/utils/classes';
 import { useState } from 'react';
 import { Alert, Pressable, View } from 'react-native';
@@ -12,17 +12,17 @@ import { SectionTitle } from '@/components/ui/section-title';
 import { Screen } from '@/components/ui/screen';
 import { ScreenHeader } from '@/components/ui/screen-header';
 import { ProjectSummary } from '@/components/ui/project-summary';
-import { designAssets } from '@/constants/design-assets';
+import { DESIGN_ASSETS } from '@/constants/design-assets';
 import { useDesignReference } from '@/hooks/use-design-reference';
-import { referenceProject } from '@/data/reference-project';
-import { colors } from '@/constants/design-tokens';
+import { REFERENCE_PROJECT } from '@/data/reference-project';
+import { COLORS } from '@/constants/design-tokens';
 import { durationLabel, projectDuration } from '@/utils/project-duration';
 import { useProjects } from '@/hooks/use-projects';
 
 export default function AiModelsScreen() {
   const reference = useDesignReference();
   const { active, projects } = useProjects();
-  const project = reference ? referenceProject : (active ?? projects[0]);
+  const project = reference ? REFERENCE_PROJECT : (active ?? projects[0]);
   const [selected, setSelected] = useState(['groq', 'scribe']);
 
   return (
@@ -48,7 +48,7 @@ export default function AiModelsScreen() {
             ? `${durationLabel(projectDuration(project.clips))} · Same input file`
             : 'Import footage to use in a comparison'
         }
-        media={reference ? designAssets.creatorWide : undefined}
+        media={reference ? DESIGN_ASSETS.creatorWide : undefined}
       >
         <Copy className="text-primary" variant="caption">
           Reference transcript needed
@@ -56,7 +56,7 @@ export default function AiModelsScreen() {
       </ProjectSummary>
       <View className="mt-4 mb-4">
         <SectionTitle>Choose providers</SectionTitle>
-        {providers.map((provider) => {
+        {PROVIDERS.map((provider) => {
           const checked = selected.includes(provider.id);
           return (
             <Pressable
@@ -78,7 +78,7 @@ export default function AiModelsScreen() {
               >
                 <Icon
                   name={checked ? 'check' : 'contrast'}
-                  color={checked ? colors.white : colors.secondary}
+                  color={checked ? COLORS.white : COLORS.secondary}
                   size={checked ? 20 : 10}
                 />
               </View>
@@ -94,7 +94,7 @@ export default function AiModelsScreen() {
       </View>
       <SectionTitle>Comparison metrics</SectionTitle>
       <Row className="items-stretch mb-2">
-        {metrics.map(({ label, unit }) => (
+        {METRICS.map(({ label, unit }) => (
           <Glass className="flex-1 min-h-[75px] gap-1 p-2 rounded-surface" key={label}>
             <Copy className="text-secondary" variant="caption">
               {label}

@@ -1,4 +1,4 @@
-import { edits, options } from '@/features/processing/constants/analysis-options';
+import { EDITS, OPTIONS } from '@/features/processing/constants/analysis-options';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
@@ -12,9 +12,9 @@ import { ScreenHeader } from '@/components/ui/screen-header';
 import { ChoiceSheet } from '@/components/ui/choice-sheet';
 import { SettingsRow } from '@/components/ui/settings-row';
 import { ProjectSummary } from '@/components/ui/project-summary';
-import { designAssets } from '@/constants/design-assets';
+import { DESIGN_ASSETS } from '@/constants/design-assets';
 import { useDesignReference } from '@/hooks/use-design-reference';
-import { referenceProject } from '@/data/reference-project';
+import { REFERENCE_PROJECT } from '@/data/reference-project';
 
 import { durationLabel, projectDuration } from '@/utils/project-duration';
 import { useProjects } from '@/hooks/use-projects';
@@ -23,7 +23,7 @@ export default function AutoEditsScreen() {
   const router = useRouter();
   const reference = useDesignReference();
   const { active } = useProjects();
-  const project = reference ? referenceProject : active;
+  const project = reference ? REFERENCE_PROJECT : active;
   const [enabled, setEnabled] = useState({
     silence: true,
     retakes: true,
@@ -35,7 +35,7 @@ export default function AutoEditsScreen() {
     model: 'Whisper V3 Turbo',
     strength: 'Balanced',
   });
-  const [option, setOption] = useState<(typeof options)[number]>();
+  const [option, setOption] = useState<(typeof OPTIONS)[number]>();
   const count = project?.clips.length ?? 0;
   return (
     <Screen
@@ -61,17 +61,17 @@ export default function AutoEditsScreen() {
       <ProjectSummary
         title={`${count} clips ready`}
         subtitle={`${durationLabel(projectDuration(project?.clips ?? []))} · Audio-first analysis`}
-        media={reference ? designAssets.creatorWide : undefined}
+        media={reference ? DESIGN_ASSETS.creatorWide : undefined}
       />
       <Copy className="mt-[6px] mb-1" variant="heading" accessibilityRole="header">
         AI editing preferences
       </Copy>
-      {edits.map(({ key, label, subtitle }, index) => (
+      {EDITS.map(({ key, label, subtitle }, index) => (
         <SettingsRow
           key={key}
           label={label}
           subtitle={subtitle}
-          last={index === edits.length - 1}
+          last={index === EDITS.length - 1}
           trailing={
             <Toggle
               label={label}
@@ -84,13 +84,13 @@ export default function AutoEditsScreen() {
       <View className="mt-2">
         <SectionTitle>Analysis options</SectionTitle>
       </View>
-      {options.map((item, index) => (
+      {OPTIONS.map((item, index) => (
         <SettingsRow
           key={item.key}
           label={item.label}
           value={values[item.key]}
           onPress={() => setOption(item)}
-          last={index === options.length - 1}
+          last={index === OPTIONS.length - 1}
         />
       ))}
       {option ? (

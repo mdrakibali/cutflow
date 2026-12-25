@@ -1,7 +1,7 @@
 import { Text } from 'react-native';
 
-import { nativeTextMetrics } from '@/constants/native-layout';
-import { copyVariants } from '@/constants/typography';
+import { NATIVE_TEXT_METRICS } from '@/constants/native-layout';
+import { COPY_VARIANTS } from '@/constants/typography';
 import type { CopyProps } from '@/types/ui';
 import { classes } from '@/utils/classes';
 
@@ -9,8 +9,8 @@ export function Copy({ variant = 'body', className, ...props }: CopyProps) {
   return (
     <Text
       {...props}
-      className={classes('text-ink', copyVariants[variant], className)}
-      style={nativeTextMetrics}
+      className={classes('text-ink', COPY_VARIANTS[variant], className)}
+      style={NATIVE_TEXT_METRICS}
     />
   );
 }

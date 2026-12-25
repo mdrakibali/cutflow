@@ -1,6 +1,6 @@
 import type { TextStyle, ViewStyle } from 'react-native';
 
-export const absoluteFill: ViewStyle = {
+export const ABSOLUTE_FILL: ViewStyle = {
   position: 'absolute',
   top: 0,
   right: 0,
@@ -8,4 +8,4 @@ export const absoluteFill: ViewStyle = {
   left: 0,
 };
 
-export const nativeTextMetrics: TextStyle = { includeFontPadding: false };
+export const NATIVE_TEXT_METRICS: TextStyle = { includeFontPadding: false };

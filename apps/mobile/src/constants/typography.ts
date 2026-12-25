@@ -1,4 +1,4 @@
-export const copyVariants = {
+export const COPY_VARIANTS = {
   hero: 'font-wordmark text-[38px] leading-[43px]',
   title: 'font-display text-[27px] leading-8',
   heading: 'font-display text-[21px] leading-[25px]',

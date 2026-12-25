@@ -1,4 +1,4 @@
-import { renderSteps } from '@/features/export/data/reference-render';
+import { RENDER_STEPS } from '@/features/export/data/reference-render';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Pressable, View } from 'react-native';
 
@@ -15,10 +15,10 @@ import { ScreenHeader } from '@/components/ui/screen-header';
 import { JobSteps } from '@/components/ui/job-steps';
 import { WorkflowNotice } from '@/components/ui/workflow-notice';
 
-import { designAssets } from '@/constants/design-assets';
+import { DESIGN_ASSETS } from '@/constants/design-assets';
 import { useDesignReference } from '@/hooks/use-design-reference';
-import { referenceProject } from '@/data/reference-project';
-import { colors } from '@/constants/design-tokens';
+import { REFERENCE_PROJECT } from '@/data/reference-project';
+import { COLORS } from '@/constants/design-tokens';
 
 export default function ExportStatusScreen() {
   const router = useRouter();
@@ -67,10 +67,10 @@ export default function ExportStatusScreen() {
         <Glass className="aspect-[1.06] items-center justify-center rounded-panel">
           <MediaImage
             className="w-[61%] h-[92%] rounded-surface"
-            source={designAssets.creatorPortrait}
+            source={DESIGN_ASSETS.creatorPortrait}
           />
           <View className="absolute bottom-[8%] bg-primary w-[63px] h-[63px] rounded-pill items-center justify-center">
-            <Icon name="check" color={colors.white} size={31} />
+            <Icon name="check" color={COLORS.white} size={31} />
           </View>
         </Glass>
         <View className="items-center gap-1 py-3">
@@ -87,7 +87,7 @@ export default function ExportStatusScreen() {
               1080p · 30 fps · 01:43
             </Copy>
           </View>
-          <Icon name="check" color={colors.success} size={24} />
+          <Icon name="check" color={COLORS.success} size={24} />
         </Glass>
         <Action
           label="Share video"
@@ -114,11 +114,11 @@ export default function ExportStatusScreen() {
         </Pressable>
       }
     >
-      <ScreenHeader title="Rendering video" subtitle={referenceProject.name} />
+      <ScreenHeader title="Rendering video" subtitle={REFERENCE_PROJECT.name} />
       <Glass className="aspect-[1.42] items-center justify-center mb-4 rounded-panel">
         <MediaImage
           className="w-[45%] h-[90%] rounded-surface"
-          source={designAssets.creatorPortrait}
+          source={DESIGN_ASSETS.creatorPortrait}
         >
           <Pill
             className="absolute bottom-[5px] left-[5px] right-[5px] rounded-[10px] bg-glass"
@@ -134,7 +134,7 @@ export default function ExportStatusScreen() {
       <Copy className="text-secondary my-3" variant="small">
         {mode} · {resolution} · {fileType}
       </Copy>
-      <JobSteps steps={renderSteps} />
+      <JobSteps steps={RENDER_STEPS} />
       <View className="mt-2">
         <WorkflowNotice title="Keep Cutflow open while rendering">
           We will save your final video when it is ready.

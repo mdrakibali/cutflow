@@ -1,2 +1,2 @@
 import type { ClipRole } from '@/types/project';
-export const roleOptions: ClipRole[] = ['Main', 'Retake', 'Keep'];
+export const ROLE_OPTIONS: ClipRole[] = ['Main', 'Retake', 'Keep'];

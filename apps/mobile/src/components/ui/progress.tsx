@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 
 import { Gradient } from '@/components/ui/gradient';
-import { gradients } from '@/constants/design-tokens';
+import { GRADIENTS } from '@/constants/design-tokens';
 import type { ProgressProps } from '@/types/ui';
 import { classes } from '@/utils/classes';
 
@@ -18,7 +18,7 @@ export function Progress({ value, height = 6, className }: ProgressProps) {
       )}
     >
       <Gradient
-        colors={gradients.primary}
+        colors={GRADIENTS.primary}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 0 }}
         className="h-full rounded-pill"

@@ -1,5 +1,5 @@
-import { referenceImages } from '@/features/media/data/reference-clip-images';
-import { roleOptions } from '@/features/media/constants/clip-roles';
+import { REFERENCE_IMAGES } from '@/features/media/data/reference-clip-images';
+import { ROLE_OPTIONS } from '@/features/media/constants/clip-roles';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
@@ -18,10 +18,10 @@ import { SectionTitle } from '@/components/ui/section-title';
 import { Screen } from '@/components/ui/screen';
 import { ScreenHeader } from '@/components/ui/screen-header';
 import { ChoiceSheet } from '@/components/ui/choice-sheet';
-import { designAssets } from '@/constants/design-assets';
+import { DESIGN_ASSETS } from '@/constants/design-assets';
 import { useDesignReference } from '@/hooks/use-design-reference';
-import { referenceClips, referenceProject } from '@/data/reference-project';
-import { colors } from '@/constants/design-tokens';
+import { REFERENCE_CLIPS, REFERENCE_PROJECT } from '@/data/reference-project';
+import { COLORS } from '@/constants/design-tokens';
 import { durationLabel, projectDuration } from '@/utils/project-duration';
 import { useProjects } from '@/hooks/use-projects';
 import type { Clip, ClipRole } from '@/types/project';
@@ -30,10 +30,10 @@ export default function ClipOrderScreen() {
   const router = useRouter();
   const reference = useDesignReference();
   const { active, updateProject } = useProjects();
-  const [referenceOrder, setReferenceOrder] = useState(referenceClips);
+  const [referenceOrder, setReferenceOrder] = useState(REFERENCE_CLIPS);
   const [reordering, setReordering] = useState(false);
   const [menuClip, setMenuClip] = useState<Clip>();
-  const project = reference ? referenceProject : active;
+  const project = reference ? REFERENCE_PROJECT : active;
   const clips = reference ? referenceOrder : (active?.clips ?? []);
   const main = clips.find((clip) => clip.role === 'Main') ?? clips[0];
   const projectName = project?.name ?? 'New project';
@@ -111,12 +111,12 @@ export default function ClipOrderScreen() {
       ) : (
         <MediaImage
           className="aspect-[2.35] rounded-surface items-center justify-center"
-          source={reference ? designAssets.creatorWide : main?.uri ? { uri: main.uri } : undefined}
+          source={reference ? DESIGN_ASSETS.creatorWide : main?.uri ? { uri: main.uri } : undefined}
           duration={main ? durationLabel(main.duration) : undefined}
         >
           {reference ? (
             <Glass className="w-[45px] h-[45px] items-center justify-center rounded-surface">
-              <Icon name="play" color={colors.text} size={26} />
+              <Icon name="play" color={COLORS.text} size={26} />
             </Glass>
           ) : null}
         </MediaImage>
@@ -143,7 +143,7 @@ export default function ClipOrderScreen() {
             className="w-19 h-[62px] rounded-surface"
             source={
               reference
-                ? referenceImages[referenceClips.findIndex((item) => item.id === clip.id)]
+                ? REFERENCE_IMAGES[REFERENCE_CLIPS.findIndex((item) => item.id === clip.id)]
                 : clip.kind === 'image' && clip.uri
                   ? { uri: clip.uri }
                   : undefined
@@ -182,7 +182,7 @@ export default function ClipOrderScreen() {
                 icon="more"
                 label={`Change role for ${clip.name}`}
                 onPress={() => setMenuClip(clip)}
-                color={colors.secondary}
+                color={COLORS.secondary}
                 boxed={false}
               />
             </>
@@ -221,7 +221,7 @@ export default function ClipOrderScreen() {
       {menuClip ? (
         <ChoiceSheet<ClipRole>
           title="Clip role"
-          choices={roleOptions}
+          choices={ROLE_OPTIONS}
           selected={menuClip.role}
           onClose={() => setMenuClip(undefined)}
           onChange={(role) => setRole(menuClip.id, role)}

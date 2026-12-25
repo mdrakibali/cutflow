@@ -1,11 +1,11 @@
 import type { ComponentRef, ReactNode, RefObject } from 'react';
 import type { ImageSourcePropType, TextProps, View } from 'react-native';
 
-import type { copyVariants } from '@/constants/typography';
-import type { iconPaths } from '@/constants/icon-paths';
-import type { iconTileSizes } from '@/constants/icon-tile-sizes';
+import type { COPY_VARIANTS } from '@/constants/typography';
+import type { ICON_PATHS } from '@/constants/icon-paths';
+import type { ICON_TILE_SIZES } from '@/constants/icon-tile-sizes';
 
-export type IconName = keyof typeof iconPaths;
+export type IconName = keyof typeof ICON_PATHS;
 export type IconProps = {
   name: IconName;
   size?: number;
@@ -16,7 +16,7 @@ export type IconProps = {
 export type ClassNameProps = { className?: string };
 export type ChildrenProps = { children: ReactNode };
 export type SurfaceRef = RefObject<ComponentRef<typeof View> | null>;
-export type CopyProps = Omit<TextProps, 'style'> & { variant?: keyof typeof copyVariants };
+export type CopyProps = Omit<TextProps, 'style'> & { variant?: keyof typeof COPY_VARIANTS };
 export type GlassProps = ChildrenProps &
   ClassNameProps & {
     frosted?: boolean;
@@ -45,7 +45,7 @@ export type IconActionProps = ClassNameProps & {
 
 export type IconTileProps = ClassNameProps & {
   icon: IconName;
-  size?: keyof typeof iconTileSizes;
+  size?: keyof typeof ICON_TILE_SIZES;
   color?: string;
   iconSize?: number;
 };
