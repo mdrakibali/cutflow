@@ -82,7 +82,12 @@ export function StudioScreen() {
       <Row style={styles.header}>
         <Wordmark />
         <Row>
-          <IconAction icon="gear" label="Settings" onPress={() => router.push('/settings')} />
+          <IconAction
+            icon="gear"
+            label="Settings"
+            size={26}
+            onPress={() => router.push('/settings')}
+          />
           {isReference ? (
             <MediaImage source={designAssets.creatorPortrait} style={styles.avatar} />
           ) : null}
@@ -94,7 +99,13 @@ export function StudioScreen() {
       {populated ? (
         <>
           <Row style={styles.quickActions}>
-            <Action label="New project" icon="plus" onPress={newProject} style={styles.newButton} />
+            <Action
+              label="New project"
+              icon="plus"
+              iconSize={28}
+              onPress={newProject}
+              style={styles.newButton}
+            />
             <Pressable accessibilityRole="button" onPress={record} style={styles.recordButton}>
               <Glass style={styles.recordTile}>
                 <Icon name="camera" size={31} />

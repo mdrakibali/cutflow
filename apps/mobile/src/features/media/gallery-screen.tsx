@@ -96,11 +96,10 @@ export function GalleryScreen() {
     const localClips = selectedClips.filter((clip) => clip.uri);
     if (!localClips.length) return;
     if (mode === 'append' && active) {
+      const existing = new Set(active.clips.map((clip) => clip.id));
       updateProject({
         ...active,
-        clips: [
-          ...new Map([...active.clips, ...localClips].map((clip) => [clip.id, clip])).values(),
-        ],
+        clips: [...active.clips, ...localClips.filter((clip) => !existing.has(clip.id))],
       });
       router.back();
       return;
@@ -167,7 +166,7 @@ export function GalleryScreen() {
                 key={clip.id}
                 accessibilityRole="checkbox"
                 accessibilityLabel={clip.name}
-                accessibilityState={{ checked: number > 0 }}
+                aria-checked={number > 0}
                 onPress={() => toggle(clip.id)}
                 style={styles.gridItem}
               >
@@ -217,6 +216,7 @@ export function GalleryScreen() {
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
+        style={styles.selectionScroll}
         contentContainerStyle={styles.selection}
       >
         {selectedClips.map((clip) => (
@@ -286,6 +286,7 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
   },
   selectedTitle: { fontSize: 14 },
+  selectionScroll: { flexGrow: 0 },
   selection: { gap: space.sm, alignItems: 'center' },
   selectedThumbnail: { width: 68, height: 68 },
   more: { backgroundColor: colors.line, borderRadius: radius.pill },

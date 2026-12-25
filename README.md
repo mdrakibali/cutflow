@@ -36,4 +36,5 @@ Use `npm run check` for lint, type checking, and tests. Use `npm run format` to 
 - [Development guide](docs/development-guide.md)
 - [Project roadmap](docs/project-roadmap.md)
 - [Phase 01 completion report](docs/phases/phase-01-foundation.md)
+- [Phase 02 design implementation](docs/phases/phase-02-design.md)
 - [Project instructions](AGENTS.md)

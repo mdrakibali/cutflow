@@ -50,19 +50,36 @@ Figma MCP found zero prototype interactions on both screen boards. Route transit
 - [ ] Verify the complete navigation graph, safe areas, keyboard behavior, and responsive layouts across representative Android and iOS screen sizes.
 - [ ] Run final validation and report visual discrepancies, unverified behavior, and remaining limitations.
 
-## Implementation boundaries
+## Design system and architecture
 
-The `apps/mobile` workspace owns the implementation. Expo Router entries belong in `src/app`, feature-owned screens and logic belong in `src/features`, and shared presentation code and approved exports belong in the mobile workspace. Authentication, media processing, and AI operations are outside the design implementation scope. The flows must reflect actual client and service availability.
+The mobile workspace owns all Phase 02 routes, presentation, and local interactions. Thin Expo Router entries load screens from the owning feature. The shared UI provides `Screen`, `ScreenHeader`, `Glass`, `Copy`, gradient `Action`, icon tiles, pills, switches, progress bars, media previews, selection sheets, project summaries, and job steps. The Worker and shared wire contracts retain the Phase 01 implementation.
 
-## Access and baseline checks
+| Design property  | Implementation                                                                                                                                                                                                                                     |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Palette          | App `#F6F7FC`, card and glass edge `#FFFFFF`, text `#232238`, secondary text `#5E6077`, brand `#6749D7`, success `#247A64`, and error `#C13C53`.                                                                                                   |
+| Gradients        | Aurora screen `#F2EEFF` → `#F9FAFF` → `#EBF5FC`, with the middle stop at 52%. The foundation primary action uses `#8061F3` → `#6848D9`.                                                                                                            |
+| Typography       | Bundled Manrope Bold and ExtraBold for display text. Inter Regular, Medium, SemiBold and Bold for body text and controls. The foundation reference uses 32-point headings, 14-point body text, and 15-point action labels.                         |
+| Space and shape  | 20-point screen gutters, recurring 4–32 point gaps, 54-point primary controls with 15-point corners, and 18–28 point glass panels. Screen content can scroll on smaller devices.                                                                   |
+| Glass and assets | Translucent white surfaces, white edges, purple-tinted shadows, and native blur on supported overlays. The three original Figma photo fills are bundled as JPEGs. Icons use native SVG shapes. The native OS supplies status and navigation areas. |
 
-| Check                  | Observed result                                                                                                                                                                                    |
-| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Figma MCP              | The local Codex Figma MCP server authenticated using OAuth. Metadata for the three approved boards, screenshots and design context, and foundation variables were retrieved using that connection. |
-| Figma fallback         | The public board URLs could not be read during the initial checkpoint. The authenticated MCP resolved this blocker.                                                                                |
-| `npm run check`        | ESLint, TypeScript for all workspaces, and all five Cloudflare Worker tests passed with loopback access. In the sandbox, the Worker test runner stopped at `listen EPERM`.                         |
-| `npm run format:check` | Passed with this report included.                                                                                                                                                                  |
-| Git and whitespace     | `git diff --check` and the separate whitespace check for this untracked report passed. The worktree is on the initial `development` branch, which has no commits.                                  |
-| Expo public config     | Resolved SDK 58 for Android and iOS.                                                                                                                                                               |
-| Expo dependency check  | Reported dependencies up to date in offline mode, which Expo flags as unreliable.                                                                                                                  |
-| Native verification    | iOS Simulator is unavailable on this Linux host. Android ADB could not start its loopback listener in the sandbox. Neither platform was visually verified.                                         |
+The first-run flag and preferences are persisted locally. Draft project data, captions and selected media references are held for the current session. The system picker selects local media and the camera flow requests camera and microphone access on demand. The editor exposes clip ordering and roles, playback controls, caption editing, and export option selection. Analysis, rendering, output saving, sharing and provider benchmarks require services that are unavailable in Phase 02. The development reference states let reviewers inspect those layouts without creating jobs, fabricating results in production, or uploading footage.
+
+## Verification
+
+Figma MCP authenticated through OAuth. The screen inventory uses the inner device frames rather than their presentation wrappers. Design context and individual screenshot references were retrieved for all 20 frames. Image exports were checked for content and dimensions before bundling.
+
+The optional local visual preview uses the same React Native components through Expo. Start it with `CUTFLOW_VISUAL_WEB=1 npm run dev:mobile`. Reference states accept `?reference=v3` during development. `/studio` accepts `state=empty`, `/analysis` accepts `state=interrupted`, and `/export` accepts `state=complete` for the corresponding references.
+
+| Check                                               | Observed result                                                                                                                                                                |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| ESLint, TypeScript and Worker tests                 | Final run pending.                                                                                                                                                             |
+| Prettier and Git whitespace                         | Final run pending.                                                                                                                                                             |
+| Expo public and introspected configuration          | Android and iOS resolved. Android camera and audio permissions and iOS camera, microphone and photo usage descriptions were present.                                           |
+| Expo SDK compatibility                              | Final run pending.                                                                                                                                                             |
+| Metro and native bundles                            | Metro ran locally and Expo exported Android and iOS Hermes bundles.                                                                                                            |
+| Reference viewport                                  | 20 routes and states rendered at 390 × 844 with fonts and image assets loaded.                                                                                                 |
+| Responsive preview                                  | Selected screens rendered at 320 × 700 and 430 × 932.                                                                                                                          |
+| Navigation and interaction                          | Final run pending.                                                                                                                                                             |
+| Native camera, keyboard, blur and visual comparison | ADB reported no attached device and the emulator listed no AVD. This Linux host has no iOS Simulator. Device runtime and visual verification remain pending on both platforms. |
+
+The preview comparison excludes Figma’s surrounding device presentation and uses representative safe-area insets. Browser rendering cannot verify native status bars, keyboard insets, blur, or camera access on Android and iOS. Those checks require actual devices or simulators. The screenshots also retain minor differences in native icon outlines and the rendering of shadows and translucency.

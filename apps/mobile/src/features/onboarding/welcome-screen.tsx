@@ -1,4 +1,6 @@
 import { useRouter } from 'expo-router';
+import { useRef } from 'react';
+import type { ComponentRef } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { MediaImage } from '@/components/ui/media';
@@ -27,6 +29,7 @@ const thumbnails = [
 
 export function WelcomeScreen() {
   const router = useRouter();
+  const portrait = useRef<ComponentRef<typeof View>>(null);
   const { completeWelcome } = useProjects();
   function enterStudio() {
     completeWelcome();
@@ -39,8 +42,12 @@ export function WelcomeScreen() {
         <PressableText label="Skip" onPress={enterStudio} color={colors.secondary} />
       </Row>
       <Glass style={styles.hero}>
-        <MediaImage source={designAssets.creatorPortrait} style={styles.portrait} />
-        <Glass frosted style={[styles.callout, styles.remove]}>
+        <MediaImage
+          source={designAssets.creatorPortrait}
+          style={styles.portrait}
+          blurTarget={portrait}
+        />
+        <Glass frosted blurTarget={portrait} style={[styles.callout, styles.remove]}>
           <IconTile icon="scissors" size={32} />
           <View>
             <Copy variant="small">Remove retakes</Copy>
@@ -49,7 +56,7 @@ export function WelcomeScreen() {
             </Copy>
           </View>
         </Glass>
-        <Glass frosted style={[styles.callout, styles.captions]}>
+        <Glass frosted blurTarget={portrait} style={[styles.callout, styles.captions]}>
           <IconTile icon="film" size={30} />
           <View>
             <Copy variant="small">Auto captions</Copy>

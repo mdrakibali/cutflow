@@ -1,5 +1,6 @@
+import { BlurTargetView } from 'expo-blur';
 import { useVideoPlayer, VideoView } from 'expo-video';
-import type { ReactNode } from 'react';
+import type { ComponentRef, ReactNode, RefObject } from 'react';
 import { Image, StyleSheet, View } from 'react-native';
 import type { ImageSourcePropType, StyleProp, ViewStyle } from 'react-native';
 
@@ -13,14 +14,17 @@ export function MediaImage({
   children,
   style,
   duration,
+  blurTarget,
 }: {
   source?: ImageSourcePropType;
   children?: ReactNode;
   style?: StyleProp<ViewStyle>;
   duration?: string;
+  blurTarget?: RefObject<ComponentRef<typeof View> | null>;
 }) {
+  const Surface = blurTarget ? BlurTargetView : View;
   return (
-    <View style={[styles.media, style]}>
+    <Surface ref={blurTarget} style={[styles.media, style]}>
       {source ? (
         <Image source={source} style={styles.image} resizeMode="cover" accessible={false} />
       ) : (
@@ -34,7 +38,7 @@ export function MediaImage({
           <Copy variant="caption">{duration}</Copy>
         </View>
       ) : null}
-    </View>
+    </Surface>
   );
 }
 

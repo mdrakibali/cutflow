@@ -1,7 +1,7 @@
 import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
-import type { ReactNode } from 'react';
-import { Platform, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
+import type { ComponentRef, ReactNode, RefObject } from 'react';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { StyleProp, TextProps, TextStyle, ViewStyle } from 'react-native';
 
 import { colors, fonts, gradients, radius, shadows, space } from '@/config/design-tokens';
@@ -39,17 +39,26 @@ export function Glass({
   children,
   style,
   frosted = false,
+  blurTarget,
   raised = true,
 }: {
   children: ReactNode;
   style?: StyleProp<ViewStyle>;
   frosted?: boolean;
+  blurTarget?: RefObject<ComponentRef<typeof View> | null>;
   raised?: boolean;
 }) {
   return (
     <View style={[styles.glass, raised && styles.raised, style]}>
-      {frosted && Platform.OS === 'ios' ? (
-        <BlurView intensity={28} tint="light" style={styles.blur} />
+      {frosted && (Platform.OS === 'ios' || (Platform.OS === 'android' && blurTarget)) ? (
+        <BlurView
+          blurTarget={blurTarget}
+          blurMethod={blurTarget ? 'dimezisBlurViewSdk31Plus' : 'none'}
+          intensity={28}
+          tint="light"
+          style={styles.blur}
+          pointerEvents="none"
+        />
       ) : null}
       {children}
     </View>
@@ -60,6 +69,7 @@ export function Action({
   label,
   onPress,
   icon,
+  iconSize = 17,
   kind = 'primary',
   disabled = false,
   style,
@@ -67,6 +77,7 @@ export function Action({
   label: string;
   onPress: () => void;
   icon?: IconName;
+  iconSize?: number;
   kind?: 'primary' | 'secondary' | 'quiet';
   disabled?: boolean;
   style?: StyleProp<ViewStyle>;
@@ -95,7 +106,11 @@ export function Action({
           style={styles.buttonFill}
         />
       ) : null}
-      {icon ? <Icon name={icon} size={17} color={textColor} /> : null}
+      {icon ? (
+        <View style={styles.buttonContent}>
+          <Icon name={icon} size={iconSize} color={textColor} />
+        </View>
+      ) : null}
       <Copy variant="button" color={textColor} style={styles.buttonLabel}>
         {label}
       </Copy>
@@ -109,6 +124,7 @@ export function IconAction({
   onPress,
   color = colors.text,
   boxed = true,
+  size = 18,
   style,
   disabled = false,
 }: {
@@ -117,6 +133,7 @@ export function IconAction({
   onPress: () => void;
   color?: string;
   boxed?: boolean;
+  size?: number;
   style?: StyleProp<ViewStyle>;
   disabled?: boolean;
 }) {
@@ -135,7 +152,7 @@ export function IconAction({
         style,
       ]}
     >
-      <Icon name={icon} color={color} size={18} />
+      <Icon name={icon} color={color} size={size} />
     </Pressable>
   );
 }
@@ -226,14 +243,16 @@ export function Toggle({
   label: string;
 }) {
   return (
-    <Switch
+    <Pressable
+      accessibilityRole="switch"
       accessibilityLabel={label}
-      value={value}
-      onValueChange={onChange}
-      trackColor={{ false: colors.line, true: colors.primary }}
-      thumbColor={colors.white}
-      ios_backgroundColor={colors.line}
-    />
+      aria-checked={value}
+      hitSlop={8}
+      onPress={() => onChange(!value)}
+      style={[styles.switchTrack, value && styles.switchOn]}
+    >
+      <View style={styles.switchThumb} />
+    </Pressable>
   );
 }
 
@@ -337,7 +356,18 @@ const styles = StyleSheet.create({
     borderColor: colors.glassEdge,
     boxShadow: shadows.glass,
   },
-  buttonLabel: { flexShrink: 1, textAlign: 'center' },
+  buttonContent: { position: 'relative', zIndex: 1 },
+  buttonLabel: { flexShrink: 1, textAlign: 'center', position: 'relative', zIndex: 1 },
+  switchTrack: {
+    width: 44,
+    height: 25,
+    padding: 3,
+    justifyContent: 'center',
+    borderRadius: radius.pill,
+    backgroundColor: colors.line,
+  },
+  switchOn: { alignItems: 'flex-end', backgroundColor: colors.primary },
+  switchThumb: { width: 19, height: 19, borderRadius: radius.pill, backgroundColor: colors.white },
   dimmed: { opacity: 0.55 },
   iconAction: {
     width: 36,

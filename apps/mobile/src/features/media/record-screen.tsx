@@ -1,6 +1,8 @@
+import { BlurTargetView } from 'expo-blur';
 import { CameraView, useCameraPermissions, useMicrophonePermissions } from 'expo-camera';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import type { ComponentRef } from 'react';
 import { Alert, Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { Icon } from '@/components/ui/icon';
@@ -35,6 +37,7 @@ export function RecordScreen() {
   const [resolution, setResolution] = useState<Resolution>('1080p');
   const [choosingResolution, setChoosingResolution] = useState(false);
   const camera = useRef<CameraView>(null);
+  const cameraSurface = useRef<ComponentRef<typeof View>>(null);
   const startTime = useRef(0);
   const focusedRef = useRef(false);
   const recordingRef = useRef(false);
@@ -126,17 +129,23 @@ export function RecordScreen() {
       />
       <View style={styles.cameraFrame}>
         {reference ? (
-          <MediaImage source={designAssets.creatorPortrait} style={StyleSheet.absoluteFill} />
-        ) : focused && permission?.granted ? (
-          <CameraView
-            ref={camera}
+          <MediaImage
+            source={designAssets.creatorPortrait}
             style={StyleSheet.absoluteFill}
-            mode="video"
-            facing="front"
-            mute={muted}
-            videoQuality={resolution}
-            onCameraReady={() => setReady(true)}
+            blurTarget={cameraSurface}
           />
+        ) : focused && permission?.granted ? (
+          <BlurTargetView ref={cameraSurface} style={StyleSheet.absoluteFill}>
+            <CameraView
+              ref={camera}
+              style={StyleSheet.absoluteFill}
+              mode="video"
+              facing="front"
+              mute={muted}
+              videoQuality={resolution}
+              onCameraReady={() => setReady(true)}
+            />
+          </BlurTargetView>
         ) : (
           <View style={styles.noCamera}>
             <Icon name="camera" size={56} />
@@ -148,7 +157,7 @@ export function RecordScreen() {
           <Copy variant="label">{reference ? '00:14' : durationLabel(elapsed)}</Copy>
         </Glass>
         {scriptVisible ? (
-          <Glass frosted style={styles.script}>
+          <Glass frosted blurTarget={cameraSurface} style={styles.script}>
             <Copy variant="caption" color={colors.primary}>
               SCRIPT
             </Copy>

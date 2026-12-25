@@ -15,6 +15,8 @@ export function SettingsRow({
   onPress,
   trailing,
   last = false,
+  spacious = false,
+  showChevron = true,
 }: {
   label: string;
   subtitle?: string;
@@ -23,9 +25,11 @@ export function SettingsRow({
   onPress?: () => void;
   trailing?: ReactNode;
   last?: boolean;
+  spacious?: boolean;
+  showChevron?: boolean;
 }) {
   const contents = (
-    <Row style={styles.contents}>
+    <Row style={[styles.contents, spacious && styles.spacious]}>
       {icon ? <IconTile icon={icon} size={42} /> : null}
       <View style={styles.copy}>
         <Copy variant="label">{label}</Copy>
@@ -36,12 +40,18 @@ export function SettingsRow({
         ) : null}
       </View>
       {value ? (
-        <Copy variant="small" color={icon ? colors.primary : colors.secondary}>
+        <Copy
+          variant="small"
+          color={icon ? colors.primary : colors.secondary}
+          style={icon && styles.leadingValue}
+        >
           {value}
         </Copy>
       ) : null}
       {trailing ??
-        (onPress ? <Icon name="chevronRight" color={colors.secondary} size={18} /> : null)}
+        (onPress && showChevron ? (
+          <Icon name="chevronRight" color={colors.secondary} size={18} />
+        ) : null)}
     </Row>
   );
   const rowStyle = [styles.row, last && styles.last];
@@ -90,7 +100,7 @@ export function ChoiceSheet({
             <Pressable
               key={choice}
               accessibilityRole="radio"
-              accessibilityState={{ checked: choice === selected }}
+              aria-checked={choice === selected}
               onPress={() => {
                 onChange(choice);
                 onClose();
@@ -111,6 +121,8 @@ const styles = StyleSheet.create({
   row: { borderBottomWidth: 1, borderBottomColor: colors.line },
   last: { borderBottomWidth: 0 },
   contents: { minHeight: 60, gap: space.md, paddingVertical: space.md },
+  spacious: { minHeight: 89 },
+  leadingValue: { minWidth: 86 },
   copy: { flex: 1, gap: 2 },
   pressed: { opacity: 0.55 },
   overlay: {

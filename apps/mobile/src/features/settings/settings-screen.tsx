@@ -68,26 +68,32 @@ export function SettingsScreen() {
       <ScreenHeader title="Settings" />
       <SectionTitle style={styles.section}>Preferences</SectionTitle>
       <SettingsRow
+        spacious
         icon="globe"
         label="App language"
+        showChevron={false}
         subtitle="Interface language"
         value={preferences.language}
         onPress={() => setChoice('language')}
       />
       <SettingsRow
+        spacious
         icon="film"
         label="Caption language"
+        showChevron={false}
         subtitle="Auto-detect speech"
         value={preferences.captions}
         onPress={() => setChoice('captions')}
       />
       <SettingsRow
+        spacious
         icon="download"
         label="Default export"
         subtitle={exportLabel}
         onPress={() => setChoice('export')}
       />
       <SettingsRow
+        spacious
         icon="gear"
         label="Rendering mode"
         subtitle={
@@ -100,6 +106,7 @@ export function SettingsScreen() {
         <SectionTitle style={styles.section}>AI & privacy</SectionTitle>
       </View>
       <SettingsRow
+        spacious
         icon="scissors"
         label="AI models"
         subtitle="Compare models and processing cost"
@@ -108,6 +115,7 @@ export function SettingsScreen() {
         }
       />
       <SettingsRow
+        spacious
         icon="shield"
         label="Media permissions"
         subtitle="Manage access to photos and videos"

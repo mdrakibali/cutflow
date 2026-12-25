@@ -156,7 +156,7 @@ export function CaptionsScreen() {
           <Pressable
             key={item}
             accessibilityRole="radio"
-            accessibilityState={{ checked: item === preset }}
+            aria-checked={item === preset}
             onPress={() => setPreset(item)}
             style={styles.preset}
           >

@@ -5,7 +5,7 @@ import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 're
 import type { StyleProp, ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { colors, fonts, gradients, space } from '@/config/design-tokens';
+import { colors, fonts, gradients, radius, space } from '@/config/design-tokens';
 
 import { Copy, IconAction, Row } from './primitives';
 
@@ -41,7 +41,7 @@ export function Screen({
       end={{ x: 1, y: 0.55 }}
       style={styles.screen}
     >
-      <SafeAreaView style={styles.screen}>
+      <SafeAreaView style={styles.screen} testID="cutflow-screen-safe-area">
         <KeyboardAvoidingView
           style={styles.screen}
           behavior={keyboard && Platform.OS === 'ios' ? 'padding' : undefined}
@@ -88,13 +88,15 @@ export function ScreenHeader({
   }
   return (
     <Row style={styles.header}>
-      {back ? <IconAction icon="back" label="Go back" onPress={goBack} /> : null}
+      {back ? (
+        <IconAction icon="back" label="Go back" size={25} onPress={goBack} style={styles.back} />
+      ) : null}
       <View style={styles.headerText}>
-        <Copy variant="heading" accessibilityRole="header">
+        <Copy variant="heading" accessibilityRole="header" style={styles.headerTitle}>
           {title}
         </Copy>
         {subtitle ? (
-          <Copy variant="small" color={colors.secondary}>
+          <Copy variant="small" color={colors.secondary} style={styles.headerSubtitle}>
             {subtitle}
           </Copy>
         ) : null}
@@ -118,6 +120,9 @@ const styles = StyleSheet.create({
     paddingBottom: space.sm,
     gap: space.sm,
   },
-  header: { minHeight: 42, gap: space.md, marginBottom: space.lg },
+  header: { minHeight: 46, gap: 10, marginBottom: space.lg },
+  back: { width: 38, height: 38, borderRadius: radius.pill },
+  headerTitle: { fontSize: 20, lineHeight: 24 },
+  headerSubtitle: { fontSize: 11, lineHeight: 15 },
   headerText: { flex: 1, gap: 2 },
 });

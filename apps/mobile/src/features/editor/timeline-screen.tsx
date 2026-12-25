@@ -54,6 +54,7 @@ export function TimelineScreen() {
   const validVideo = activeClip?.uri && activeClip.kind !== 'image' ? activeClip.uri : null;
   const player = useVideoPlayer(validVideo, (instance) => {
     instance.timeUpdateEventInterval = 0.25;
+    instance.muted = muted;
   });
   const { isPlaying } = useEvent(player, 'playingChange', { isPlaying: player.playing });
   const { currentTime } = useEvent(player, 'timeUpdate', {
@@ -327,7 +328,7 @@ const styles = StyleSheet.create({
     borderRadius: 4,
     paddingHorizontal: 5,
   },
-  bar: { width: 2, flexShrink: 1, backgroundColor: colors.primary, borderRadius: 2 },
+  bar: { minWidth: 1, flex: 1, backgroundColor: colors.primary, borderRadius: 2 },
   captions: { gap: 3, marginBottom: space.sm },
   captionCell: {
     flex: 1,

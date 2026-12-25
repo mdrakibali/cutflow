@@ -64,7 +64,7 @@ export function AiModelsScreen() {
             <Pressable
               key={provider.id}
               accessibilityRole="checkbox"
-              accessibilityState={{ checked }}
+              aria-checked={checked}
               onPress={() =>
                 setSelected((ids) =>
                   checked ? ids.filter((id) => id !== provider.id) : [...ids, provider.id],

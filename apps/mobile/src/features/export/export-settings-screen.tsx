@@ -91,7 +91,7 @@ export function ExportSettingsScreen() {
           return (
             <Pressable
               accessibilityRole="radio"
-              accessibilityState={{ checked: selected }}
+              aria-checked={selected}
               key={name}
               onPress={() => setOutput((value) => ({ ...value, mode: name }))}
             >
