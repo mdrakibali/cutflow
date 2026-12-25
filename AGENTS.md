@@ -18,7 +18,7 @@ Cutflow is an AI-powered mobile video editor for Android and iOS. Phase 01 estab
 
 ## Boundaries and coding standards
 
-- `apps/mobile` owns Expo Router and user experience. `apps/api` owns the Hono HTTP API and future media job orchestration. Keep FFmpeg rendering in separate compute.
+- `apps/mobile` owns Expo Router and user experience. `apps/api` owns the Hono HTTP API and asynchronous media job orchestration. `apps/api` uses **Cloudflare D1** with **Drizzle ORM (`drizzle-orm/d1`)** as Cutflow's primary database (do **not** introduce Neon, PostgreSQL.js, or Hyperdrive). Keep FFmpeg rendering in separate compute (`apps/processor`).
 - Use only declared workspace exports. Put wire types, route constants, and portable runtime guards in `@cutflow/contracts`. Share TypeScript settings through `@cutflow/typescript-config`.
 - Use strict TypeScript, explicit type imports, kebab-case filenames, and named exports where framework conventions permit. Validate data at HTTP and client JSON boundaries. Keep manually maintained source files within 250 physical lines. Run the root architecture, ESLint, and Prettier checks.
 - Treat every `EXPO_PUBLIC_*` variable as public. Keep credentials and raw media out of Git, mobile code, and logs. Keep real local environment files ignored and track safe examples.

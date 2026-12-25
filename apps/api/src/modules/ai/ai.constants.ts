@@ -1,5 +1,6 @@
 export const DEFAULT_TRANSCRIPTION_MODEL = '@cf/openai/whisper-large-v3-turbo';
-export const DEFAULT_HIGHLIGHT_MODEL = '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
+export const DEFAULT_HIGHLIGHT_MODEL = '@cf/google/gemma-4-26b-a4b-it';
+export const FALLBACK_HIGHLIGHT_MODEL = '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
 export const HIGHLIGHT_PROMPT_VERSION = 'v1';
 
 export const SCORE_WEIGHTS = {

@@ -21,6 +21,8 @@ export interface Bindings {
   DB?: D1Database;
   KV_CACHE?: KVNamespace;
   R2_BUCKET?: R2Bucket;
+  AI?: Ai;
+  PROCESSING_QUEUE?: Queue;
 }
 
 export interface Variables {

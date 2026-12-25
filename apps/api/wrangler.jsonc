@@ -1,6 +1,7 @@
 {
   "$schema": "../../node_modules/wrangler/config-schema.json",
   "name": "cutflow-api",
+  "account_id": "2494ab9dd47a47eeee657a51cd3e6139",
   "main": "src/index.ts",
   "compatibility_date": "2026-11-30",
   "compatibility_flags": ["nodejs_compat"],
@@ -8,22 +9,42 @@
   "preview_urls": false,
   "vars": {
     "APP_ENV": "production",
+    "AI_TRANSCRIPTION_MODEL": "@cf/openai/whisper-large-v3-turbo",
+    "AI_HIGHLIGHT_MODEL": "@cf/google/gemma-4-26b-a4b-it",
   },
   "d1_databases": [
     {
       "binding": "DB",
       "database_name": "cutflow-db",
-      "database_id": "e5d6fb1e-8c6c-4da9-83f7-56443807ebfe",
+      "database_id": "2e5597de-648b-4a2d-800d-20272bb4cee2",
       "migrations_dir": "drizzle",
+    },
+  ],
+  "r2_buckets": [
+    {
+      "binding": "R2_BUCKET",
+      "bucket_name": "cutflow-media",
+      "preview_bucket_name": "cutflow-media",
     },
   ],
   "kv_namespaces": [
     {
       "binding": "KV_CACHE",
-      "id": "6900cfa8f0e142f487e787f6434ee63b",
-      "preview_id": "8a4240212bfb4e8e8ddec7255c51abf9",
+      "id": "a1f8f46d716b40b8a516a654f848d236",
+      "preview_id": "01b99933d105436ea90b33190aeda616",
     },
   ],
+  "queues": {
+    "producers": [
+      {
+        "binding": "PROCESSING_QUEUE",
+        "queue": "cutflow-processing-queue",
+      },
+    ],
+  },
+  "ai": {
+    "binding": "AI",
+  },
   "dev": {
     "ip": "127.0.0.1",
     "port": 8787,
