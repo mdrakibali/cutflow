@@ -24,16 +24,17 @@ The shared primitive, screen, media, workflow and settings modules group several
 - [x] Enforce the source line limit and mobile architecture rules in the root quality checks.
 - [x] Update the project rules, skills and architecture documentation.
 - [x] Verify types, lint, formatting, tests, both platform configurations and bundles, navigation, and all 20 visual states against the baseline.
+- [ ] Verify real Android and iOS runtime behavior, including layouts, blur, camera, media picker and keyboard insets, when devices or simulators are available.
 
 ## Delivered structure
 
-Of the 55 original mobile paths, 23 were modified in place and 26 were removed or consolidated. The result has 111 mobile paths and 104 manually maintained mobile source files. The original three JPEG assets are byte-for-byte identical. The longest mobile file is `src/app/clip-order.tsx` at 232 physical lines.
+The resumed audit covered 112 mobile paths, including 105 manually maintained source files and configuration scripts. The root gate covers 119 source files, including 101 modules under `apps/mobile/src/`. Against `86ea020`, the phase modified 23 mobile paths in place, added 81, moved two, and removed or consolidated 24. That gives 106 changed paths that exist after the refactor. The original three JPEG assets are byte-for-byte identical. The longest mobile file is `src/app/clip-order.tsx` at 232 physical lines. There are zero source files over 250 lines.
 
-- All 17 Expo Router re-export stubs became route components. The 17 former feature screen files were consolidated into their routes. The 20 source design states retain their paths and navigation.
-- The shared UI groups were split into single-component modules. Studio actions, tabs and recent projects now have their own files. The timeline track and toolbar are feature components.
+- All 17 Expo Router re-export stubs became route components. The 17 former feature screen files were consolidated into their routes. The 20 design states retain their paths and navigation.
+- The shared UI groups were split into single-component modules. The mobile source contains 30 component modules under `components/`, including the studio actions, tabs and recent projects, and the editor's timeline track and toolbar. The routes and project provider have their own component files.
 - Six hook modules own design references, project context and state, gallery selection, camera recording and playback subscriptions. Utilities own class composition, gallery thumbnails, project duration and video playback updates. Device-library selection and preferences persistence use service modules.
-- Eleven type and declaration modules provide shared or feature-local contracts, including component props, project state, media choices, timeline props and the Expo CSS and asset declarations.
-- The root validator is part of `npm run check`. It checks source length across workspaces and mobile component count, standalone functions, component types, export-only modules and static styles. An isolated negative fixture triggered each requested rule and a valid fixture passed.
+- Twelve type and declaration modules provide shared or feature-local contracts, including component props, project state, media and timeline types, export route parameters, and Expo CSS and asset declarations. The resumed pass extracted the export route's inline parameter type into its feature. The emitted JavaScript matched the previous route verbatim.
+- The root validator runs in `npm run check`. It checks source length, component count, standalone functions and data, type and hook placement, source imports, re-exports, stylesheet location and static inline styles. A valid fixture passed at the 250-line boundary and 15 expected diagnostic assertions passed on isolated invalid fixtures, including a wrapped component's inline props and a mixed static and runtime style array. Feature ownership, token usage and the native exceptions were also reviewed in source.
 - `AGENTS.md`, the mobile, architecture, coding and testing rules, and the mobile-development, feature-development and code-review skills now describe the permanent boundaries. The [mobile architecture guide](../mobile-architecture.md) describes the pipeline and native styling exceptions.
 
 ## Build compatibility
@@ -44,16 +45,45 @@ The first native export reproduced the Lightning CSS deserialization failure wit
 
 ## Verification results
 
-| Check                                         | Observed result                                                                                                                                                                                            |
-| --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `npm run check:architecture`                  | Passed for 118 repository source files and 100 mobile source modules. No file exceeds 250 physical lines.                                                                                                  |
-| `npm run check`                               | Architecture, ESLint and TypeScript passed. All five existing Worker tests passed.                                                                                                                         |
-| `npm run format:check` and `git diff --check` | Passed.                                                                                                                                                                                                    |
-| Expo configuration and dependency validation  | Android and iOS public configuration resolved, and SDK compatibility check passed. The standalone native CSS compilation emitted 361 style keys and zero diagnostics.                                      |
-| Native exports                                | Metro produced Android and iOS Hermes bundles at about 4.6 MB each.                                                                                                                                        |
-| Navigation and interactions                   | Six browser scenarios passed, covering onboarding, media selection and ordering, analysis routing, editor controls and captions, export and sharing routes, and settings and model selection.              |
-| Reference viewport                            | All 20 states loaded fonts and images at 390 × 844. Nineteen captures were pixel-identical to the verified prior screenshots. The timeline differed by one channel value at one pixel.                     |
-| Compact and large viewports                   | All eight captures at 320 × 700 and all four at 430 × 932 were pixel-identical to the baseline.                                                                                                            |
-| Native device checks                          | Android ADB reported no attached device and the emulator listed no AVD. This Linux host has no iOS Simulator. Native visual appearance, camera, picker and keyboard behavior still require device testing. |
+| Check                                         | Observed result                                                                                                                                                                               |
+| --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run check:architecture`                  | Passed for 119 repository source files and 101 mobile source modules. Zero files exceed 250 physical lines.                                                                                   |
+| `npm run check`                               | Architecture, ESLint and TypeScript passed. All five existing Worker tests passed.                                                                                                            |
+| `npm run format:check` and `git diff --check` | Passed.                                                                                                                                                                                       |
+| Expo configuration and dependency validation  | Expo public and introspected config resolved Android and iOS permissions. `expo install --check` passed with network access. The existing dependency pins were retained.                      |
+| `expo export --platform android` and `ios`    | Separate final Metro exports exited successfully and produced a Hermes bundle of about 4.6 MB for each platform.                                                                              |
+| Navigation and interactions                   | Six browser scenarios passed, covering onboarding, media selection and ordering, analysis routing, editor controls and captions, export and sharing routes, and settings and model selection. |
+| Reference viewport                            | All 20 states loaded fonts and images at 390 × 844 and matched the Phase 02 Expo screenshots pixel for pixel. Each current capture was also reviewed next to the archived Figma frame.        |
+| Compact and large viewports                   | Seven of eight captures at 320 × 700 and all four at 430 × 932 matched the baseline pixel for pixel. At 320 × 700 three pixels in Welcome's glass preview differed by one channel value.      |
+| Native device checks                          | Pending on both platforms. ADB showed no connected Android devices, the Android SDK listed no usable emulator, and this Linux host has no iOS Simulator.                                      |
 
-The before-and-after captures, diagnostics and six interaction results are available locally at `apps/mobile/.expo/phase-02-1-visual-checks.zip`. This archive is ignored by Git. The [mobile architecture guide](../mobile-architecture.md#native-style-exceptions) lists the remaining platform API and runtime style values. The three original design photographs and the API and shared package source trees match the starting revision.
+## Browser comparison by screen
+
+Each row records a fresh 390 × 844 Expo browser capture against the Phase 02 browser baseline. The adjacent Figma comparisons use the archived approved frames listed in the [Phase 02 screen inventory](phase-02-design.md#screen-inventory). The differences in system bars, simulated safe-area spacing, icon shapes, shadows and translucency are also visible in the Phase 02 browser captures.
+
+| Screen state            | Evidence file in `comparison/` | Phase 02 browser baseline                              |
+| ----------------------- | ------------------------------ | ------------------------------------------------------ |
+| Splash                  | `splash.png`                   | Pixel-identical                                        |
+| Welcome                 | `welcome.png`                  | Pixel-identical, typography and line spacing rechecked |
+| Empty studio            | `empty-studio.png`             | Pixel-identical                                        |
+| Project studio          | `project-studio.png`           | Pixel-identical                                        |
+| Media permission        | `media-permission.png`         | Pixel-identical                                        |
+| Gallery with selections | `gallery.png`                  | Pixel-identical, typography and line spacing rechecked |
+| Clip order              | `clip-order.png`               | Pixel-identical                                        |
+| Recording               | `record.png`                   | Pixel-identical                                        |
+| Automatic edits         | `auto-edits.png`               | Pixel-identical                                        |
+| Analysis progress       | `analysis.png`                 | Pixel-identical                                        |
+| Interrupted analysis    | `interrupted-analysis.png`     | Pixel-identical                                        |
+| Timeline                | `timeline.png`                 | Pixel-identical                                        |
+| Before and after        | `compare.png`                  | Pixel-identical                                        |
+| Captions                | `captions.png`                 | Pixel-identical                                        |
+| Export settings         | `export-settings.png`          | Pixel-identical                                        |
+| Rendering               | `rendering.png`                | Pixel-identical                                        |
+| Export saved            | `export-saved.png`             | Pixel-identical                                        |
+| Share                   | `share.png`                    | Pixel-identical                                        |
+| Settings                | `settings.png`                 | Pixel-identical                                        |
+| AI model comparison     | `ai-models.png`                | Pixel-identical                                        |
+
+The resumed evidence archive `apps/mobile/.expo/phase-02-1-resume-visual-checks.zip` includes 32 current captures, 20 Figma pairs, five contact sheets, pixel comparison data and the six interaction results. The original Phase 02 and Phase 02.1 archives are also available in the Git-ignored `.expo` directory.
+
+The [mobile architecture guide](../mobile-architecture.md#native-style-exceptions) records the platform API and runtime style values retained by design. The API and shared package source trees match the starting revision.

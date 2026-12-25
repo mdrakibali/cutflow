@@ -19,6 +19,7 @@ import { DESIGN_ASSETS } from '@/constants/design-assets';
 import { useDesignReference } from '@/hooks/use-design-reference';
 import { REFERENCE_PROJECT } from '@/data/reference-project';
 import { COLORS } from '@/constants/design-tokens';
+import type { ExportRouteParams } from '@/features/export/types/export-route-params';
 
 export default function ExportStatusScreen() {
   const router = useRouter();
@@ -28,12 +29,7 @@ export default function ExportStatusScreen() {
     resolution = '1080p',
     fileType = 'MP4',
     mode = 'On-device',
-  } = useLocalSearchParams<{
-    state?: string;
-    resolution?: string;
-    fileType?: string;
-    mode?: string;
-  }>();
+  } = useLocalSearchParams<ExportRouteParams>();
   const complete = reference && state === 'complete';
 
   if (!reference)

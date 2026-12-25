@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
-import { dirname, join, posix } from 'node:path';
+import { join, posix } from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 
@@ -105,17 +105,6 @@ function checkMobile(path, content) {
     issues.push(`${path}:1 Expected exactly one React component, found ${components.length}.`);
   }
 
-  for (const component of components) {
-    const render = ts.isVariableDeclaration(component) ? component.initializer : component;
-    if (render && ts.isFunctionLike(render)) {
-      for (const parameter of render.parameters) {
-        if (parameter.type && ts.isTypeLiteralNode(parameter.type)) {
-          report(path, source, parameter, 'Move component props to the owning types directory.');
-        }
-      }
-    }
-  }
-
   for (const statement of statements) {
     if (componentModule && ts.isFunctionDeclaration(statement) && !components.includes(statement)) {
       report(path, source, statement, 'Move standalone helpers and hooks out of component files.');
@@ -135,6 +124,9 @@ function checkMobile(path, content) {
   }
 
   walk(source, (node) => {
+    if (componentModule && ts.isTypeLiteralNode(node)) {
+      report(path, source, node, 'Move inline component types to the owning types directory.');
+    }
     if (
       !path.includes('/types/') &&
       (ts.isInterfaceDeclaration(node) || ts.isTypeAliasDeclaration(node))
@@ -161,11 +153,12 @@ function checkMobile(path, content) {
     }
     if (ts.isImportDeclaration(node) && ts.isStringLiteral(node.moduleSpecifier)) {
       const specifier = node.moduleSpecifier.text;
-      const target = posix.normalize(posix.join(dirname(path), specifier));
+      const directory = posix.dirname(path);
+      const target = posix.join(directory, specifier);
       if (
         specifier.startsWith('.') &&
         target.startsWith('apps/mobile/src/') &&
-        dirname(target) !== dirname(path)
+        posix.dirname(target) !== directory
       ) {
         report(path, source, node, 'Use @/ for cross-directory imports within mobile source.');
       }
