@@ -1,3 +1,4 @@
+import { renderSteps } from '@/features/export/data/reference-render';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Pressable, View } from 'react-native';
 
@@ -14,16 +15,10 @@ import { ScreenHeader } from '@/components/ui/screen-header';
 import { JobSteps } from '@/components/ui/job-steps';
 import { WorkflowNotice } from '@/components/ui/workflow-notice';
 import type { Step } from '@/types/ui';
-import { designAssets } from '@/config/design-assets';
-import { referenceProject, useDesignReference } from '@/config/design-reference';
+import { designAssets } from '@/constants/design-assets';
+import { useDesignReference } from '@/hooks/use-design-reference';
+import { referenceProject } from '@/data/reference-project';
 import { colors, fonts, radius, space } from '@/constants/design-tokens';
-
-const renderSteps: Step[] = [
-  { label: 'Compose edit', status: 'complete' },
-  { label: 'Apply captions', status: 'complete' },
-  { label: 'Encode video', status: 'active' },
-  { label: 'Save to gallery', status: 'waiting', detail: 'Waiting' },
-];
 
 export function ExportStatusScreen() {
   const router = useRouter();

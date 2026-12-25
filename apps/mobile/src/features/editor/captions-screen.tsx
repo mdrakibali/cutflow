@@ -1,3 +1,6 @@
+import type { Tab } from '@/features/editor/types/caption-tab';
+import { presets, tabs } from '@/features/editor/constants/caption-options';
+import { transcript } from '@/features/editor/data/reference-transcript';
 import { classes } from '@/utils/classes';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
@@ -12,20 +15,12 @@ import { Row } from '@/components/ui/row';
 import { SectionTitle } from '@/components/ui/section-title';
 import { Screen } from '@/components/ui/screen';
 import { ScreenHeader } from '@/components/ui/screen-header';
-import { designAssets } from '@/config/design-assets';
-import { useDesignReference } from '@/config/design-reference';
+import { designAssets } from '@/constants/design-assets';
+import { useDesignReference } from '@/hooks/use-design-reference';
 import { colors, fonts, radius, space } from '@/constants/design-tokens';
-import { useProjects } from '@/stores/project-store';
-import type { Caption, CaptionStyle } from '@/stores/project-store';
+import { useProjects } from '@/hooks/use-projects';
+import type { Caption, CaptionStyle } from '@/types/project';
 
-const transcript: Caption[] = [
-  { id: 'intro', timestamp: '00:00', text: 'Today we’re exploring how AI works.' },
-  { id: 'highlight', timestamp: '00:06', text: 'AI can help you edit faster.' },
-  { id: 'start', timestamp: '00:13', text: 'Let’s start with the basics.' },
-];
-const presets: CaptionStyle[] = ['Clean', 'Highlight', 'Bold'];
-const tabs = ['Transcript', 'Style'] as const;
-type Tab = (typeof tabs)[number];
 
 export function CaptionsScreen() {
   const router = useRouter();

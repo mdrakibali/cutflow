@@ -1,11 +1,8 @@
 import { HEALTH_PATH, isHealthResponse, type HealthResponse } from '@cutflow/contracts';
 
-import { getApiOrigin } from '@/config/env.config';
+import { getApiOrigin } from '@/services/api-origin';
 
-export type ApiResult<T> =
-  | { ok: true; data: T }
-  | { ok: false; error: { kind: 'configuration' | 'network' | 'invalid-response' } }
-  | { ok: false; error: { kind: 'http'; status: number; requestId: string | null } };
+import type { ApiResult } from '@/types/api';
 
 async function requestJson<T>(
   path: string,

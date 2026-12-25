@@ -1,3 +1,4 @@
+import { fields, modes } from '@/features/export/constants/export-options';
 import { classes } from '@/utils/classes';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
@@ -14,22 +15,12 @@ import { Screen } from '@/components/ui/screen';
 import { ScreenHeader } from '@/components/ui/screen-header';
 import { ChoiceSheet } from '@/components/ui/choice-sheet';
 import { SettingsRow } from '@/components/ui/settings-row';
-import { designAssets } from '@/config/design-assets';
-import { referenceProject, useDesignReference } from '@/config/design-reference';
+import { designAssets } from '@/constants/design-assets';
+import { useDesignReference } from '@/hooks/use-design-reference';
+import { referenceProject } from '@/data/reference-project';
 import { colors, radius, space } from '@/constants/design-tokens';
-import { durationLabel, projectDuration, useProjects } from '@/stores/project-store';
-
-const fields = [
-  { label: 'Resolution', key: 'resolution', choices: ['720p', '1080p', '4K'] },
-  { label: 'Aspect ratio', key: 'ratio', choices: ['9:16', '16:9', '1:1'] },
-  { label: 'Frame rate', key: 'frameRate', choices: ['24 fps', '30 fps', '60 fps'] },
-  { label: 'File type', key: 'fileType', choices: ['MP4', 'MOV'] },
-] as const;
-
-const modes = [
-  { name: 'On-device', detail: 'Recommended · Original files stay local' },
-  { name: 'Cloud', detail: 'For complex or larger edits' },
-] as const;
+import { durationLabel, projectDuration } from '@/utils/project-duration';
+import { useProjects } from '@/hooks/use-projects';
 
 export function ExportSettingsScreen() {
   const router = useRouter();

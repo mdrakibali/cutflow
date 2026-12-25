@@ -1,3 +1,4 @@
+import { edits, options } from '@/features/processing/constants/analysis-options';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
@@ -11,22 +12,12 @@ import { ScreenHeader } from '@/components/ui/screen-header';
 import { ChoiceSheet } from '@/components/ui/choice-sheet';
 import { SettingsRow } from '@/components/ui/settings-row';
 import { ProjectSummary } from '@/components/ui/project-summary';
-import { designAssets } from '@/config/design-assets';
-import { referenceProject, useDesignReference } from '@/config/design-reference';
+import { designAssets } from '@/constants/design-assets';
+import { useDesignReference } from '@/hooks/use-design-reference';
+import { referenceProject } from '@/data/reference-project';
 import { colors, space } from '@/constants/design-tokens';
-import { durationLabel, projectDuration, useProjects } from '@/stores/project-store';
-
-const edits = [
-  { key: 'silence', label: 'Silence', subtitle: 'Long pauses and dead air' },
-  { key: 'retakes', label: 'Retakes', subtitle: 'Repeated lines and false starts' },
-  { key: 'fillers', label: 'Filler words', subtitle: 'Um, uh, and repeated fillers' },
-  { key: 'captions', label: 'Auto captions', subtitle: 'Generate an editable transcript' },
-] as const;
-const options = [
-  { key: 'language', label: 'Language', choices: ['Auto-detect', 'English', 'Bangla', 'Spanish'] },
-  { key: 'model', label: 'Speech model', choices: ['Whisper V3 Turbo', 'ElevenLabs · Scribe'] },
-  { key: 'strength', label: 'Cut strength', choices: ['Gentle', 'Balanced', 'Strong'] },
-] as const;
+import { durationLabel, projectDuration } from '@/utils/project-duration';
+import { useProjects } from '@/hooks/use-projects';
 
 export function AutoEditsScreen() {
   const router = useRouter();

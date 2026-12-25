@@ -1,3 +1,4 @@
+import { providers, metrics } from '@/features/settings/constants/model-options';
 import { classes } from '@/utils/classes';
 import { useState } from 'react';
 import { Alert, Pressable, View } from 'react-native';
@@ -11,21 +12,12 @@ import { SectionTitle } from '@/components/ui/section-title';
 import { Screen } from '@/components/ui/screen';
 import { ScreenHeader } from '@/components/ui/screen-header';
 import { ProjectSummary } from '@/components/ui/project-summary';
-import { designAssets } from '@/config/design-assets';
-import { referenceProject, useDesignReference } from '@/config/design-reference';
+import { designAssets } from '@/constants/design-assets';
+import { useDesignReference } from '@/hooks/use-design-reference';
+import { referenceProject } from '@/data/reference-project';
 import { colors, radius, space } from '@/constants/design-tokens';
-import { durationLabel, projectDuration, useProjects } from '@/stores/project-store';
-
-const providers = [
-  { id: 'groq', name: 'Groq · Whisper V3 Turbo', description: 'Speech-to-text' },
-  { id: 'scribe', name: 'ElevenLabs · Scribe', description: 'Speech-to-text' },
-  { id: 'gemini', name: 'Gemini', description: 'Video understanding' },
-];
-const metrics = [
-  { label: 'Latency', unit: 'seconds' },
-  { label: 'Accuracy', unit: 'WER %' },
-  { label: 'API cost', unit: 'USD/job' },
-];
+import { durationLabel, projectDuration } from '@/utils/project-duration';
+import { useProjects } from '@/hooks/use-projects';
 
 export function AiModelsScreen() {
   const reference = useDesignReference();

@@ -1,3 +1,4 @@
+import { thumbnails } from '@/features/onboarding/data/welcome-thumbnails';
 import { useRouter } from 'expo-router';
 import { useRef } from 'react';
 import type { ComponentRef } from 'react';
@@ -13,18 +14,9 @@ import { PressableText } from '@/components/ui/pressable-text';
 import { Row } from '@/components/ui/row';
 import { Screen } from '@/components/ui/screen';
 import { Wordmark } from '@/components/ui/wordmark';
-import { designAssets } from '@/config/design-assets';
+import { designAssets } from '@/constants/design-assets';
 import { colors, radius, space } from '@/constants/design-tokens';
-import { useProjects } from '@/stores/project-store';
-
-const thumbnails = [
-  designAssets.creatorPortrait,
-  designAssets.creatorPortrait,
-  designAssets.creatorPortrait,
-  designAssets.creatorPortrait,
-  designAssets.deskBRoll,
-  designAssets.deskBRoll,
-];
+import { useProjects } from '@/hooks/use-projects';
 
 export function WelcomeScreen() {
   const router = useRouter();

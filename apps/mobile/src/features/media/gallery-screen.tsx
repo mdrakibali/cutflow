@@ -1,3 +1,6 @@
+import { filters } from '@/features/media/constants/media-filters';
+import { useGallery } from '@/features/media/hooks/use-gallery';
+import { galleryThumbnail } from '@/features/media/utils/gallery-thumbnail';
 import { classes } from '@/utils/classes';
 import * as ImagePicker from 'expo-image-picker';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -14,113 +17,15 @@ import { Row } from '@/components/ui/row';
 import { SectionTitle } from '@/components/ui/section-title';
 import { Screen } from '@/components/ui/screen';
 import { ScreenHeader } from '@/components/ui/screen-header';
-import { designAssets } from '@/config/design-assets';
-import { useDesignReference } from '@/config/design-reference';
+import { designAssets } from '@/constants/design-assets';
+import { useDesignReference } from '@/hooks/use-design-reference';
 import { colors, radius, space } from '@/constants/design-tokens';
-import { durationLabel, projectDuration, useProjects } from '@/stores/project-store';
-import type { Clip } from '@/stores/project-store';
-
-const filters = ['Videos', 'Photos', 'All files'] as const;
-type Filter = (typeof filters)[number];
-const gallerySources = [
-  designAssets.creatorPortrait,
-  designAssets.creatorWide,
-  designAssets.deskBRoll,
-];
-const durations = [102, 38, 21, 54, 13, 26, 70, 32, 47, 10, 9, 64];
-const variants = [0, 1, 2, 1, 2, 0, 2, 0, 1, 2, 1, 0];
-const referenceFootage = durations.map<Clip>((duration, index) => ({
-  id: `design-clip-${index}`,
-  name: `Clip ${index + 1}`,
-  kind: 'video',
-  duration: duration * 1000,
-  role: 'Retake',
-}));
-
-function thumbnail(clip: Clip, reference: boolean): ImageSourcePropType | undefined {
-  if (reference)
-    return gallerySources[variants[referenceFootage.findIndex((item) => item.id === clip.id)] ?? 0];
-  return clip.kind === 'image' && clip.uri ? { uri: clip.uri } : undefined;
-}
+import { durationLabel, projectDuration } from '@/utils/project-duration';
+import { useProjects } from '@/hooks/use-projects';
+import type { Clip } from '@/types/project';
 
 export function GalleryScreen() {
-  const router = useRouter();
-  const reference = useDesignReference();
-  const { mode } = useLocalSearchParams<{ mode?: string }>();
-  const { active, createProject, updateProject } = useProjects();
-  const [filter, setFilter] = useState<Filter>('Videos');
-  const [footage, setFootage] = useState<Clip[]>(() => (reference ? referenceFootage : []));
-  const [selected, setSelected] = useState<string[]>(() =>
-    reference ? referenceFootage.slice(0, 3).map(({ id }) => id) : [],
-  );
-  const [picking, setPicking] = useState(false);
-  const selectedClips = selected.flatMap((id) => footage.filter((clip) => clip.id === id));
-  const visible = footage.filter(
-    (clip) =>
-      filter === 'All files' ||
-      (filter === 'Photos' ? clip.kind === 'image' : clip.kind !== 'image'),
-  );
-
-  async function chooseFromDevice() {
-    if (picking) return;
-    setPicking(true);
-    try {
-      const mediaTypes: ImagePicker.MediaType[] =
-        filter === 'Videos' ? ['videos'] : filter === 'Photos' ? ['images'] : ['videos', 'images'];
-      const result = await ImagePicker.launchImageLibraryAsync({
-        mediaTypes,
-        allowsMultipleSelection: true,
-        orderedSelection: true,
-        selectionLimit: 12,
-        quality: 1,
-      });
-      if (result.canceled) return;
-      const clips = result.assets.map<Clip>((asset) => ({
-        id: asset.assetId ?? asset.uri,
-        uri: asset.uri,
-        kind: asset.type === 'image' ? 'image' : 'video',
-        name:
-          asset.fileName?.replace(/\.[^.]+$/, '') || (asset.type === 'image' ? 'Photo' : 'Video'),
-        duration: asset.duration ?? (asset.type === 'image' ? 3000 : 0),
-        role: 'Retake',
-      }));
-      setFootage((existing) => [
-        ...new Map([...existing, ...clips].map((clip) => [clip.id, clip])).values(),
-      ]);
-      setSelected((ids) => [...new Set([...ids, ...clips.map((clip) => clip.id)])]);
-    } catch {
-      Alert.alert('Media unavailable', 'Cutflow could not open the device library. Try again.');
-    } finally {
-      setPicking(false);
-    }
-  }
-
-  function addClips() {
-    if (reference && selectedClips.every((clip) => !clip.uri)) {
-      router.push({ pathname: '/clip-order', params: { reference: 'v3' } });
-      return;
-    }
-    const localClips = selectedClips.filter((clip) => clip.uri);
-    if (!localClips.length) return;
-    if (mode === 'append' && active) {
-      const existing = new Set(active.clips.map((clip) => clip.id));
-      updateProject({
-        ...active,
-        clips: [...active.clips, ...localClips.filter((clip) => !existing.has(clip.id))],
-      });
-      router.back();
-      return;
-    }
-    createProject(localClips);
-    router.replace('/clip-order');
-  }
-
-  function toggle(id: string) {
-    setSelected((current) =>
-      current.includes(id) ? current.filter((item) => item !== id) : [...current, id],
-    );
-  }
-
+  const { reference, filter, setFilter, selected, selectedClips, visible, picking, chooseFromDevice, addClips, toggle, clear } = useGallery();
   const videoOnly = selectedClips.every((clip) => clip.kind !== 'image');
   const count = selected.length;
   const itemLabel = videoOnly ? 'video' : 'item';
@@ -178,7 +83,7 @@ export function GalleryScreen() {
                 
               >
                 <MediaImage className={classes('aspect-[1.06] rounded-surface border-transparent border-2', !!number && 'border-primary')}
-                  source={thumbnail(clip, reference)}
+                  source={galleryThumbnail(clip, reference)}
                   
                 >
                   <View className={classes('absolute top-[5px] right-[5px] w-6 h-6 rounded-pill items-center justify-center bg-white', !!number && 'bg-primary')} >
@@ -233,14 +138,14 @@ export function GalleryScreen() {
             accessibilityLabel={`Remove ${clip.name}`}
             onPress={() => toggle(clip.id)}
           >
-            <MediaImage className="w-17 h-17" source={thumbnail(clip, reference)}  />
+            <MediaImage className="w-17 h-17" source={galleryThumbnail(clip, reference)}  />
           </Pressable>
         ))}
         {reference && count ? (
           <IconAction className="bg-divider rounded-pill"
             icon="more"
             label="Manage selected clips"
-            onPress={() => setSelected([])}
+            onPress={clear}
             
           />
         ) : null}

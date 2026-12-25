@@ -1,3 +1,5 @@
+import { referenceImages } from '@/features/media/data/reference-clip-images';
+import { roleOptions } from '@/features/media/constants/clip-roles';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
@@ -16,18 +18,13 @@ import { SectionTitle } from '@/components/ui/section-title';
 import { Screen } from '@/components/ui/screen';
 import { ScreenHeader } from '@/components/ui/screen-header';
 import { ChoiceSheet } from '@/components/ui/choice-sheet';
-import { designAssets } from '@/config/design-assets';
-import { referenceClips, referenceProject, useDesignReference } from '@/config/design-reference';
+import { designAssets } from '@/constants/design-assets';
+import { useDesignReference } from '@/hooks/use-design-reference';
+import { referenceClips, referenceProject } from '@/data/reference-project';
 import { colors, radius, space } from '@/constants/design-tokens';
-import { durationLabel, projectDuration, useProjects } from '@/stores/project-store';
-import type { Clip, ClipRole } from '@/stores/project-store';
-
-const roleOptions: ClipRole[] = ['Main', 'Retake', 'Keep'];
-const referenceImages = [
-  designAssets.creatorPortrait,
-  designAssets.creatorWide,
-  designAssets.deskBRoll,
-];
+import { durationLabel, projectDuration } from '@/utils/project-duration';
+import { useProjects } from '@/hooks/use-projects';
+import type { Clip, ClipRole } from '@/types/project';
 
 export function ClipOrderScreen() {
   const router = useRouter();
@@ -219,12 +216,12 @@ export function ClipOrderScreen() {
         </View>
       ) : null}
       {menuClip ? (
-        <ChoiceSheet
+        <ChoiceSheet<ClipRole>
           title="Clip role"
           choices={roleOptions}
           selected={menuClip.role}
           onClose={() => setMenuClip(undefined)}
-          onChange={(role) => setRole(menuClip.id, role as ClipRole)}
+          onChange={(role) => setRole(menuClip.id, role)}
         />
       ) : null}
     </Screen>

@@ -1,3 +1,5 @@
+import type { PreferenceKey } from '@/features/settings/types/preferences';
+import { preferenceChoices } from '@/features/settings/constants/preference-choices';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Linking, View } from 'react-native';
@@ -8,20 +10,10 @@ import { ScreenHeader } from '@/components/ui/screen-header';
 import { ChoiceSheet } from '@/components/ui/choice-sheet';
 import { SettingsRow } from '@/components/ui/settings-row';
 import { WorkflowNotice } from '@/components/ui/workflow-notice';
-import { useDesignReference } from '@/config/design-reference';
+import { useDesignReference } from '@/hooks/use-design-reference';
 import { space } from '@/constants/design-tokens';
-import { useProjects } from '@/stores/project-store';
+import { useProjects } from '@/hooks/use-projects';
 
-const preferenceChoices = {
-  language: { title: 'App language', choices: ['English'] },
-  captions: { title: 'Caption language', choices: ['Auto', 'English', 'Bangla', 'Spanish'] },
-  export: {
-    title: 'Default export',
-    choices: ['720p · MP4 · 30 fps', '1080p · MP4 · 30 fps', '4K · MP4 · 30 fps'],
-  },
-  rendering: { title: 'Rendering mode', choices: ['On-device', 'Cloud'] },
-} as const;
-type PreferenceKey = keyof typeof preferenceChoices;
 
 export function SettingsScreen() {
   const router = useRouter();

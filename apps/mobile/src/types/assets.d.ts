@@ -4,3 +4,5 @@ declare module '*.jpg' {
   const source: ImageSourcePropType;
   export default source;
 }
+
+declare module '*.css';

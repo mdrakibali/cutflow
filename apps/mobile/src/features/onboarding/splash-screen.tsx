@@ -8,9 +8,9 @@ import { Glass } from '@/components/ui/glass';
 import { Progress } from '@/components/ui/progress';
 import { Screen } from '@/components/ui/screen';
 import { Wordmark } from '@/components/ui/wordmark';
-import { useDesignReference } from '@/config/design-reference';
+import { useDesignReference } from '@/hooks/use-design-reference';
 import { colors, space } from '@/constants/design-tokens';
-import { useProjects } from '@/stores/project-store';
+import { useProjects } from '@/hooks/use-projects';
 
 export function SplashScreen() {
   const router = useRouter();

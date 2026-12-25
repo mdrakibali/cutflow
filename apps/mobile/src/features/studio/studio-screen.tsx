@@ -1,3 +1,6 @@
+import { StudioAction } from '@/features/studio/components/studio-action';
+import { StudioTab } from '@/features/studio/components/studio-tab';
+import { RecentProject } from '@/features/studio/components/recent-project';
 import { classes } from '@/utils/classes';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
@@ -16,37 +19,12 @@ import { Row } from '@/components/ui/row';
 import { SectionTitle } from '@/components/ui/section-title';
 import { Screen } from '@/components/ui/screen';
 import { Wordmark } from '@/components/ui/wordmark';
-import { designAssets } from '@/config/design-assets';
-import { referenceProject, useDesignReference } from '@/config/design-reference';
+import { designAssets } from '@/constants/design-assets';
+import { useDesignReference } from '@/hooks/use-design-reference';
+import { referenceProject } from '@/data/reference-project';
 import { colors, radius, space } from '@/constants/design-tokens';
-import { durationLabel, projectDuration, useProjects } from '@/stores/project-store';
-
-function StudioAction({
-  title,
-  subtitle,
-  icon,
-  onPress,
-}: {
-  title: string;
-  subtitle: string;
-  icon: IconName;
-  onPress: () => void;
-}) {
-  return (
-    <Pressable accessibilityRole="button" onPress={onPress}>
-      <Glass className="flex-row items-center gap-3 min-h-22 p-3 mb-3" >
-        <IconTile icon={icon} size={56} />
-        <View className="flex-1" >
-          <Copy variant="section">{title}</Copy>
-          <Copy className="text-secondary" variant="small" >
-            {subtitle}
-          </Copy>
-        </View>
-        <Icon name="chevronRight" />
-      </Glass>
-    </Pressable>
-  );
-}
+import { durationLabel, projectDuration } from '@/utils/project-duration';
+import { useProjects } from '@/hooks/use-projects';
 
 export function StudioScreen() {
   const router = useRouter();
@@ -229,58 +207,4 @@ export function StudioScreen() {
     </Screen>
   );
 }
-
-function StudioTab({
-  icon,
-  label,
-  onPress,
-  active = false,
-}: {
-  icon: IconName;
-  label: string;
-  onPress: () => void;
-  active?: boolean;
-}) {
-  const color = active ? colors.primary : colors.secondary;
-  return (
-    <Pressable className="flex-1 min-h-14 items-center justify-center gap-[2px]"
-      accessibilityRole="tab"
-      accessibilityState={{ selected: active }}
-      onPress={onPress}
-      
-    >
-      <Icon name={icon} color={color} size={24} />
-      <Copy className={classes(active ? 'text-primary' : 'text-secondary')} variant="caption" >
-        {label}
-      </Copy>
-    </Pressable>
-  );
-}
-
-function RecentProject({
-  name,
-  time,
-  date,
-  source,
-  onPress,
-}: {
-  name: string;
-  time: string;
-  date: string;
-  source?: typeof designAssets.creatorWide;
-  onPress: () => void;
-}) {
-  return (
-    <Pressable className="grow basis-[46%] max-w-[50%] gap-1" accessibilityRole="button" onPress={onPress} >
-      <MediaImage className="aspect-[1.5]"  source={source} duration={time} />
-      <Copy className="text-ink" variant="small" >
-        {name}
-      </Copy>
-      <Copy className="text-secondary" variant="caption" >
-        {date}
-      </Copy>
-    </Pressable>
-  );
-}
-
 

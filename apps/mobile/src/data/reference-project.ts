@@ -1,11 +1,4 @@
-import { useLocalSearchParams } from 'expo-router';
-
-import type { Clip, Project } from '@/stores/project-store';
-
-export function useDesignReference() {
-  const { reference } = useLocalSearchParams<{ reference?: string }>();
-  return __DEV__ && reference === 'v3';
-}
+import type { Clip, Project } from '@/types/project';
 
 export const referenceClips: Clip[] = [
   { id: 'main', name: 'Main take', duration: 102_000, role: 'Main' },

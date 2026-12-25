@@ -10,7 +10,7 @@ import { PressableText } from '@/components/ui/pressable-text';
 import { Row } from '@/components/ui/row';
 import { Screen } from '@/components/ui/screen';
 import { ScreenHeader } from '@/components/ui/screen-header';
-import { designAssets } from '@/config/design-assets';
+import { designAssets } from '@/constants/design-assets';
 import { colors, radius, space } from '@/constants/design-tokens';
 
 export function MediaPermissionScreen() {

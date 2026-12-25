@@ -1,3 +1,6 @@
+import { BlurSurface } from '@/components/ui/blur-surface';
+import { useRecording } from '@/features/media/hooks/use-recording';
+import type { Resolution } from '@/features/media/types/media';
 import { absoluteFill } from '@/constants/native-layout';
 import { classes } from '@/utils/classes';
 import { BlurTargetView } from 'expo-blur';
@@ -17,105 +20,23 @@ import { Row } from '@/components/ui/row';
 import { Screen } from '@/components/ui/screen';
 import { ScreenHeader } from '@/components/ui/screen-header';
 import { ChoiceSheet } from '@/components/ui/choice-sheet';
-import { designAssets } from '@/config/design-assets';
-import { useDesignReference } from '@/config/design-reference';
+import { designAssets } from '@/constants/design-assets';
+import { useDesignReference } from '@/hooks/use-design-reference';
 import { colors, fonts, radius, space } from '@/constants/design-tokens';
-import { durationLabel, useProjects } from '@/stores/project-store';
-import type { Clip } from '@/stores/project-store';
-
-type Resolution = '1080p' | '720p';
+import { durationLabel } from '@/utils/project-duration';
+import { useProjects } from '@/hooks/use-projects';
+import type { Clip } from '@/types/project';
 
 export function RecordScreen() {
-  const router = useRouter();
-  const { mode } = useLocalSearchParams<{ mode?: string }>();
   const reference = useDesignReference();
-  const { active, createProject, updateProject } = useProjects();
-  const [permission, askCamera] = useCameraPermissions();
-  const [micPermission, askMic] = useMicrophonePermissions();
-  const [focused, setFocused] = useState(false);
-  const [ready, setReady] = useState(false);
-  const [recording, setRecording] = useState(false);
-  const [elapsed, setElapsed] = useState(0);
-  const [muted, setMuted] = useState(false);
+  const { camera, focused, permission, recording, elapsed, muted, setMuted, setReady, startOrStop } = useRecording(reference);
+  const cameraSurface = useRef<ComponentRef<typeof View>>(null);
   const [scriptVisible, setScriptVisible] = useState(true);
   const [script, setScript] = useState(
     reference ? 'What if AI could help you edit your videos in minutes?' : '',
   );
   const [resolution, setResolution] = useState<Resolution>('1080p');
   const [choosingResolution, setChoosingResolution] = useState(false);
-  const camera = useRef<CameraView>(null);
-  const cameraSurface = useRef<ComponentRef<typeof View>>(null);
-  const startTime = useRef(0);
-  const focusedRef = useRef(false);
-  const recordingRef = useRef(false);
-
-  useFocusEffect(
-    useCallback(() => {
-      focusedRef.current = true;
-      setFocused(true);
-      return () => {
-        focusedRef.current = false;
-        setFocused(false);
-        setReady(false);
-      };
-    }, []),
-  );
-
-  useEffect(() => {
-    if (!recording) return;
-    const timer = setInterval(() => setElapsed(Date.now() - startTime.current), 250);
-    return () => clearInterval(timer);
-  }, [recording]);
-
-  async function startOrStop() {
-    if (reference) return;
-    if (recordingRef.current) {
-      camera.current?.stopRecording();
-      return;
-    }
-    try {
-      if (!permission?.granted) {
-        const result = await askCamera();
-        if (!result.granted)
-          Alert.alert(
-            'Camera access',
-            'Allow camera access in your device settings to record footage.',
-          );
-        return;
-      }
-      if (!muted && !micPermission?.granted) {
-        const result = await askMic();
-        if (!result.granted) {
-          setMuted(true);
-          return;
-        }
-      }
-      if (!camera.current || !ready) return;
-      recordingRef.current = true;
-      setRecording(true);
-      setElapsed(0);
-      startTime.current = Date.now();
-      const take = await camera.current.recordAsync();
-      if (!take?.uri || !focusedRef.current) return;
-      const clip: Clip = {
-        id: `take-${startTime.current}`,
-        uri: take.uri,
-        kind: 'video',
-        name: 'New take',
-        duration: Date.now() - startTime.current,
-        role: 'Retake',
-      };
-      if (mode === 'append' && active) updateProject({ ...active, clips: [...active.clips, clip] });
-      else createProject([clip]);
-      router.replace('/clip-order');
-    } catch {
-      Alert.alert('Recording unavailable', 'Cutflow could not record a video on this device.');
-    } finally {
-      recordingRef.current = false;
-      setRecording(false);
-    }
-  }
-
   const activeRecording = reference || recording;
   return (
     <Screen
@@ -142,7 +63,7 @@ export function RecordScreen() {
             blurTarget={cameraSurface}
           />
         ) : focused && permission?.granted ? (
-          <BlurTargetView ref={cameraSurface} style={absoluteFill}>
+          <BlurSurface ref={cameraSurface} className="absolute inset-0">
             <CameraView
               ref={camera}
               style={absoluteFill}
@@ -152,7 +73,7 @@ export function RecordScreen() {
               videoQuality={resolution}
               onCameraReady={() => setReady(true)}
             />
-          </BlurTargetView>
+          </BlurSurface>
         ) : (
           <View className="flex-1 items-center justify-center gap-4 p-5" >
             <Icon name="camera" size={56} />
@@ -214,11 +135,11 @@ export function RecordScreen() {
         </Pressable>
       </Row>
       {choosingResolution ? (
-        <ChoiceSheet
+        <ChoiceSheet<Resolution>
           title="Resolution"
           choices={['1080p', '720p']}
           selected={resolution}
-          onChange={(item) => setResolution(item as Resolution)}
+          onChange={setResolution}
           onClose={() => setChoosingResolution(false)}
         />
       ) : null}

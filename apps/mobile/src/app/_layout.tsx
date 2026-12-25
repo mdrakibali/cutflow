@@ -12,7 +12,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
 import { colors } from '@/constants/design-tokens';
-import { ProjectProvider } from '@/stores/project-store';
+import { ProjectProvider } from '@/stores/project-provider';
 
 void SplashScreen.preventAutoHideAsync().catch(() => undefined);
 

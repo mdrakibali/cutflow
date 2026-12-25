@@ -1,3 +1,4 @@
+import { analysisSteps } from '@/features/processing/data/reference-analysis';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Alert, View } from 'react-native';
 
@@ -17,17 +18,12 @@ import { JobSteps } from '@/components/ui/job-steps';
 import { ProjectSummary } from '@/components/ui/project-summary';
 import { WorkflowNotice } from '@/components/ui/workflow-notice';
 import type { Step } from '@/types/ui';
-import { designAssets } from '@/config/design-assets';
-import { referenceProject, useDesignReference } from '@/config/design-reference';
+import { designAssets } from '@/constants/design-assets';
+import { useDesignReference } from '@/hooks/use-design-reference';
+import { referenceProject } from '@/data/reference-project';
 import { colors, fonts, radius, space } from '@/constants/design-tokens';
-import { durationLabel, projectDuration, useProjects } from '@/stores/project-store';
-
-const analysisSteps: Step[] = [
-  { label: 'Extract audio', status: 'complete' },
-  { label: 'Transcribe speech', status: 'active' },
-  { label: 'Detect retakes & pauses', status: 'waiting' },
-  { label: 'Build preview', status: 'waiting' },
-];
+import { durationLabel, projectDuration } from '@/utils/project-duration';
+import { useProjects } from '@/hooks/use-projects';
 
 export function AnalysisScreen() {
   const router = useRouter();
