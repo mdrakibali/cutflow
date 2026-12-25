@@ -1,18 +1,26 @@
+import { absoluteFill } from '@/constants/native-layout';
+import { classes } from '@/utils/classes';
 import { useEvent } from 'expo';
 import { useRouter } from 'expo-router';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import type { VideoPlayer } from 'expo-video';
 import { useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Alert, Pressable, ScrollView, View } from 'react-native';
 
 import { Icon } from '@/components/ui/icon';
-import type { IconName } from '@/components/ui/icon';
-import { MediaImage } from '@/components/ui/media';
-import { Copy, Glass, IconAction, IconTile, Pill, Row } from '@/components/ui/primitives';
-import { Screen, ScreenHeader } from '@/components/ui/screen';
+import type { IconName } from '@/types/ui';
+import { MediaImage } from '@/components/ui/media-image';
+import { Copy } from '@/components/ui/copy';
+import { Glass } from '@/components/ui/glass';
+import { IconAction } from '@/components/ui/icon-action';
+import { IconTile } from '@/components/ui/icon-tile';
+import { Pill } from '@/components/ui/pill';
+import { Row } from '@/components/ui/row';
+import { Screen } from '@/components/ui/screen';
+import { ScreenHeader } from '@/components/ui/screen-header';
 import { designAssets } from '@/config/design-assets';
 import { referenceProject, useDesignReference } from '@/config/design-reference';
-import { colors, fonts, radius, space } from '@/config/design-tokens';
+import { colors, fonts, radius, space } from '@/constants/design-tokens';
 import { durationLabel, projectDuration, useProjects } from '@/stores/project-store';
 
 const referenceFrames = [
@@ -84,23 +92,23 @@ export function TimelineScreen() {
   return (
     <Screen
       footer={
-        <Glass style={styles.toolbar}>
+        <Glass className="flex-row min-h-16 rounded-card" >
           {tools.map(({ label, icon }) => (
-            <Pressable
+            <Pressable className="flex-1 items-center justify-center gap-1"
               accessibilityRole="button"
               accessibilityState={{ selected: label === activeTool }}
               key={label}
               onPress={() => activateTool(label)}
-              style={styles.tool}
+              
             >
               <Icon
                 name={label === 'Audio' && muted ? 'mute' : icon}
                 color={label === activeTool ? colors.primary : colors.text}
                 size={25}
               />
-              <Copy
+              <Copy className={classes(label === activeTool ? 'text-primary' : 'text-secondary')}
                 variant="caption"
-                color={label === activeTool ? colors.primary : colors.secondary}
+                
               >
                 {label}
               </Copy>
@@ -117,22 +125,22 @@ export function TimelineScreen() {
             accessibilityRole="button"
             onPress={() => router.push({ pathname: '/export-settings', params })}
           >
-            <Glass style={styles.export}>
+            <Glass className="px-3 py-2 rounded-surface" >
               <Copy variant="small">Export</Copy>
             </Glass>
           </Pressable>
         }
       />
-      <Glass style={styles.preview}>
+      <Glass className="aspect-[1.09] max-h-95 items-center overflow-hidden rounded-panel" >
         {validVideo ? (
           <VideoView
             player={player}
             nativeControls={false}
             contentFit="contain"
-            style={StyleSheet.absoluteFill}
+            style={absoluteFill}
           />
         ) : (
-          <MediaImage
+          <MediaImage className="h-full aspect-[0.565] rounded-none"
             source={
               reference
                 ? designAssets.creatorPortrait
@@ -140,27 +148,27 @@ export function TimelineScreen() {
                   ? { uri: activeClip.uri }
                   : undefined
             }
-            style={styles.portrait}
+            
           />
         )}
-        <Pill label="9:16" mood="neutral" style={styles.ratio} />
+        <Pill className="absolute right-[10px] top-2" label="9:16" mood="neutral"  />
         {reference || currentCaptions?.[0]?.text ? (
-          <Glass frosted style={styles.caption}>
-            <Copy
+          <Glass className="absolute bottom-2 min-w-[47%] max-w-[82%] p-3 rounded-[10px]" frosted >
+            <Copy className={classes(currentCaptionStyle === 'Clean' ? 'text-ink' : 'text-primary', 'text-center font-emphasis')}
               variant="label"
-              color={currentCaptionStyle === 'Clean' ? colors.text : colors.primary}
-              style={styles.center}
+              
+              
             >
               {reference ? 'edit faster.' : currentCaptions?.[0]?.text}
             </Copy>
           </Glass>
         ) : null}
       </Glass>
-      <Row style={styles.transport}>
-        <Copy variant="small" style={styles.counter}>
+      <Row className="min-h-[50px] justify-between" >
+        <Copy className="flex-1" variant="small" >
           {durationLabel(elapsed)} / {durationLabel(total)}
         </Copy>
-        <IconAction
+        <IconAction className="w-[31px] h-[31px] rounded-pill bg-divider"
           icon={reference ? (referencePlaying ? 'pause' : 'play') : isPlaying ? 'pause' : 'play'}
           label={isPlaying ? 'Pause video' : 'Play video'}
           onPress={() => {
@@ -169,22 +177,22 @@ export function TimelineScreen() {
             else if (validVideo) player.play();
           }}
           disabled={!reference && !validVideo}
-          style={styles.round}
+          
         />
-        <Row style={styles.transportActions}>
-          <IconAction
+        <Row className="flex-1 justify-end gap-[3px]" >
+          <IconAction className="w-[31px] h-[31px] rounded-pill bg-divider"
             icon="back"
             label="Go to start"
-            style={styles.round}
+            
             onPress={() => {
               setSelected(0);
               if (validVideo) player.seekBy(-player.currentTime);
             }}
           />
-          <IconAction
+          <IconAction className="w-[31px] h-[31px] rounded-pill bg-divider"
             icon="more"
             label="Timeline actions"
-            style={styles.round}
+            
             onPress={() =>
               Alert.alert('Timeline', undefined, [
                 {
@@ -197,13 +205,13 @@ export function TimelineScreen() {
           />
         </Row>
       </Row>
-      <Glass style={styles.timeline}>
-        <Row style={styles.ruler}>
+      <Glass className="p-2 gap-[5px] mb-[6px] rounded-surface" >
+        <Row className="justify-between" >
           {(reference
             ? ['00:00', '00:25', '00:50', '01:15', '01:43']
             : [0, 0.25, 0.5, 0.75, 1].map((part) => durationLabel(total * part))
           ).map((mark, index) => (
-            <Copy key={index} variant="caption" color={colors.secondary}>
+            <Copy className="text-secondary" key={index} variant="caption" >
               {mark}
             </Copy>
           ))}
@@ -211,7 +219,7 @@ export function TimelineScreen() {
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.frames}
+          contentContainerClassName="gap-[2px] grow py-[1px]"
         >
           {(reference
             ? referenceFrames.map((source) => ({ source }))
@@ -226,36 +234,36 @@ export function TimelineScreen() {
               accessibilityLabel={`Select clip ${index + 1}`}
               onPress={() => setSelected(index)}
             >
-              <MediaImage
+              <MediaImage className={classes('w-[42px] h-11 rounded-[4px] border-[1.5px] border-transparent', index === selected && 'border-primary')}
                 source={source}
-                style={[styles.frame, index === selected && styles.selectedFrame]}
+                
               />
             </Pressable>
           ))}
-          <IconAction
+          <IconAction className="w-[27px] h-11 rounded-[5px] bg-divider"
             icon="plus"
             label="Add media"
-            style={styles.frameAdd}
+            
             onPress={() =>
               router.push({ pathname: '/gallery', params: { ...params, mode: 'append' } })
             }
           />
         </ScrollView>
-        <Row style={styles.wave}>
+        <Row className="min-h-[34px] gap-[2px] overflow-hidden bg-lavender rounded-[4px] px-[5px]" >
           <Icon name={muted ? 'mute' : 'volume'} size={15} />
           {reference ? (
-            waveform.map((height, index) => <View key={index} style={[styles.bar, { height }]} />)
+            waveform.map((height, index) => <View className="min-w-[1px] flex-1 bg-primary rounded-[2px]" key={index} style={{ height }} />)
           ) : (
-            <Copy variant="caption" color={colors.primary}>
+            <Copy className="text-primary" variant="caption" >
               {muted ? 'Audio muted' : 'Original audio'}
             </Copy>
           )}
         </Row>
         {reference ? (
-          <Row style={styles.captions}>
+          <Row className="gap-[3px] mb-2" >
             {['Today we’re exploring', 'AI can help you', 'Let’s start'].map((caption) => (
-              <View key={caption} style={styles.captionCell}>
-                <Copy variant="caption" color={colors.success} numberOfLines={1}>
+              <View className="flex-1 items-center bg-success-surface rounded-[4px] py-[5px]" key={caption} >
+                <Copy className="text-success" variant="caption"  numberOfLines={1}>
                   {caption}
                 </Copy>
               </View>
@@ -263,9 +271,9 @@ export function TimelineScreen() {
           </Row>
         ) : null}
         {reference ? (
-          <View
+          <View className="w-[2px] top-[19px] bottom-3 absolute bg-primary"
             pointerEvents="none"
-            style={[styles.playhead, { left: `${Math.min(94, 18 + selected * 11)}%` }]}
+            style={{ left: `${Math.min(94, 18 + selected * 11)}%` }}
           />
         ) : null}
       </Glass>
@@ -273,13 +281,13 @@ export function TimelineScreen() {
         accessibilityRole="button"
         onPress={() => router.push({ pathname: '/compare', params })}
       >
-        <Glass style={styles.review}>
+        <Glass className="flex-row items-center gap-2 p-2 rounded-surface bg-lavender" >
           <IconTile icon="scissors" size={36} />
-          <View style={styles.counter}>
-            <Copy variant="label" color={colors.primary}>
+          <View className="flex-1" >
+            <Copy className="text-primary" variant="label" >
               {reference ? '3 AI cuts to review' : 'Review AI cuts'}
             </Copy>
-            <Copy variant="caption" color={colors.secondary}>
+            <Copy className="text-secondary" variant="caption" >
               {reference ? '20s removed · Restore any cut' : 'Suggested edits appear here'}
             </Copy>
           </View>
@@ -290,68 +298,4 @@ export function TimelineScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  export: { paddingHorizontal: space.md, paddingVertical: space.sm, borderRadius: radius.md },
-  preview: {
-    aspectRatio: 1.09,
-    maxHeight: 380,
-    alignItems: 'center',
-    overflow: 'hidden',
-    borderRadius: radius.panel,
-  },
-  portrait: { height: '100%', aspectRatio: 0.565, borderRadius: 0 },
-  ratio: { position: 'absolute', right: 10, top: 8 },
-  caption: {
-    position: 'absolute',
-    bottom: space.sm,
-    minWidth: '47%',
-    maxWidth: '82%',
-    padding: space.md,
-    borderRadius: 10,
-  },
-  center: { textAlign: 'center', fontFamily: fonts.bold },
-  transport: { minHeight: 50, justifyContent: 'space-between' },
-  counter: { flex: 1 },
-  transportActions: { flex: 1, justifyContent: 'flex-end', gap: 3 },
-  round: { width: 31, height: 31, borderRadius: radius.pill, backgroundColor: colors.line },
-  timeline: { padding: space.sm, gap: 5, marginBottom: space.xs, borderRadius: radius.md },
-  ruler: { justifyContent: 'space-between' },
-  frames: { gap: 2, flexGrow: 1, paddingVertical: 1 },
-  frame: { width: 42, height: 44, borderRadius: 4, borderWidth: 1.5, borderColor: 'transparent' },
-  selectedFrame: { borderColor: colors.primary },
-  frameAdd: { width: 27, height: 44, borderRadius: 5, backgroundColor: colors.line },
-  wave: {
-    minHeight: 34,
-    gap: 2,
-    overflow: 'hidden',
-    backgroundColor: colors.lavender,
-    borderRadius: 4,
-    paddingHorizontal: 5,
-  },
-  bar: { minWidth: 1, flex: 1, backgroundColor: colors.primary, borderRadius: 2 },
-  captions: { gap: 3, marginBottom: space.sm },
-  captionCell: {
-    flex: 1,
-    alignItems: 'center',
-    backgroundColor: colors.successSurface,
-    borderRadius: 4,
-    paddingVertical: 5,
-  },
-  playhead: {
-    width: 2,
-    top: 19,
-    bottom: 12,
-    position: 'absolute',
-    backgroundColor: colors.primary,
-  },
-  review: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space.sm,
-    padding: space.sm,
-    borderRadius: radius.md,
-    backgroundColor: colors.lavender,
-  },
-  toolbar: { flexDirection: 'row', minHeight: 64, borderRadius: radius.card },
-  tool: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 4 },
-});
+

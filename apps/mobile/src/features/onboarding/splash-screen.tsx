@@ -1,12 +1,15 @@
 import { useRouter } from 'expo-router';
 import { useEffect } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Icon } from '@/components/ui/icon';
-import { Copy, Glass, Progress } from '@/components/ui/primitives';
-import { Screen, Wordmark } from '@/components/ui/screen';
+import { Copy } from '@/components/ui/copy';
+import { Glass } from '@/components/ui/glass';
+import { Progress } from '@/components/ui/progress';
+import { Screen } from '@/components/ui/screen';
+import { Wordmark } from '@/components/ui/wordmark';
 import { useDesignReference } from '@/config/design-reference';
-import { colors, space } from '@/config/design-tokens';
+import { colors, space } from '@/constants/design-tokens';
 import { useProjects } from '@/stores/project-store';
 
 export function SplashScreen() {
@@ -20,19 +23,19 @@ export function SplashScreen() {
   }, [ready, reference, router, welcomed]);
 
   return (
-    <Screen scroll={false} style={styles.screen}>
-      <View style={styles.identity}>
-        <Glass style={styles.logo}>
+    <Screen className="flex-1 items-center justify-center" scroll={false} >
+      <View className="items-center gap-3 mt-[-70px]" >
+        <Glass className="w-28 h-28 rounded-[30px] items-center justify-center mb-[2px]" >
           <Icon name="scissors" size={66} />
         </Glass>
         <Wordmark size={47} />
-        <Copy color={colors.secondary} style={styles.tagline}>
+        <Copy className="text-secondary text-[16px] leading-[22px]"  >
           AI video editor
         </Copy>
       </View>
-      <View style={styles.loading}>
-        <Progress value={64} style={styles.track} />
-        <Copy variant="small" color={colors.secondary}>
+      <View className="absolute bottom-[9%] items-center gap-3" >
+        <Progress className="w-28" value={64}  />
+        <Copy className="text-secondary" variant="small" >
           Getting things ready...
         </Copy>
       </View>
@@ -40,18 +43,4 @@ export function SplashScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  identity: { alignItems: 'center', gap: space.md, marginTop: -70 },
-  logo: {
-    width: 112,
-    height: 112,
-    borderRadius: 30,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 2,
-  },
-  tagline: { fontSize: 16, lineHeight: 22 },
-  loading: { position: 'absolute', bottom: '9%', alignItems: 'center', gap: space.md },
-  track: { width: 112 },
-});
+

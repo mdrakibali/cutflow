@@ -1,24 +1,24 @@
+import { classes } from '@/utils/classes';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Pressable, StyleSheet, View } from 'react-native';
+import { Alert, Pressable, View } from 'react-native';
 
 import { Icon } from '@/components/ui/icon';
-import type { IconName } from '@/components/ui/icon';
-import { MediaImage } from '@/components/ui/media';
-import {
-  Action,
-  Copy,
-  Glass,
-  IconAction,
-  IconTile,
-  PressableText,
-  Row,
-  SectionTitle,
-} from '@/components/ui/primitives';
-import { Screen, Wordmark } from '@/components/ui/screen';
+import type { IconName } from '@/types/ui';
+import { MediaImage } from '@/components/ui/media-image';
+import { Action } from '@/components/ui/action';
+import { Copy } from '@/components/ui/copy';
+import { Glass } from '@/components/ui/glass';
+import { IconAction } from '@/components/ui/icon-action';
+import { IconTile } from '@/components/ui/icon-tile';
+import { PressableText } from '@/components/ui/pressable-text';
+import { Row } from '@/components/ui/row';
+import { SectionTitle } from '@/components/ui/section-title';
+import { Screen } from '@/components/ui/screen';
+import { Wordmark } from '@/components/ui/wordmark';
 import { designAssets } from '@/config/design-assets';
 import { referenceProject, useDesignReference } from '@/config/design-reference';
-import { colors, radius, space } from '@/config/design-tokens';
+import { colors, radius, space } from '@/constants/design-tokens';
 import { durationLabel, projectDuration, useProjects } from '@/stores/project-store';
 
 function StudioAction({
@@ -34,11 +34,11 @@ function StudioAction({
 }) {
   return (
     <Pressable accessibilityRole="button" onPress={onPress}>
-      <Glass style={styles.studioAction}>
+      <Glass className="flex-row items-center gap-3 min-h-22 p-3 mb-3" >
         <IconTile icon={icon} size={56} />
-        <View style={styles.flex}>
+        <View className="flex-1" >
           <Copy variant="section">{title}</Copy>
-          <Copy variant="small" color={colors.secondary}>
+          <Copy className="text-secondary" variant="small" >
             {subtitle}
           </Copy>
         </View>
@@ -72,14 +72,14 @@ export function StudioScreen() {
   return (
     <Screen
       footer={
-        <Glass style={styles.tabs}>
+        <Glass className="flex-row min-h-[62px] rounded-card justify-around items-center" >
           <StudioTab label="Projects" icon="grid" active onPress={() => setViewAll(false)} />
           <StudioTab label="Create" icon="plus" onPress={newProject} />
           <StudioTab label="Models" icon="gear" onPress={() => router.push('/ai-models')} />
         </Glass>
       }
     >
-      <Row style={styles.header}>
+      <Row className="justify-between min-h-11 mb-3" >
         <Wordmark />
         <Row>
           <IconAction
@@ -89,25 +89,25 @@ export function StudioScreen() {
             onPress={() => router.push('/settings')}
           />
           {isReference ? (
-            <MediaImage source={designAssets.creatorPortrait} style={styles.avatar} />
+            <MediaImage className="w-7 h-7 rounded-pill" source={designAssets.creatorPortrait}  />
           ) : null}
         </Row>
       </Row>
-      <Copy variant="title" accessibilityRole="header" style={styles.title}>
+      <Copy className="text-[32px] leading-[38px] mb-3" variant="title" accessibilityRole="header" >
         Your studio
       </Copy>
       {populated ? (
         <>
-          <Row style={styles.quickActions}>
-            <Action
+          <Row className="items-stretch mb-4" >
+            <Action className="flex-2 min-h-25 flex-col items-start self-stretch"
               label="New project"
               icon="plus"
               iconSize={28}
               onPress={newProject}
-              style={styles.newButton}
+              
             />
-            <Pressable accessibilityRole="button" onPress={record} style={styles.recordButton}>
-              <Glass style={styles.recordTile}>
+            <Pressable className="flex-1" accessibilityRole="button" onPress={record} >
+              <Glass className="flex-1 min-h-25 gap-[6px] justify-center items-start p-3" >
                 <Icon name="camera" size={31} />
                 <Copy variant="label">Record</Copy>
               </Glass>
@@ -126,26 +126,26 @@ export function StudioScreen() {
             Continue editing
           </SectionTitle>
           {latest ? (
-            <Glass style={styles.latest}>
+            <Glass className="p-2 mb-4 gap-1" >
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={`Open ${latest.name}`}
                 onPress={() => openProject(latest.id)}
               >
-                <MediaImage
+                <MediaImage className="aspect-[2.13] rounded-surface"
                   source={isReference ? designAssets.creatorWide : undefined}
                   duration={durationLabel(projectDuration(latest.clips))}
-                  style={styles.latestImage}
+                  
                 />
               </Pressable>
-              <Row style={styles.spaceBetween}>
-                <Pressable
+              <Row className="justify-between" >
+                <Pressable className="flex-1"
                   accessibilityRole="button"
                   onPress={() => openProject(latest.id)}
-                  style={styles.flex}
+                  
                 >
                   <Copy variant="label">{latest.name}</Copy>
-                  <Copy variant="caption" color={colors.secondary}>
+                  <Copy className="text-secondary" variant="caption" >
                     {latest.clips.length} clips · Draft
                   </Copy>
                 </Pressable>
@@ -166,7 +166,7 @@ export function StudioScreen() {
           {showRecent ? (
             <>
               <SectionTitle>Recent projects</SectionTitle>
-              <Row style={styles.recent}>
+              <Row className="flex-wrap items-start gap-2" >
                 {isReference ? (
                   <>
                     <RecentProject
@@ -203,12 +203,12 @@ export function StudioScreen() {
         </>
       ) : (
         <>
-          <Glass style={styles.empty}>
-            <Glass style={styles.emptyIcon}>
+          <Glass className="min-h-73 items-center justify-center gap-3 p-5 mb-3" >
+            <Glass className="w-[90px] h-[90px] rounded-card items-center justify-center mb-[2px]" >
               <Icon name="film" size={58} />
             </Glass>
             <Copy variant="heading">No projects yet</Copy>
-            <Copy variant="small" color={colors.secondary} style={styles.emptyCopy}>
+            <Copy className="text-secondary text-center max-w-[290px]" variant="small"  >
               Create a project by importing your videos or record something new.
             </Copy>
           </Glass>
@@ -243,14 +243,14 @@ function StudioTab({
 }) {
   const color = active ? colors.primary : colors.secondary;
   return (
-    <Pressable
+    <Pressable className="flex-1 min-h-14 items-center justify-center gap-[2px]"
       accessibilityRole="tab"
       accessibilityState={{ selected: active }}
       onPress={onPress}
-      style={styles.tab}
+      
     >
       <Icon name={icon} color={color} size={24} />
-      <Copy variant="caption" color={color}>
+      <Copy className={classes(active ? 'text-primary' : 'text-secondary')} variant="caption" >
         {label}
       </Copy>
     </Pressable>
@@ -271,78 +271,16 @@ function RecentProject({
   onPress: () => void;
 }) {
   return (
-    <Pressable accessibilityRole="button" onPress={onPress} style={styles.recentItem}>
-      <MediaImage style={styles.recentImage} source={source} duration={time} />
-      <Copy variant="small" style={styles.recentName}>
+    <Pressable className="grow basis-[46%] max-w-[50%] gap-1" accessibilityRole="button" onPress={onPress} >
+      <MediaImage className="aspect-[1.5]"  source={source} duration={time} />
+      <Copy className="text-ink" variant="small" >
         {name}
       </Copy>
-      <Copy variant="caption" color={colors.secondary}>
+      <Copy className="text-secondary" variant="caption" >
         {date}
       </Copy>
     </Pressable>
   );
 }
 
-const styles = StyleSheet.create({
-  flex: { flex: 1 },
-  header: { justifyContent: 'space-between', minHeight: 44, marginBottom: space.md },
-  title: { fontSize: 32, lineHeight: 38, marginBottom: space.md },
-  avatar: { width: 28, height: 28, borderRadius: radius.pill },
-  empty: {
-    minHeight: 292,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: space.md,
-    padding: space.gutter,
-    marginBottom: 12,
-  },
-  emptyIcon: {
-    width: 90,
-    height: 90,
-    borderRadius: radius.card,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 2,
-  },
-  emptyCopy: { textAlign: 'center', maxWidth: 290 },
-  studioAction: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space.md,
-    minHeight: 88,
-    padding: space.md,
-    marginBottom: 12,
-  },
-  tabs: {
-    flexDirection: 'row',
-    minHeight: 62,
-    borderRadius: radius.card,
-    justifyContent: 'space-around',
-    alignItems: 'center',
-  },
-  tab: { flex: 1, minHeight: 56, alignItems: 'center', justifyContent: 'center', gap: 2 },
-  quickActions: { alignItems: 'stretch', marginBottom: space.lg },
-  newButton: {
-    flex: 2,
-    minHeight: 100,
-    flexDirection: 'column',
-    alignItems: 'flex-start',
-    alignSelf: 'stretch',
-  },
-  recordButton: { flex: 1 },
-  recordTile: {
-    flex: 1,
-    minHeight: 100,
-    gap: 6,
-    justifyContent: 'center',
-    alignItems: 'flex-start',
-    padding: space.md,
-  },
-  latest: { padding: space.sm, marginBottom: space.lg, gap: 4 },
-  latestImage: { aspectRatio: 2.13, borderRadius: radius.md },
-  spaceBetween: { justifyContent: 'space-between' },
-  recent: { flexWrap: 'wrap', alignItems: 'flex-start', gap: space.sm },
-  recentItem: { flexGrow: 1, flexBasis: '46%', maxWidth: '50%', gap: 4 },
-  recentImage: { aspectRatio: 1.5 },
-  recentName: { color: colors.text },
-});
+

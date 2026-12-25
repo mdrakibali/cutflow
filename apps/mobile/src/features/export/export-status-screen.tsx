@@ -1,15 +1,22 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { Icon } from '@/components/ui/icon';
-import { MediaImage } from '@/components/ui/media';
-import { Action, Copy, Glass, Pill, Progress, Row } from '@/components/ui/primitives';
-import { Screen, ScreenHeader } from '@/components/ui/screen';
-import { JobSteps, WorkflowNotice } from '@/components/ui/workflow';
-import type { Step } from '@/components/ui/workflow';
+import { MediaImage } from '@/components/ui/media-image';
+import { Action } from '@/components/ui/action';
+import { Copy } from '@/components/ui/copy';
+import { Glass } from '@/components/ui/glass';
+import { Pill } from '@/components/ui/pill';
+import { Progress } from '@/components/ui/progress';
+import { Row } from '@/components/ui/row';
+import { Screen } from '@/components/ui/screen';
+import { ScreenHeader } from '@/components/ui/screen-header';
+import { JobSteps } from '@/components/ui/job-steps';
+import { WorkflowNotice } from '@/components/ui/workflow-notice';
+import type { Step } from '@/types/ui';
 import { designAssets } from '@/config/design-assets';
 import { referenceProject, useDesignReference } from '@/config/design-reference';
-import { colors, fonts, radius, space } from '@/config/design-tokens';
+import { colors, fonts, radius, space } from '@/constants/design-tokens';
 
 const renderSteps: Step[] = [
   { label: 'Compose edit', status: 'complete' },
@@ -62,23 +69,23 @@ export function ExportStatusScreen() {
         }
       >
         <ScreenHeader title="Export complete" />
-        <Glass style={styles.completedPreview}>
-          <MediaImage source={designAssets.creatorPortrait} style={styles.completedPortrait} />
-          <View style={styles.check}>
+        <Glass className="aspect-[1.06] items-center justify-center rounded-panel" >
+          <MediaImage className="w-[61%] h-[92%] rounded-surface" source={designAssets.creatorPortrait}  />
+          <View className="absolute bottom-[8%] bg-primary w-[63px] h-[63px] rounded-pill items-center justify-center" >
             <Icon name="check" color={colors.white} size={31} />
           </View>
         </Glass>
-        <View style={styles.completeCopy}>
+        <View className="items-center gap-1 py-3" >
           <Copy variant="title">Ready to share.</Copy>
-          <Copy variant="label" color={colors.secondary}>
+          <Copy className="text-secondary" variant="label" >
             Video saved to your gallery
           </Copy>
-          <Pill label="SAVED TO DEVICE" mood="neutral" style={styles.savedPill} />
+          <Pill className="bg-divider mt-[3px]" label="SAVED TO DEVICE" mood="neutral"  />
         </View>
-        <Glass style={styles.file}>
-          <View style={styles.fill}>
+        <Glass className="flex-row gap-3 p-3 items-center rounded-panel mb-3" >
+          <View className="flex-1 gap-[2px]" >
             <Copy variant="label">How AI works.mp4</Copy>
-            <Copy variant="caption" color={colors.secondary}>
+            <Copy className="text-secondary" variant="caption" >
               1080p · 30 fps · 01:43
             </Copy>
           </View>
@@ -96,37 +103,37 @@ export function ExportStatusScreen() {
   return (
     <Screen
       footer={
-        <Pressable
+        <Pressable className="min-h-[54px] items-center justify-center rounded-control border border-error-edge bg-glass"
           accessibilityRole="button"
           onPress={() =>
             router.dismissTo({ pathname: '/export-settings', params: { reference: 'v3' } })
           }
-          style={styles.cancel}
+          
         >
-          <Copy variant="button" color={colors.error}>
+          <Copy className="text-error" variant="button" >
             Cancel rendering
           </Copy>
         </Pressable>
       }
     >
       <ScreenHeader title="Rendering video" subtitle={referenceProject.name} />
-      <Glass style={styles.renderPreview}>
-        <MediaImage source={designAssets.creatorPortrait} style={styles.renderPortrait}>
-          <Pill label="Encoding video" style={styles.renderPill} />
+      <Glass className="aspect-[1.42] items-center justify-center mb-4 rounded-panel" >
+        <MediaImage className="w-[45%] h-[90%] rounded-surface" source={designAssets.creatorPortrait} >
+          <Pill className="absolute bottom-[5px] left-[5px] right-[5px] rounded-[10px] bg-glass" label="Encoding video"  />
         </MediaImage>
       </Glass>
-      <Row style={styles.progressTitle}>
+      <Row className="justify-between mb-4" >
         <Copy variant="heading">Preparing your video</Copy>
-        <Copy style={styles.percent} color={colors.primary}>
+        <Copy className="font-wordmark text-[29px] leading-[35px] text-primary"  >
           68%
         </Copy>
       </Row>
       <Progress value={68} height={7} />
-      <Copy variant="small" color={colors.secondary} style={styles.details}>
+      <Copy className="text-secondary my-3" variant="small"  >
         {mode} · {resolution} · {fileType}
       </Copy>
       <JobSteps steps={renderSteps} />
-      <View style={styles.notice}>
+      <View className="mt-2" >
         <WorkflowNotice title="Keep Cutflow open while rendering">
           We will save your final video when it is ready.
         </WorkflowNotice>
@@ -135,62 +142,4 @@ export function ExportStatusScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  completedPreview: {
-    aspectRatio: 1.06,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: radius.panel,
-  },
-  completedPortrait: { width: '61%', height: '92%', borderRadius: radius.md },
-  check: {
-    position: 'absolute',
-    bottom: '8%',
-    backgroundColor: colors.primary,
-    width: 63,
-    height: 63,
-    borderRadius: radius.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  completeCopy: { alignItems: 'center', gap: 4, paddingVertical: space.md },
-  savedPill: { backgroundColor: colors.line, marginTop: 3 },
-  file: {
-    flexDirection: 'row',
-    gap: space.md,
-    padding: space.md,
-    alignItems: 'center',
-    borderRadius: radius.panel,
-    marginBottom: space.md,
-  },
-  fill: { flex: 1, gap: 2 },
-  renderPreview: {
-    aspectRatio: 1.42,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: space.lg,
-    borderRadius: radius.panel,
-  },
-  renderPortrait: { width: '45%', height: '90%', borderRadius: radius.md },
-  renderPill: {
-    position: 'absolute',
-    bottom: 5,
-    left: 5,
-    right: 5,
-    borderRadius: 10,
-    backgroundColor: colors.glass,
-  },
-  progressTitle: { justifyContent: 'space-between', marginBottom: space.lg },
-  percent: { fontFamily: fonts.displayExtra, fontSize: 29, lineHeight: 35 },
-  details: { marginVertical: space.md },
-  notice: { marginTop: space.sm },
-  cancel: {
-    minHeight: 54,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: radius.control,
-    borderWidth: 1,
-    borderColor: '#E8A8B3',
-    backgroundColor: colors.glass,
-  },
-});
+

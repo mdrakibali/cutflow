@@ -1,22 +1,22 @@
+import { classes } from '@/utils/classes';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { Icon } from '@/components/ui/icon';
-import { MediaImage } from '@/components/ui/media';
-import {
-  Action,
-  Copy,
-  Glass,
-  Pill,
-  PressableText,
-  Row,
-  SectionTitle,
-} from '@/components/ui/primitives';
-import { Screen, ScreenHeader } from '@/components/ui/screen';
+import { MediaImage } from '@/components/ui/media-image';
+import { Action } from '@/components/ui/action';
+import { Copy } from '@/components/ui/copy';
+import { Glass } from '@/components/ui/glass';
+import { Pill } from '@/components/ui/pill';
+import { PressableText } from '@/components/ui/pressable-text';
+import { Row } from '@/components/ui/row';
+import { SectionTitle } from '@/components/ui/section-title';
+import { Screen } from '@/components/ui/screen';
+import { ScreenHeader } from '@/components/ui/screen-header';
 import { designAssets } from '@/config/design-assets';
 import { referenceProject, useDesignReference } from '@/config/design-reference';
-import { colors, radius, space } from '@/config/design-tokens';
+import { colors, radius, space } from '@/constants/design-tokens';
 import { useProjects } from '@/stores/project-store';
 
 const cuts = [
@@ -55,28 +55,28 @@ export function CompareScreen() {
         subtitle={reference ? referenceProject.name : active?.name}
         trailing={
           <Pressable accessibilityRole="button" onPress={done}>
-            <Glass style={styles.done}>
+            <Glass className="px-5 py-2 rounded-surface" >
               <Copy variant="small">Done</Copy>
             </Glass>
           </Pressable>
         }
       />
       {reference ? (
-        <Row style={styles.previews}>
+        <Row className="items-start gap-3 mb-6" >
           {[
             { label: 'Original', source: designAssets.creatorWide, time: '02:03' },
             { label: 'Edited', source: designAssets.creatorPortrait, time: '01:43' },
           ].map(({ label, source, time }) => (
-            <Pressable
+            <Pressable className="flex-1 gap-[5px]"
               key={label}
               accessibilityRole="button"
               accessibilityState={{ selected: preview === label }}
               onPress={() => setPreview(label)}
-              style={styles.preview}
+              
             >
-              <MediaImage source={source} style={styles.image} duration={time} />
-              <Row style={styles.between}>
-                <Copy variant="small" color={preview === label ? colors.primary : colors.secondary}>
+              <MediaImage className="aspect-[1.54] rounded-surface" source={source}  duration={time} />
+              <Row className="justify-between" >
+                <Copy className={classes(preview === label ? 'text-primary' : 'text-secondary')} variant="small" >
                   {label}
                 </Copy>
                 <Icon name="play" color={preview === label ? colors.primary : colors.secondary} />
@@ -85,7 +85,7 @@ export function CompareScreen() {
           ))}
         </Row>
       ) : null}
-      <Row style={styles.summary}>
+      <Row className="justify-between mb-6" >
         <Copy variant="title">{reference ? `${saved}s shorter` : 'No AI cuts to review'}</Copy>
         {reference ? <Pill label={`${remaining.length} edits`} /> : null}
       </Row>
@@ -104,19 +104,19 @@ export function CompareScreen() {
           {visibleCuts.map((cut) => {
             const isRestored = restored.includes(cut.title);
             return (
-              <Glass key={cut.title} style={styles.cut}>
-                <Row style={styles.between}>
+              <Glass className="p-3 gap-[3px] min-h-25 rounded-panel mb-3" key={cut.title} >
+                <Row className="justify-between" >
                   <Copy variant="label">{cut.title}</Copy>
-                  <Copy variant="label" color={isRestored ? colors.success : colors.error}>
+                  <Copy className={classes(isRestored ? 'text-success' : 'text-error')} variant="label" >
                     {isRestored ? 'Restored' : `−${cut.seconds}s`}
                   </Copy>
                 </Row>
-                <Copy variant="caption" color={colors.secondary}>
+                <Copy className="text-secondary" variant="caption" >
                   {cut.time}
                 </Copy>
-                <Row style={styles.between}>
-                  <Pill label={cut.type} mood="neutral" style={styles.kind} />
-                  <Pressable
+                <Row className="justify-between" >
+                  <Pill className="bg-divider" label={cut.type} mood="neutral"  />
+                  <Pressable className="min-w-[95px] min-h-[33px] rounded-[9px] bg-lavender items-center justify-center"
                     accessibilityRole="button"
                     onPress={() =>
                       setRestored((previous) =>
@@ -125,9 +125,9 @@ export function CompareScreen() {
                           : [...previous, cut.title],
                       )
                     }
-                    style={styles.restore}
+                    
                   >
-                    <Copy variant="small" color={colors.primary}>
+                    <Copy className="text-primary" variant="small" >
                       {isRestored ? 'Remove cut' : 'Restore'}
                     </Copy>
                   </Pressable>
@@ -137,8 +137,8 @@ export function CompareScreen() {
           })}
         </>
       ) : (
-        <View style={styles.empty}>
-          <Copy color={colors.secondary}>
+        <View className="py-4" >
+          <Copy className="text-secondary" >
             Suggested cuts appear after footage has been analyzed.
           </Copy>
         </View>
@@ -147,28 +147,4 @@ export function CompareScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  previews: { alignItems: 'flex-start', gap: space.md, marginBottom: space.xl },
-  preview: { flex: 1, gap: 5 },
-  image: { aspectRatio: 1.54, borderRadius: radius.md },
-  between: { justifyContent: 'space-between' },
-  summary: { justifyContent: 'space-between', marginBottom: space.xl },
-  done: { paddingHorizontal: space.gutter, paddingVertical: space.sm, borderRadius: radius.md },
-  cut: {
-    padding: space.md,
-    gap: 3,
-    minHeight: 100,
-    borderRadius: radius.panel,
-    marginBottom: space.md,
-  },
-  kind: { backgroundColor: colors.line },
-  restore: {
-    minWidth: 95,
-    minHeight: 33,
-    borderRadius: 9,
-    backgroundColor: colors.lavender,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  empty: { paddingVertical: space.lg },
-});
+

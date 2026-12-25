@@ -1,24 +1,25 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Alert, StyleSheet, View } from 'react-native';
+import { Alert, View } from 'react-native';
 
-import { MediaImage } from '@/components/ui/media';
-import {
-  Action,
-  Copy,
-  Glass,
-  IconTile,
-  Pill,
-  PressableText,
-  Progress,
-  Row,
-  SectionTitle,
-} from '@/components/ui/primitives';
-import { Screen, ScreenHeader } from '@/components/ui/screen';
-import { JobSteps, ProjectSummary, WorkflowNotice } from '@/components/ui/workflow';
-import type { Step } from '@/components/ui/workflow';
+import { MediaImage } from '@/components/ui/media-image';
+import { Action } from '@/components/ui/action';
+import { Copy } from '@/components/ui/copy';
+import { Glass } from '@/components/ui/glass';
+import { IconTile } from '@/components/ui/icon-tile';
+import { Pill } from '@/components/ui/pill';
+import { PressableText } from '@/components/ui/pressable-text';
+import { Progress } from '@/components/ui/progress';
+import { Row } from '@/components/ui/row';
+import { SectionTitle } from '@/components/ui/section-title';
+import { Screen } from '@/components/ui/screen';
+import { ScreenHeader } from '@/components/ui/screen-header';
+import { JobSteps } from '@/components/ui/job-steps';
+import { ProjectSummary } from '@/components/ui/project-summary';
+import { WorkflowNotice } from '@/components/ui/workflow-notice';
+import type { Step } from '@/types/ui';
 import { designAssets } from '@/config/design-assets';
 import { referenceProject, useDesignReference } from '@/config/design-reference';
-import { colors, fonts, radius, space } from '@/config/design-tokens';
+import { colors, fonts, radius, space } from '@/constants/design-tokens';
 import { durationLabel, projectDuration, useProjects } from '@/stores/project-store';
 
 const analysisSteps: Step[] = [
@@ -53,10 +54,10 @@ export function AnalysisScreen() {
                     )
               }
             />
-            <View style={styles.dismiss}>
-              <PressableText
+            <View className="items-center py-[6px]" >
+              <PressableText className="text-secondary"
                 label="Back to project"
-                color={colors.secondary}
+                
                 onPress={() => router.dismissTo({ pathname: '/clip-order', params })}
               />
             </View>
@@ -64,7 +65,7 @@ export function AnalysisScreen() {
         }
       >
         <ScreenHeader title="Analysis paused" subtitle={project?.name} />
-        <Glass style={styles.error}>
+        <Glass className="min-h-60 items-center justify-center gap-3 p-5 rounded-panel" >
           <IconTile
             icon="info"
             size={82}
@@ -72,16 +73,16 @@ export function AnalysisScreen() {
             background={colors.errorSurface}
             iconSize={52}
           />
-          <Copy variant="heading" style={styles.errorTitle}>
+          <Copy className="text-[24px] leading-[28px] text-center" variant="heading" >
             Couldn’t finish analysis
           </Copy>
-          <Copy variant="small" color={colors.secondary} style={styles.center}>
+          <Copy className="text-secondary text-center" variant="small"  >
             {reference
               ? 'Check your internet connection and try again.'
               : 'AI analysis is unavailable in this version.'}
           </Copy>
         </Glass>
-        <View style={styles.stack}>
+        <View className="gap-3 mt-3" >
           <ProjectSummary
             title={project?.name ?? 'Your project'}
             subtitle={`${project?.clips.length ?? 0} clips · ${durationLabel(projectDuration(project?.clips ?? []))}`}
@@ -105,10 +106,10 @@ export function AnalysisScreen() {
             label="Keep editing later"
             onPress={() => router.dismissTo({ pathname: '/studio', params })}
           />
-          <View style={styles.dismiss}>
-            <PressableText
+          <View className="items-center py-[6px]" >
+            <PressableText className="text-secondary"
               label="Cancel analysis"
-              color={colors.secondary}
+              
               onPress={() => router.dismissTo({ pathname: '/clip-order', params })}
             />
           </View>
@@ -116,20 +117,20 @@ export function AnalysisScreen() {
       }
     >
       <ScreenHeader title="Analyzing" subtitle={project?.name} />
-      <Glass style={styles.preview}>
-        <MediaImage source={designAssets.creatorPortrait} style={styles.portrait}>
-          <View style={styles.scanLine} />
-          <Pill label="•  Transcribing" mood="neutral" style={styles.scanLabel} />
+      <Glass className="aspect-[1.52] items-center justify-center mb-4" >
+        <MediaImage className="aspect-[0.8] h-[89%]" source={designAssets.creatorPortrait} >
+          <View className="absolute top-[40%] w-full h-[2px] bg-primary-light"  />
+          <Pill className="absolute bottom-1 self-center w-[82%] bg-white" label="•  Transcribing" mood="neutral"  />
         </MediaImage>
       </Glass>
-      <Row style={styles.progressTitle}>
+      <Row className="justify-between mb-3" >
         <Copy variant="heading">Finding your best takes</Copy>
-        <Copy color={colors.primary} style={styles.percent}>
+        <Copy className="text-primary font-wordmark text-[29px] leading-[35px]"  >
           64%
         </Copy>
       </Row>
       <Progress value={64} height={7} />
-      <Copy variant="small" color={colors.secondary} style={styles.progressDetail}>
+      <Copy className="text-secondary mt-3 mb-4" variant="small"  >
         Step 2 of 4 · Transcribing audio
       </Copy>
       <SectionTitle>Analysis steps</SectionTitle>
@@ -138,41 +139,4 @@ export function AnalysisScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  preview: {
-    aspectRatio: 1.52,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: space.lg,
-  },
-  portrait: { aspectRatio: 0.8, height: '89%' },
-  scanLine: {
-    position: 'absolute',
-    top: '40%',
-    width: '100%',
-    height: 2,
-    backgroundColor: colors.primaryLight,
-  },
-  scanLabel: {
-    position: 'absolute',
-    bottom: 4,
-    alignSelf: 'center',
-    width: '82%',
-    backgroundColor: colors.white,
-  },
-  progressTitle: { justifyContent: 'space-between', marginBottom: space.md },
-  percent: { fontFamily: fonts.displayExtra, fontSize: 29, lineHeight: 35 },
-  progressDetail: { marginTop: space.md, marginBottom: space.lg },
-  error: {
-    minHeight: 240,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: space.md,
-    padding: space.gutter,
-    borderRadius: radius.panel,
-  },
-  errorTitle: { fontSize: 24, lineHeight: 28, textAlign: 'center' },
-  center: { textAlign: 'center' },
-  stack: { gap: space.md, marginTop: space.md },
-  dismiss: { alignItems: 'center', paddingVertical: space.xs },
-});
+

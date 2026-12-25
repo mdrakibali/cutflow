@@ -1,21 +1,20 @@
 import { useRouter } from 'expo-router';
 import { useRef } from 'react';
 import type { ComponentRef } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
-import { MediaImage } from '@/components/ui/media';
-import {
-  Action,
-  Copy,
-  Glass,
-  IconTile,
-  Pill,
-  PressableText,
-  Row,
-} from '@/components/ui/primitives';
-import { Screen, Wordmark } from '@/components/ui/screen';
+import { MediaImage } from '@/components/ui/media-image';
+import { Action } from '@/components/ui/action';
+import { Copy } from '@/components/ui/copy';
+import { Glass } from '@/components/ui/glass';
+import { IconTile } from '@/components/ui/icon-tile';
+import { Pill } from '@/components/ui/pill';
+import { PressableText } from '@/components/ui/pressable-text';
+import { Row } from '@/components/ui/row';
+import { Screen } from '@/components/ui/screen';
+import { Wordmark } from '@/components/ui/wordmark';
 import { designAssets } from '@/config/design-assets';
-import { colors, radius, space } from '@/config/design-tokens';
+import { colors, radius, space } from '@/constants/design-tokens';
 import { useProjects } from '@/stores/project-store';
 
 const thumbnails = [
@@ -37,49 +36,49 @@ export function WelcomeScreen() {
   }
   return (
     <Screen footer={<Action label="Get started" onPress={enterStudio} />}>
-      <Row style={styles.header}>
+      <Row className="justify-between min-h-11 mb-4" >
         <Wordmark />
-        <PressableText label="Skip" onPress={enterStudio} color={colors.secondary} />
+        <PressableText className="text-secondary" label="Skip" onPress={enterStudio}  />
       </Row>
-      <Glass style={styles.hero}>
-        <MediaImage
+      <Glass className="aspect-[1.12] justify-between items-center p-4" >
+        <MediaImage className="w-[50%] h-[79%] rounded-control"
           source={designAssets.creatorPortrait}
-          style={styles.portrait}
+          
           blurTarget={portrait}
         />
-        <Glass frosted blurTarget={portrait} style={[styles.callout, styles.remove]}>
+        <Glass className="absolute flex-row items-center gap-2 min-w-[48%] p-2 rounded-surface top-[8%] left-[6px]" frosted blurTarget={portrait} >
           <IconTile icon="scissors" size={32} />
           <View>
             <Copy variant="small">Remove retakes</Copy>
-            <Copy variant="caption" color={colors.success}>
+            <Copy className="text-success" variant="caption" >
               20s saved
             </Copy>
           </View>
         </Glass>
-        <Glass frosted blurTarget={portrait} style={[styles.callout, styles.captions]}>
+        <Glass className="absolute flex-row items-center gap-2 min-w-[48%] p-2 rounded-surface bottom-[29%] right-[6px]" frosted blurTarget={portrait} >
           <IconTile icon="film" size={30} />
           <View>
             <Copy variant="small">Auto captions</Copy>
-            <Copy variant="caption" color={colors.secondary}>
+            <Copy className="text-secondary" variant="caption" >
               Ready to edit
             </Copy>
           </View>
         </Glass>
-        <Row style={styles.filmstrip}>
+        <Row className="w-full gap-[3px] px-[5px]" >
           {thumbnails.map((source, index) => (
-            <MediaImage key={index} source={source} style={styles.thumbnail} />
+            <MediaImage className="flex-1 aspect-[1.16] rounded-[5px]" key={index} source={source}  />
           ))}
         </Row>
       </Glass>
-      <View style={styles.copy}>
+      <View className="mt-3 gap-3" >
         <Copy variant="hero" accessibilityRole="header">
           {'Create more.\nEdit less.'}
         </Copy>
-        <Copy color={colors.secondary} style={styles.subtitle}>
+        <Copy className="text-secondary text-[15px] leading-[20px]"  >
           Turn raw footage into polished videos with smart cuts, captions and a timeline you
           control.
         </Copy>
-        <Row style={styles.tags}>
+        <Row className="gap-[5px] flex-wrap mt-1" >
           <Pill label="Smart cuts" />
           <Pill label="Auto captions" />
           <Pill label="Local export" />
@@ -89,29 +88,4 @@ export function WelcomeScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  header: { justifyContent: 'space-between', minHeight: 44, marginBottom: space.lg },
-  hero: {
-    aspectRatio: 1.12,
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    padding: space.lg,
-  },
-  portrait: { width: '50%', height: '79%', borderRadius: radius.control },
-  callout: {
-    position: 'absolute',
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space.sm,
-    minWidth: '48%',
-    padding: space.sm,
-    borderRadius: radius.md,
-  },
-  remove: { top: '8%', left: 6 },
-  captions: { bottom: '29%', right: 6 },
-  filmstrip: { width: '100%', gap: 3, paddingHorizontal: 5 },
-  thumbnail: { flex: 1, aspectRatio: 1.16, borderRadius: 5 },
-  copy: { marginTop: space.md, gap: space.md },
-  subtitle: { fontSize: 15, lineHeight: 20 },
-  tags: { gap: 5, flexWrap: 'wrap', marginTop: 4 },
-});
+

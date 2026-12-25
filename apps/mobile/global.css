@@ -1,0 +1,40 @@
+@import 'tailwindcss' source(none);
+@import 'nativewind/theme';
+@source './src';
+
+@theme {
+  --spacing: 4px;
+  --color-ink: #232238;
+  --color-secondary: #5e6077;
+  --color-canvas: #f6f7fc;
+  --color-primary: #6749d7;
+  --color-primary-light: #8061f3;
+  --color-primary-dark: #6848d9;
+  --color-lavender: #eae4ff;
+  --color-divider: #e4e1f0;
+  --color-success: #247a64;
+  --color-success-surface: #e3f5ee;
+  --color-error: #c13c53;
+  --color-error-surface: #fbe8ec;
+  --color-error-edge: #e8a8b3;
+  --color-glass: rgb(255 255 255 / 88%);
+  --color-glass-tint: rgb(255 255 255 / 72%);
+  --color-glass-edge: rgb(255 255 255 / 95%);
+  --color-scrim: rgb(35 34 56 / 30%);
+  --color-dark-pill: rgb(35 34 56 / 68%);
+  --font-display: Manrope_700Bold;
+  --font-wordmark: Manrope_800ExtraBold;
+  --font-body: Inter_400Regular;
+  --font-control: Inter_500Medium;
+  --font-label: Inter_600SemiBold;
+  --font-emphasis: Inter_700Bold;
+  --radius-small: 8px;
+  --radius-surface: 12px;
+  --radius-control: 15px;
+  --radius-panel: 18px;
+  --radius-card: 22px;
+  --radius-large: 28px;
+  --radius-pill: 999px;
+  --shadow-glass: 0px 8px 18px rgb(50 39 90 / 9%);
+  --shadow-primary: 0px 5px 8px rgb(103 73 215 / 20%);
+}

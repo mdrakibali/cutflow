@@ -1,13 +1,19 @@
+import { classes } from '@/utils/classes';
 import { useState } from 'react';
-import { Alert, Pressable, StyleSheet, View } from 'react-native';
+import { Alert, Pressable, View } from 'react-native';
 
 import { Icon } from '@/components/ui/icon';
-import { Action, Copy, Glass, Row, SectionTitle } from '@/components/ui/primitives';
-import { Screen, ScreenHeader } from '@/components/ui/screen';
-import { ProjectSummary } from '@/components/ui/workflow';
+import { Action } from '@/components/ui/action';
+import { Copy } from '@/components/ui/copy';
+import { Glass } from '@/components/ui/glass';
+import { Row } from '@/components/ui/row';
+import { SectionTitle } from '@/components/ui/section-title';
+import { Screen } from '@/components/ui/screen';
+import { ScreenHeader } from '@/components/ui/screen-header';
+import { ProjectSummary } from '@/components/ui/project-summary';
 import { designAssets } from '@/config/design-assets';
 import { referenceProject, useDesignReference } from '@/config/design-reference';
-import { colors, radius, space } from '@/config/design-tokens';
+import { colors, radius, space } from '@/constants/design-tokens';
 import { durationLabel, projectDuration, useProjects } from '@/stores/project-store';
 
 const providers = [
@@ -52,16 +58,16 @@ export function AiModelsScreen() {
         }
         media={reference ? designAssets.creatorWide : undefined}
       >
-        <Copy variant="caption" color={colors.primary}>
+        <Copy className="text-primary" variant="caption" >
           Reference transcript needed
         </Copy>
       </ProjectSummary>
-      <View style={styles.providers}>
+      <View className="mt-4 mb-4" >
         <SectionTitle>Choose providers</SectionTitle>
         {providers.map((provider) => {
           const checked = selected.includes(provider.id);
           return (
-            <Pressable
+            <Pressable className="flex-row items-center min-h-[86px] gap-3 border-b border-b-divider"
               key={provider.id}
               accessibilityRole="checkbox"
               aria-checked={checked}
@@ -70,18 +76,18 @@ export function AiModelsScreen() {
                   checked ? ids.filter((id) => id !== provider.id) : [...ids, provider.id],
                 )
               }
-              style={styles.provider}
+              
             >
-              <View style={[styles.check, checked && styles.checked]}>
+              <View className={classes('w-[29px] h-[29px] rounded-[8px] items-center justify-center bg-divider', checked && 'bg-primary')} >
                 <Icon
                   name={checked ? 'check' : 'contrast'}
                   color={checked ? colors.white : colors.secondary}
                   size={checked ? 20 : 10}
                 />
               </View>
-              <View style={styles.providerCopy}>
+              <View className="gap-[3px] flex-1" >
                 <Copy variant="label">{provider.name}</Copy>
-                <Copy variant="caption" color={colors.secondary}>
+                <Copy className="text-secondary" variant="caption" >
                   {provider.description}
                 </Copy>
               </View>
@@ -90,46 +96,24 @@ export function AiModelsScreen() {
         })}
       </View>
       <SectionTitle>Comparison metrics</SectionTitle>
-      <Row style={styles.metrics}>
+      <Row className="items-stretch mb-2" >
         {metrics.map(({ label, unit }) => (
-          <Glass key={label} style={styles.metric}>
-            <Copy variant="caption" color={colors.secondary}>
+          <Glass className="flex-1 min-h-[75px] gap-1 p-2 rounded-surface" key={label} >
+            <Copy className="text-secondary" variant="caption" >
               {label}
             </Copy>
             <Copy variant="section">—</Copy>
-            <Copy variant="caption" color={colors.secondary}>
+            <Copy className="text-secondary" variant="caption" >
               {unit}
             </Copy>
           </Glass>
         ))}
       </Row>
-      <Copy variant="small" color={colors.secondary}>
+      <Copy className="text-secondary" variant="small" >
         Choose models and compare speed, accuracy and API cost.
       </Copy>
     </Screen>
   );
 }
 
-const styles = StyleSheet.create({
-  providers: { marginTop: space.lg, marginBottom: space.lg },
-  provider: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    minHeight: 86,
-    gap: space.md,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.line,
-  },
-  providerCopy: { gap: 3, flex: 1 },
-  check: {
-    width: 29,
-    height: 29,
-    borderRadius: 8,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.line,
-  },
-  checked: { backgroundColor: colors.primary },
-  metrics: { alignItems: 'stretch', marginBottom: space.sm },
-  metric: { flex: 1, minHeight: 75, gap: 4, padding: space.sm, borderRadius: radius.md },
-});
+

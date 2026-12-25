@@ -1,15 +1,22 @@
+import { classes } from '@/utils/classes';
 import * as ImagePicker from 'expo-image-picker';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Alert, Pressable, ScrollView, View } from 'react-native';
 import type { ImageSourcePropType } from 'react-native';
 
-import { MediaImage } from '@/components/ui/media';
-import { Action, Copy, Glass, IconAction, Row, SectionTitle } from '@/components/ui/primitives';
-import { Screen, ScreenHeader } from '@/components/ui/screen';
+import { MediaImage } from '@/components/ui/media-image';
+import { Action } from '@/components/ui/action';
+import { Copy } from '@/components/ui/copy';
+import { Glass } from '@/components/ui/glass';
+import { IconAction } from '@/components/ui/icon-action';
+import { Row } from '@/components/ui/row';
+import { SectionTitle } from '@/components/ui/section-title';
+import { Screen } from '@/components/ui/screen';
+import { ScreenHeader } from '@/components/ui/screen-header';
 import { designAssets } from '@/config/design-assets';
 import { useDesignReference } from '@/config/design-reference';
-import { colors, radius, space } from '@/config/design-tokens';
+import { colors, radius, space } from '@/constants/design-tokens';
 import { durationLabel, projectDuration, useProjects } from '@/stores/project-store';
 import type { Clip } from '@/stores/project-store';
 
@@ -136,51 +143,51 @@ export function GalleryScreen() {
             onPress={() => void chooseFromDevice()}
             disabled={picking}
           >
-            <Glass style={styles.albums}>
+            <Glass className="px-3 py-2 rounded-surface" >
               <Copy variant="small">Albums</Copy>
             </Glass>
           </Pressable>
         }
       />
-      <Row style={styles.filters}>
+      <Row className="gap-[6px] mb-3" >
         {filters.map((item) => (
-          <Pressable
+          <Pressable className={classes('flex-1 min-h-10 items-center justify-center rounded-surface bg-white', item === filter && 'bg-primary')}
             key={item}
             accessibilityRole="tab"
             accessibilityState={{ selected: item === filter }}
             onPress={() => setFilter(item)}
-            style={[styles.filter, item === filter && styles.selectedFilter]}
+            
           >
-            <Copy variant="label" color={item === filter ? colors.white : colors.secondary}>
+            <Copy className={classes(item === filter ? 'text-white' : 'text-secondary')} variant="label" >
               {item}
             </Copy>
           </Pressable>
         ))}
       </Row>
       {visible.length ? (
-        <View style={styles.grid}>
+        <View className="flex-row flex-wrap gap-x-[2%] gap-y-[9px] mb-3" >
           {visible.map((clip) => {
             const number = selected.indexOf(clip.id) + 1;
             return (
-              <Pressable
+              <Pressable className="w-[32%]"
                 key={clip.id}
                 accessibilityRole="checkbox"
                 accessibilityLabel={clip.name}
                 aria-checked={number > 0}
                 onPress={() => toggle(clip.id)}
-                style={styles.gridItem}
+                
               >
-                <MediaImage
+                <MediaImage className={classes('aspect-[1.06] rounded-surface border-transparent border-2', !!number && 'border-primary')}
                   source={thumbnail(clip, reference)}
-                  style={[styles.image, !!number && styles.selectedImage]}
+                  
                 >
-                  <View style={[styles.badge, !!number && styles.selectedBadge]}>
-                    <Copy variant="caption" color={number ? colors.white : colors.secondary}>
+                  <View className={classes('absolute top-[5px] right-[5px] w-6 h-6 rounded-pill items-center justify-center bg-white', !!number && 'bg-primary')} >
+                    <Copy className={classes(number ? 'text-white' : 'text-secondary')} variant="caption" >
                       {number || '○'}
                     </Copy>
                   </View>
                   {clip.kind === 'video' ? (
-                    <View style={styles.duration}>
+                    <View className="absolute left-[5px] bottom-[3px] rounded-pill bg-white px-[5px] py-[2px]" >
                       <Copy variant="caption">{durationLabel(clip.duration)}</Copy>
                     </View>
                   ) : null}
@@ -190,9 +197,9 @@ export function GalleryScreen() {
           })}
         </View>
       ) : (
-        <Glass style={styles.empty}>
+        <Glass className="gap-3 min-h-[230px] items-center justify-center p-5 mb-4" >
           <Copy variant="heading">Choose from your library</Copy>
-          <Copy color={colors.secondary} style={styles.center}>
+          <Copy className="text-secondary text-center"  >
             Select the files you want to add to this project.
           </Copy>
           <Action
@@ -203,21 +210,21 @@ export function GalleryScreen() {
           />
         </Glass>
       )}
-      <SectionTitle
-        style={styles.selectedTitle}
+      <SectionTitle className="text-[14px]"
+        
         detail={
-          <Copy variant="small" color={colors.secondary}>
+          <Copy className="text-secondary" variant="small" >
             {durationLabel(projectDuration(selectedClips))} total
           </Copy>
         }
       >
         Selected ({count})
       </SectionTitle>
-      <ScrollView
+      <ScrollView className="grow-0"
         horizontal
         showsHorizontalScrollIndicator={false}
-        style={styles.selectionScroll}
-        contentContainerStyle={styles.selection}
+        
+        contentContainerClassName="gap-2 items-center"
       >
         {selectedClips.map((clip) => (
           <Pressable
@@ -226,15 +233,15 @@ export function GalleryScreen() {
             accessibilityLabel={`Remove ${clip.name}`}
             onPress={() => toggle(clip.id)}
           >
-            <MediaImage source={thumbnail(clip, reference)} style={styles.selectedThumbnail} />
+            <MediaImage className="w-17 h-17" source={thumbnail(clip, reference)}  />
           </Pressable>
         ))}
         {reference && count ? (
-          <IconAction
+          <IconAction className="bg-divider rounded-pill"
             icon="more"
             label="Manage selected clips"
             onPress={() => setSelected([])}
-            style={styles.more}
+            
           />
         ) : null}
       </ScrollView>
@@ -242,61 +249,4 @@ export function GalleryScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  albums: { paddingHorizontal: space.md, paddingVertical: space.sm, borderRadius: radius.md },
-  filters: { gap: space.xs, marginBottom: space.md },
-  filter: {
-    flex: 1,
-    minHeight: 40,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: radius.md,
-    backgroundColor: colors.white,
-  },
-  selectedFilter: { backgroundColor: colors.primary },
-  grid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    columnGap: '2%',
-    rowGap: 9,
-    marginBottom: space.md,
-  },
-  gridItem: { width: '32%' },
-  image: { aspectRatio: 1.06, borderRadius: radius.md, borderColor: 'transparent', borderWidth: 2 },
-  selectedImage: { borderColor: colors.primary },
-  badge: {
-    position: 'absolute',
-    top: 5,
-    right: 5,
-    width: 24,
-    height: 24,
-    borderRadius: radius.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.white,
-  },
-  selectedBadge: { backgroundColor: colors.primary },
-  duration: {
-    position: 'absolute',
-    left: 5,
-    bottom: 3,
-    borderRadius: radius.pill,
-    backgroundColor: colors.white,
-    paddingHorizontal: 5,
-    paddingVertical: 2,
-  },
-  selectedTitle: { fontSize: 14 },
-  selectionScroll: { flexGrow: 0 },
-  selection: { gap: space.sm, alignItems: 'center' },
-  selectedThumbnail: { width: 68, height: 68 },
-  more: { backgroundColor: colors.line, borderRadius: radius.pill },
-  empty: {
-    gap: space.md,
-    minHeight: 230,
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: space.gutter,
-    marginBottom: space.lg,
-  },
-  center: { textAlign: 'center' },
-});
+

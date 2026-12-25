@@ -1,24 +1,24 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { Icon } from '@/components/ui/icon';
-import { DeviceVideo, MediaImage } from '@/components/ui/media';
-import {
-  Action,
-  Copy,
-  Glass,
-  IconAction,
-  Pill,
-  PressableText,
-  Row,
-  SectionTitle,
-} from '@/components/ui/primitives';
-import { Screen, ScreenHeader } from '@/components/ui/screen';
-import { ChoiceSheet } from '@/components/ui/settings-row';
+import { DeviceVideo } from '@/components/ui/device-video';
+import { MediaImage } from '@/components/ui/media-image';
+import { Action } from '@/components/ui/action';
+import { Copy } from '@/components/ui/copy';
+import { Glass } from '@/components/ui/glass';
+import { IconAction } from '@/components/ui/icon-action';
+import { Pill } from '@/components/ui/pill';
+import { PressableText } from '@/components/ui/pressable-text';
+import { Row } from '@/components/ui/row';
+import { SectionTitle } from '@/components/ui/section-title';
+import { Screen } from '@/components/ui/screen';
+import { ScreenHeader } from '@/components/ui/screen-header';
+import { ChoiceSheet } from '@/components/ui/choice-sheet';
 import { designAssets } from '@/config/design-assets';
 import { referenceClips, referenceProject, useDesignReference } from '@/config/design-reference';
-import { colors, radius, space } from '@/config/design-tokens';
+import { colors, radius, space } from '@/constants/design-tokens';
 import { durationLabel, projectDuration, useProjects } from '@/stores/project-store';
 import type { Clip, ClipRole } from '@/stores/project-store';
 
@@ -84,7 +84,7 @@ export function ClipOrderScreen() {
               router.push({ pathname: '/auto-edits', params: reference ? { reference: 'v3' } : {} })
             }
           />
-          <Copy variant="caption" color={colors.secondary} style={styles.center}>
+          <Copy className="text-secondary text-center" variant="caption"  >
             Review all cuts before export
           </Copy>
         </>
@@ -100,28 +100,28 @@ export function ClipOrderScreen() {
               router.replace({ pathname: '/studio', params: reference ? { reference: 'v3' } : {} })
             }
           >
-            <Glass style={styles.save}>
+            <Glass className="rounded-surface py-2 px-5" >
               <Copy variant="small">Save</Copy>
             </Glass>
           </Pressable>
         }
       />
       {main?.uri && main.kind !== 'image' ? (
-        <DeviceVideo uri={main.uri} style={styles.hero} />
+        <DeviceVideo className="aspect-[2.35] rounded-surface items-center justify-center" uri={main.uri}  />
       ) : (
-        <MediaImage
+        <MediaImage className="aspect-[2.35] rounded-surface items-center justify-center"
           source={reference ? designAssets.creatorWide : main?.uri ? { uri: main.uri } : undefined}
           duration={main ? durationLabel(main.duration) : undefined}
-          style={styles.hero}
+          
         >
           {reference ? (
-            <Glass style={styles.play}>
+            <Glass className="w-[45px] h-[45px] items-center justify-center rounded-surface" >
               <Icon name="play" color={colors.text} size={26} />
             </Glass>
           ) : null}
         </MediaImage>
       )}
-      <Row style={styles.summary}>
+      <Row className="justify-between mt-[6px] mb-3" >
         <Copy variant="label">
           {clips.length} clips · {durationLabel(projectDuration(clips))}
         </Copy>
@@ -138,8 +138,8 @@ export function ClipOrderScreen() {
         Clip order
       </SectionTitle>
       {clips.map((clip, index) => (
-        <Row key={clip.id} style={styles.clip}>
-          <MediaImage
+        <Row className="gap-2 min-h-21 border-b border-b-divider" key={clip.id} >
+          <MediaImage className="w-19 h-[62px] rounded-surface"
             source={
               reference
                 ? referenceImages[referenceClips.findIndex((item) => item.id === clip.id)]
@@ -147,13 +147,13 @@ export function ClipOrderScreen() {
                   ? { uri: clip.uri }
                   : undefined
             }
-            style={styles.thumb}
+            
           />
-          <View style={styles.clipCopy}>
+          <View className="flex-1 gap-[3px]" >
             <Copy variant="label" numberOfLines={1}>
               {clip.name}
             </Copy>
-            <Copy variant="caption" color={colors.secondary}>
+            <Copy className="text-secondary" variant="caption" >
               {durationLabel(clip.duration)}
               {reference ? ' · 1080p' : ''}
             </Copy>
@@ -189,32 +189,32 @@ export function ClipOrderScreen() {
           )}
         </Row>
       ))}
-      <Glass raised={false} style={styles.note}>
-        <Copy variant="label" color={colors.primary}>
+      <Glass className="bg-lavender p-3 rounded-surface gap-[2px] my-2" raised={false} >
+        <Copy className="text-primary" variant="label" >
           Keep = protected footage
         </Copy>
-        <Copy variant="small" color={colors.secondary}>
+        <Copy className="text-secondary" variant="small" >
           AI will not remove sections from protected clips.
         </Copy>
       </Glass>
       <Row>
-        <Action
+        <Action className="flex-1 min-h-[42px]"
           label="Import"
           kind="secondary"
           icon="gallery"
           onPress={addClips}
-          style={styles.flex}
+          
         />
-        <Action
+        <Action className="flex-1 min-h-[42px]"
           label="Record"
           kind="secondary"
           icon="camera"
           onPress={() => router.push({ pathname: '/record', params: { mode: 'append' } })}
-          style={styles.flex}
+          
         />
       </Row>
       {!reference && clips.length ? (
-        <View style={styles.manual}>
+        <View className="items-center pt-3" >
           <PressableText label="Open timeline" onPress={() => router.push('/timeline')} />
         </View>
       ) : null}
@@ -231,33 +231,4 @@ export function ClipOrderScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  save: { borderRadius: radius.md, paddingVertical: space.sm, paddingHorizontal: space.gutter },
-  hero: {
-    aspectRatio: 2.35,
-    borderRadius: radius.md,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  play: {
-    width: 45,
-    height: 45,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: radius.md,
-  },
-  summary: { justifyContent: 'space-between', marginTop: 6, marginBottom: space.md },
-  clip: { gap: space.sm, minHeight: 84, borderBottomWidth: 1, borderBottomColor: colors.line },
-  thumb: { width: 76, height: 62, borderRadius: radius.md },
-  clipCopy: { flex: 1, gap: 3 },
-  note: {
-    backgroundColor: colors.lavender,
-    padding: space.md,
-    borderRadius: radius.md,
-    gap: 2,
-    marginVertical: space.sm,
-  },
-  flex: { flex: 1, minHeight: 42 },
-  manual: { alignItems: 'center', paddingTop: space.md },
-  center: { textAlign: 'center' },
-});
+

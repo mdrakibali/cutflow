@@ -1,15 +1,22 @@
+import { classes } from '@/utils/classes';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Pressable, StyleSheet, View } from 'react-native';
+import { Alert, Pressable, View } from 'react-native';
 
 import { Icon } from '@/components/ui/icon';
-import { MediaImage } from '@/components/ui/media';
-import { Action, Copy, Glass, Pill, SectionTitle } from '@/components/ui/primitives';
-import { Screen, ScreenHeader } from '@/components/ui/screen';
-import { ChoiceSheet, SettingsRow } from '@/components/ui/settings-row';
+import { MediaImage } from '@/components/ui/media-image';
+import { Action } from '@/components/ui/action';
+import { Copy } from '@/components/ui/copy';
+import { Glass } from '@/components/ui/glass';
+import { Pill } from '@/components/ui/pill';
+import { SectionTitle } from '@/components/ui/section-title';
+import { Screen } from '@/components/ui/screen';
+import { ScreenHeader } from '@/components/ui/screen-header';
+import { ChoiceSheet } from '@/components/ui/choice-sheet';
+import { SettingsRow } from '@/components/ui/settings-row';
 import { designAssets } from '@/config/design-assets';
 import { referenceProject, useDesignReference } from '@/config/design-reference';
-import { colors, radius, space } from '@/config/design-tokens';
+import { colors, radius, space } from '@/constants/design-tokens';
 import { durationLabel, projectDuration, useProjects } from '@/stores/project-store';
 
 const fields = [
@@ -53,14 +60,14 @@ export function ExportSettingsScreen() {
   return (
     <Screen footer={<Action label="Render & export" onPress={render} disabled={!project} />}>
       <ScreenHeader title="Export video" subtitle={project?.name} />
-      <Glass style={styles.project}>
-        <MediaImage
+      <Glass className="flex-row items-center gap-3 min-h-[150px] p-2 mb-3 rounded-panel" >
+        <MediaImage className="w-[29%] aspect-[0.74]"
           source={reference ? designAssets.creatorPortrait : undefined}
-          style={styles.thumbnail}
+          
         />
-        <View style={styles.projectCopy}>
+        <View className="flex-1 gap-[5px]" >
           <Copy variant="heading">{project?.name ?? 'Your project'}</Copy>
-          <Copy variant="small" color={colors.secondary}>
+          <Copy className="text-secondary" variant="small" >
             {reference ? '01:43' : durationLabel(projectDuration(project?.clips ?? []))} ·{' '}
             {output.ratio === '9:16'
               ? 'Vertical video'
@@ -68,8 +75,8 @@ export function ExportSettingsScreen() {
                 ? 'Horizontal video'
                 : 'Square video'}
           </Copy>
-          {reference ? <Pill label="20s removed" mood="success" style={styles.pill} /> : null}
-          <Copy variant="caption" color={colors.secondary}>
+          {reference ? <Pill className="self-start my-[3px]" label="20s removed" mood="success"  /> : null}
+          <Copy className="text-secondary" variant="caption" >
             Estimated output · {output.fileType}
           </Copy>
         </View>
@@ -84,7 +91,7 @@ export function ExportSettingsScreen() {
           last={index === fields.length - 1}
         />
       ))}
-      <View style={styles.modes}>
+      <View className="gap-2 mt-3" >
         <SectionTitle>Rendering mode</SectionTitle>
         {modes.map(({ name, detail }) => {
           const selected = name === output.mode;
@@ -95,17 +102,17 @@ export function ExportSettingsScreen() {
               key={name}
               onPress={() => setOutput((value) => ({ ...value, mode: name }))}
             >
-              <Glass style={[styles.mode, selected && styles.selectedMode]}>
-                <View style={[styles.radio, selected && styles.selectedRadio]}>
+              <Glass className={classes('flex-row items-center p-2 gap-3 rounded-surface min-h-[59px]', selected && 'border-primary bg-lavender')} >
+                <View className={classes('w-7 h-7 items-center justify-center rounded-pill bg-divider', selected && 'bg-primary')} >
                   <Icon
                     name={selected ? 'check' : 'contrast'}
                     color={selected ? colors.white : colors.secondary}
                     size={selected ? 21 : 11}
                   />
                 </View>
-                <View style={styles.copy}>
+                <View className="flex-1 gap-[2px]" >
                   <Copy variant="label">{name}</Copy>
-                  <Copy variant="caption" color={colors.secondary}>
+                  <Copy className="text-secondary" variant="caption" >
                     {detail}
                   </Copy>
                 </View>
@@ -127,37 +134,4 @@ export function ExportSettingsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  project: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space.md,
-    minHeight: 150,
-    padding: space.sm,
-    marginBottom: space.md,
-    borderRadius: radius.panel,
-  },
-  thumbnail: { width: '29%', aspectRatio: 0.74 },
-  projectCopy: { flex: 1, gap: 5 },
-  pill: { alignSelf: 'flex-start', marginVertical: 3 },
-  modes: { gap: space.sm, marginTop: space.md },
-  mode: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: space.sm,
-    gap: space.md,
-    borderRadius: radius.md,
-    minHeight: 59,
-  },
-  selectedMode: { borderColor: colors.primary, backgroundColor: colors.lavender },
-  radio: {
-    width: 28,
-    height: 28,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: radius.pill,
-    backgroundColor: colors.line,
-  },
-  selectedRadio: { backgroundColor: colors.primary },
-  copy: { flex: 1, gap: 2 },
-});
+

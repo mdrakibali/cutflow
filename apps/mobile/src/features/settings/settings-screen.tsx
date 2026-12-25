@@ -1,13 +1,15 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Linking, StyleSheet, View } from 'react-native';
+import { Alert, Linking, View } from 'react-native';
 
-import { SectionTitle } from '@/components/ui/primitives';
-import { Screen, ScreenHeader } from '@/components/ui/screen';
-import { ChoiceSheet, SettingsRow } from '@/components/ui/settings-row';
-import { WorkflowNotice } from '@/components/ui/workflow';
+import { SectionTitle } from '@/components/ui/section-title';
+import { Screen } from '@/components/ui/screen';
+import { ScreenHeader } from '@/components/ui/screen-header';
+import { ChoiceSheet } from '@/components/ui/choice-sheet';
+import { SettingsRow } from '@/components/ui/settings-row';
+import { WorkflowNotice } from '@/components/ui/workflow-notice';
 import { useDesignReference } from '@/config/design-reference';
-import { space } from '@/config/design-tokens';
+import { space } from '@/constants/design-tokens';
 import { useProjects } from '@/stores/project-store';
 
 const preferenceChoices = {
@@ -66,7 +68,7 @@ export function SettingsScreen() {
   return (
     <Screen>
       <ScreenHeader title="Settings" />
-      <SectionTitle style={styles.section}>Preferences</SectionTitle>
+      <SectionTitle className="text-[20px] leading-[25px]" >Preferences</SectionTitle>
       <SettingsRow
         spacious
         icon="globe"
@@ -102,8 +104,8 @@ export function SettingsScreen() {
         onPress={() => setChoice('rendering')}
         last
       />
-      <View style={styles.privacy}>
-        <SectionTitle style={styles.section}>AI & privacy</SectionTitle>
+      <View className="mt-4" >
+        <SectionTitle className="text-[20px] leading-[25px]" >AI & privacy</SectionTitle>
       </View>
       <SettingsRow
         spacious
@@ -122,7 +124,7 @@ export function SettingsScreen() {
         onPress={() => void openPermissions()}
         last
       />
-      <View style={styles.notice}>
+      <View className="mt-4" >
         <WorkflowNotice title="Original footage stays unchanged">
           Cloud processing requires your selection.
         </WorkflowNotice>
@@ -140,8 +142,4 @@ export function SettingsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  section: { fontSize: 20, lineHeight: 25 },
-  privacy: { marginTop: space.lg },
-  notice: { marginTop: space.lg },
-});
+

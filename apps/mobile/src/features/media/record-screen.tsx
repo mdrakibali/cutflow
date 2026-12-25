@@ -1,18 +1,25 @@
+import { absoluteFill } from '@/constants/native-layout';
+import { classes } from '@/utils/classes';
 import { BlurTargetView } from 'expo-blur';
 import { CameraView, useCameraPermissions, useMicrophonePermissions } from 'expo-camera';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ComponentRef } from 'react';
-import { Alert, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Alert, Pressable, TextInput, View } from 'react-native';
 
 import { Icon } from '@/components/ui/icon';
-import { MediaImage } from '@/components/ui/media';
-import { Action, Copy, Glass, Pill, Row } from '@/components/ui/primitives';
-import { Screen, ScreenHeader } from '@/components/ui/screen';
-import { ChoiceSheet } from '@/components/ui/settings-row';
+import { MediaImage } from '@/components/ui/media-image';
+import { Action } from '@/components/ui/action';
+import { Copy } from '@/components/ui/copy';
+import { Glass } from '@/components/ui/glass';
+import { Pill } from '@/components/ui/pill';
+import { Row } from '@/components/ui/row';
+import { Screen } from '@/components/ui/screen';
+import { ScreenHeader } from '@/components/ui/screen-header';
+import { ChoiceSheet } from '@/components/ui/choice-sheet';
 import { designAssets } from '@/config/design-assets';
 import { useDesignReference } from '@/config/design-reference';
-import { colors, fonts, radius, space } from '@/config/design-tokens';
+import { colors, fonts, radius, space } from '@/constants/design-tokens';
 import { durationLabel, useProjects } from '@/stores/project-store';
 import type { Clip } from '@/stores/project-store';
 
@@ -127,18 +134,18 @@ export function RecordScreen() {
           <Pill label={resolution} mood="neutral" onPress={() => setChoosingResolution(true)} />
         }
       />
-      <View style={styles.cameraFrame}>
+      <View className="aspect-[0.73] max-h-130 rounded-panel overflow-hidden bg-lavender" >
         {reference ? (
-          <MediaImage
+          <MediaImage className="absolute inset-0"
             source={designAssets.creatorPortrait}
-            style={StyleSheet.absoluteFill}
+            
             blurTarget={cameraSurface}
           />
         ) : focused && permission?.granted ? (
-          <BlurTargetView ref={cameraSurface} style={StyleSheet.absoluteFill}>
+          <BlurTargetView ref={cameraSurface} style={absoluteFill}>
             <CameraView
               ref={camera}
-              style={StyleSheet.absoluteFill}
+              style={absoluteFill}
               mode="video"
               facing="front"
               mute={muted}
@@ -147,61 +154,61 @@ export function RecordScreen() {
             />
           </BlurTargetView>
         ) : (
-          <View style={styles.noCamera}>
+          <View className="flex-1 items-center justify-center gap-4 p-5" >
             <Icon name="camera" size={56} />
-            <Copy color={colors.secondary}>Camera access is needed to record.</Copy>
+            <Copy className="text-secondary" >Camera access is needed to record.</Copy>
           </View>
         )}
-        <Glass style={styles.timer}>
-          <View style={styles.dot} />
+        <Glass className="absolute top-3 left-3 flex-row gap-2 items-center rounded-pill px-2 min-w-[102px] min-h-[30px]" >
+          <View className="w-[10px] h-[10px] rounded-pill bg-error"  />
           <Copy variant="label">{reference ? '00:14' : durationLabel(elapsed)}</Copy>
         </Glass>
         {scriptVisible ? (
-          <Glass frosted blurTarget={cameraSurface} style={styles.script}>
-            <Copy variant="caption" color={colors.primary}>
+          <Glass className="absolute bottom-3 left-3 right-3 rounded-control p-3 gap-[6px] bg-glass-tint" frosted blurTarget={cameraSurface} >
+            <Copy className="text-primary" variant="caption" >
               SCRIPT
             </Copy>
-            <TextInput
+            <TextInput className="text-ink font-display align-top text-[19px] leading-[24px] min-h-[67px] max-h-[125px] p-0"
               accessibilityLabel="Teleprompter script"
               value={script}
               onChangeText={setScript}
               placeholder="Add your script"
               placeholderTextColor={colors.secondary}
               multiline
-              style={styles.scriptInput}
+              
             />
           </Glass>
         ) : null}
       </View>
-      <Row style={styles.controls}>
-        <Pressable
+      <Row className="justify-between px-6 pt-4" >
+        <Pressable className="min-w-[42px] gap-1 items-center"
           accessibilityRole="button"
           accessibilityState={{ selected: scriptVisible }}
           onPress={() => setScriptVisible((value) => !value)}
-          style={styles.control}
+          
         >
           <Icon name="film" color={colors.text} size={26} />
-          <Copy variant="caption" color={colors.secondary}>
+          <Copy className="text-secondary" variant="caption" >
             Script
           </Copy>
         </Pressable>
-        <Pressable
+        <Pressable className="w-16 h-16 rounded-pill items-center justify-center bg-white"
           accessibilityRole="button"
           accessibilityLabel={activeRecording ? 'Stop recording' : 'Start recording'}
           onPress={() => void startOrStop()}
-          style={styles.record}
+          
         >
-          <View style={[styles.recordIndicator, activeRecording && styles.stopIndicator]} />
+          <View className={classes('w-9 h-9 rounded-pill bg-error', activeRecording && 'rounded-small')}  />
         </Pressable>
-        <Pressable
+        <Pressable className="min-w-[42px] gap-1 items-center"
           accessibilityRole="button"
           accessibilityState={{ disabled: recording, selected: !muted }}
           disabled={recording}
           onPress={() => setMuted((value) => !value)}
-          style={styles.control}
+          
         >
           <Icon name={muted ? 'mute' : 'mic'} color={colors.text} size={26} />
-          <Copy variant="caption" color={colors.secondary}>
+          <Copy className="text-secondary" variant="caption" >
             {muted ? 'Mic off' : 'Mic on'}
           </Copy>
         </Pressable>
@@ -219,69 +226,4 @@ export function RecordScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  cameraFrame: {
-    aspectRatio: 0.73,
-    maxHeight: 520,
-    borderRadius: radius.panel,
-    overflow: 'hidden',
-    backgroundColor: colors.lavender,
-  },
-  noCamera: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: space.lg,
-    padding: space.gutter,
-  },
-  timer: {
-    position: 'absolute',
-    top: 12,
-    left: 12,
-    flexDirection: 'row',
-    gap: space.sm,
-    alignItems: 'center',
-    borderRadius: radius.pill,
-    paddingHorizontal: space.sm,
-    minWidth: 102,
-    minHeight: 30,
-  },
-  dot: { width: 10, height: 10, borderRadius: radius.pill, backgroundColor: colors.error },
-  script: {
-    position: 'absolute',
-    bottom: space.md,
-    left: space.md,
-    right: space.md,
-    borderRadius: radius.control,
-    padding: space.md,
-    gap: space.xs,
-    backgroundColor: colors.glassTint,
-  },
-  scriptInput: {
-    color: colors.text,
-    fontFamily: fonts.displayBold,
-    textAlignVertical: 'top',
-    fontSize: 19,
-    lineHeight: 24,
-    minHeight: 67,
-    maxHeight: 125,
-    padding: 0,
-  },
-  controls: { justifyContent: 'space-between', paddingHorizontal: space.xl, paddingTop: space.lg },
-  control: { minWidth: 42, gap: 4, alignItems: 'center' },
-  record: {
-    width: 64,
-    height: 64,
-    borderRadius: radius.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.white,
-  },
-  recordIndicator: {
-    width: 36,
-    height: 36,
-    borderRadius: radius.pill,
-    backgroundColor: colors.error,
-  },
-  stopIndicator: { borderRadius: radius.sm },
-});
+

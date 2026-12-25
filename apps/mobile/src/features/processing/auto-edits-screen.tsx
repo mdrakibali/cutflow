@@ -1,14 +1,19 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
-import { Action, Copy, SectionTitle, Toggle } from '@/components/ui/primitives';
-import { Screen, ScreenHeader } from '@/components/ui/screen';
-import { ChoiceSheet, SettingsRow } from '@/components/ui/settings-row';
-import { ProjectSummary } from '@/components/ui/workflow';
+import { Action } from '@/components/ui/action';
+import { Copy } from '@/components/ui/copy';
+import { SectionTitle } from '@/components/ui/section-title';
+import { Toggle } from '@/components/ui/toggle';
+import { Screen } from '@/components/ui/screen';
+import { ScreenHeader } from '@/components/ui/screen-header';
+import { ChoiceSheet } from '@/components/ui/choice-sheet';
+import { SettingsRow } from '@/components/ui/settings-row';
+import { ProjectSummary } from '@/components/ui/project-summary';
 import { designAssets } from '@/config/design-assets';
 import { referenceProject, useDesignReference } from '@/config/design-reference';
-import { colors, space } from '@/config/design-tokens';
+import { colors, space } from '@/constants/design-tokens';
 import { durationLabel, projectDuration, useProjects } from '@/stores/project-store';
 
 const edits = [
@@ -55,7 +60,7 @@ export function AutoEditsScreen() {
               })
             }
           />
-          <Copy variant="caption" color={colors.secondary} style={styles.center}>
+          <Copy className="text-secondary text-center" variant="caption"  >
             Original source videos stay unchanged
           </Copy>
         </>
@@ -67,7 +72,7 @@ export function AutoEditsScreen() {
         subtitle={`${durationLabel(projectDuration(project?.clips ?? []))} · Audio-first analysis`}
         media={reference ? designAssets.creatorWide : undefined}
       />
-      <Copy variant="heading" accessibilityRole="header" style={styles.heading}>
+      <Copy className="mt-[6px] mb-1" variant="heading" accessibilityRole="header" >
         AI editing preferences
       </Copy>
       {edits.map(({ key, label, subtitle }, index) => (
@@ -85,7 +90,7 @@ export function AutoEditsScreen() {
           }
         />
       ))}
-      <View style={styles.section}>
+      <View className="mt-2" >
         <SectionTitle>Analysis options</SectionTitle>
       </View>
       {options.map((item, index) => (
@@ -110,8 +115,4 @@ export function AutoEditsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  center: { textAlign: 'center' },
-  heading: { marginTop: space.xs, marginBottom: space.xxs },
-  section: { marginTop: space.sm },
-});
+

@@ -1,11 +1,17 @@
 import { useRouter } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
-import { MediaImage } from '@/components/ui/media';
-import { Action, Copy, Glass, IconTile, PressableText, Row } from '@/components/ui/primitives';
-import { Screen, ScreenHeader } from '@/components/ui/screen';
+import { MediaImage } from '@/components/ui/media-image';
+import { Action } from '@/components/ui/action';
+import { Copy } from '@/components/ui/copy';
+import { Glass } from '@/components/ui/glass';
+import { IconTile } from '@/components/ui/icon-tile';
+import { PressableText } from '@/components/ui/pressable-text';
+import { Row } from '@/components/ui/row';
+import { Screen } from '@/components/ui/screen';
+import { ScreenHeader } from '@/components/ui/screen-header';
 import { designAssets } from '@/config/design-assets';
-import { colors, radius, space } from '@/config/design-tokens';
+import { colors, radius, space } from '@/constants/design-tokens';
 
 export function MediaPermissionScreen() {
   const router = useRouter();
@@ -14,10 +20,10 @@ export function MediaPermissionScreen() {
       footer={
         <>
           <Action label="Continue to gallery" onPress={() => router.replace('/gallery')} />
-          <View style={styles.dismiss}>
-            <PressableText
+          <View className="items-center py-3" >
+            <PressableText className="text-secondary"
               label="Not now"
-              color={colors.secondary}
+              
               onPress={() => (router.canGoBack() ? router.back() : router.replace('/studio'))}
             />
           </View>
@@ -25,36 +31,36 @@ export function MediaPermissionScreen() {
       }
     >
       <ScreenHeader title="Media access" />
-      <Glass style={styles.art}>
-        <MediaImage source={designAssets.creatorWide} style={[styles.side, styles.left]} />
-        <MediaImage source={designAssets.deskBRoll} style={[styles.side, styles.right]} />
-        <MediaImage source={designAssets.creatorPortrait} style={styles.middle} />
-        <Glass style={styles.shield}>
+      <Glass className="h-[218px] items-center justify-center mb-4" >
+        <MediaImage className="w-[28%] h-[55%] absolute rounded-surface left-[5%]" source={designAssets.creatorWide}  />
+        <MediaImage className="w-[28%] h-[55%] absolute rounded-surface right-[5%]" source={designAssets.deskBRoll}  />
+        <MediaImage className="w-[41%] h-[85%] rounded-control" source={designAssets.creatorPortrait}  />
+        <Glass className="absolute bottom-[14px] rounded-control" >
           <IconTile icon="shield" size={52} background={colors.white} iconSize={36} />
         </Glass>
       </Glass>
-      <Copy variant="title" accessibilityRole="header" style={styles.title}>
+      <Copy className="mb-3" variant="title" accessibilityRole="header" >
         Your videos, your choice.
       </Copy>
-      <Copy color={colors.secondary} style={styles.body}>
+      <Copy className="text-secondary mb-4"  >
         Allow Cutflow to select the videos you want to work with.
       </Copy>
-      <Glass style={styles.details}>
-        <Row style={styles.detail}>
+      <Glass className="px-3 py-[6px]" >
+        <Row className="min-h-19 gap-3" >
           <IconTile icon="gallery" size={39} />
-          <View style={styles.flex}>
+          <View className="flex-1 gap-[3px]" >
             <Copy variant="label">Choose from your library</Copy>
-            <Copy variant="caption" color={colors.secondary}>
+            <Copy className="text-secondary" variant="caption" >
               Pick only the files needed for your project.
             </Copy>
           </View>
         </Row>
-        <View style={styles.divider} />
-        <Row style={styles.detail}>
+        <View className="h-[1px] bg-divider"  />
+        <Row className="min-h-19 gap-3" >
           <IconTile icon="lock" size={39} />
-          <View style={styles.flex}>
+          <View className="flex-1 gap-[3px]" >
             <Copy variant="label">You stay in control</Copy>
-            <Copy variant="caption" color={colors.secondary}>
+            <Copy className="text-secondary" variant="caption" >
               Change media permissions in device settings.
             </Copy>
           </View>
@@ -64,18 +70,4 @@ export function MediaPermissionScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  art: { height: 218, alignItems: 'center', justifyContent: 'center', marginBottom: space.lg },
-  side: { width: '28%', height: '55%', position: 'absolute', borderRadius: radius.md },
-  left: { left: '5%' },
-  right: { right: '5%' },
-  middle: { width: '41%', height: '85%', borderRadius: radius.control },
-  shield: { position: 'absolute', bottom: 14, borderRadius: radius.control },
-  title: { marginBottom: space.md },
-  body: { marginBottom: space.lg },
-  details: { paddingHorizontal: space.md, paddingVertical: space.xs },
-  detail: { minHeight: 76, gap: space.md },
-  divider: { height: 1, backgroundColor: colors.line },
-  flex: { flex: 1, gap: 3 },
-  dismiss: { alignItems: 'center', paddingVertical: space.md },
-});
+
