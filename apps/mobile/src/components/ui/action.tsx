@@ -25,8 +25,8 @@ export function Action({
       onPress={onPress}
       className={classes(
         'min-h-[54px] flex-row items-center justify-center gap-2 rounded-control px-4 py-3 active:opacity-55',
-        primary && 'bg-primary shadow-primary',
-        kind === 'secondary' && 'border border-glass-edge bg-glass shadow-glass',
+        primary && 'bg-primary',
+        kind === 'secondary' && 'border border-divider bg-glass',
         disabled && 'opacity-55',
         className,
       )}

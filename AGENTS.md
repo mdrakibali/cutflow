@@ -23,7 +23,7 @@ Cutflow is an AI-powered mobile video editor for Android and iOS. Phase 01 estab
 - Use strict TypeScript, explicit type imports, kebab-case filenames, and named exports where framework conventions permit. Validate data at HTTP and client JSON boundaries. Keep manually maintained source files within 250 physical lines. Run the root architecture, ESLint, and Prettier checks.
 - Treat every `EXPO_PUBLIC_*` variable as public. Keep credentials and raw media out of Git, mobile code, and logs. Keep real local environment files ignored and track safe examples.
 
-For mobile work, use NativeWind utilities with centralized tokens, keep one component per file, and import from the implementation module. Follow the [mobile rules](.agents/rules/mobile.md) for feature ownership, extraction and exceptions, and the [mobile architecture](docs/mobile-architecture.md) for the styling pipeline.
+For mobile work, use NativeWind utilities with centralized tokens, keep one component per file, and import from the implementation module. Keep surfaces free of decorative shadows and elevation. Use subtle borders from centralized color tokens where a surface needs separation. Follow the [mobile rules](.agents/rules/mobile.md) for feature ownership, extraction and exceptions, and the [mobile architecture](docs/mobile-architecture.md) for the styling pipeline.
 
 ## Skill routing
 

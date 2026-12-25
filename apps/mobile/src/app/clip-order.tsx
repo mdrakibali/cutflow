@@ -189,7 +189,7 @@ export default function ClipOrderScreen() {
           )}
         </Row>
       ))}
-      <Glass className="bg-lavender p-3 rounded-surface gap-[2px] my-2" raised={false}>
+      <Glass className="bg-lavender border-transparent p-3 rounded-surface gap-[2px] my-2">
         <Copy className="text-primary" variant="label">
           Keep = protected footage
         </Copy>

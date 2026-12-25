@@ -21,7 +21,6 @@ export type GlassProps = ChildrenProps &
   ClassNameProps & {
     frosted?: boolean;
     blurTarget?: SurfaceRef;
-    raised?: boolean;
   };
 
 export type ActionProps = ClassNameProps & {

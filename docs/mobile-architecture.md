@@ -19,7 +19,8 @@ Use the rules in [mobile development](../.agents/rules/mobile.md) for component 
 
 - `global.css` defines the Tailwind theme and reads classes from `src`. The root Expo layout imports it once.
 - `postcss.config.js` loads Tailwind for Expo Metro. `metro.config.cjs` enables NativeWind for native and browser previews. The workspace pins the native compiler’s Lightning CSS dependency at `1.30.1` to preserve serialization compatibility.
-- Keep class names statically discoverable. Compose variants with the `classes()` utility, which resolves conflicts between base and caller utilities. Use theme values for shared colors, type, spacing, corners and shadows. Screen-specific dimensions can use explicit utilities when the approved layout requires them.
+- Keep class names statically discoverable. Compose variants with the `classes()` utility, which resolves conflicts between base and caller utilities. Use theme values for shared colors, type, spacing and corners. Screen-specific dimensions can use explicit utilities when the approved layout requires them.
+- Shared cards, secondary actions and boxed icon buttons use a solid `border-divider` outline for separation. Frosted glass retains its translucent fill, blur and `border-glass-edge` outline. Primary actions use their existing gradient for contrast. Selected and destructive states use their semantic border colors.
 - Expo’s gradient and blur adapters retain their native props. The device OS supplies safe areas. Browser comparison uses the same screen components with simulated representative device insets.
 
 ### Native style exceptions

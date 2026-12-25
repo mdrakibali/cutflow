@@ -25,7 +25,7 @@ export function IconAction({
       onPress={onPress}
       className={classes(
         'size-9 items-center justify-center rounded-surface active:opacity-55',
-        boxed && 'border border-glass-edge bg-glass shadow-glass',
+        boxed && 'border border-divider bg-glass',
         disabled && 'opacity-55',
         className,
       )}
