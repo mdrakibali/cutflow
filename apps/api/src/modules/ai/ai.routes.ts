@@ -8,6 +8,7 @@ import * as controller from './ai.controller';
 import {
   analysisIdParamSchema,
   analysisProjectParamSchema,
+  audioReadyCallbackSchema,
   createAnalysisSchema,
 } from './ai.validation';
 
@@ -79,15 +80,41 @@ export const retryAnalysisRoute = createRoute({
   },
 });
 
+export const audioReadyCallbackRoute = createRoute({
+  method: 'post',
+  path: '/analyses/{analysisId}/audio-ready',
+  tags: ['AI Analysis'],
+  summary: 'Processor callback confirming extracted speech audio is ready in R2',
+  request: {
+    params: analysisIdParamSchema,
+    body: {
+      content: { 'application/json': { schema: audioReadyCallbackSchema } },
+      required: true,
+    },
+  },
+  responses: {
+    200: { description: 'Audio ready recorded and analysis queued' },
+    401: createErrorResponseSchema('Invalid processor credential', 401),
+    404: createErrorResponseSchema('Not found', 404),
+  },
+});
+
 export function createAiRouter(resolveSession?: SessionResolver) {
   const router = new OpenAPIHono<AppContext>({ defaultHook });
   const auth = createAuthMiddleware(resolveSession);
   router.use('/projects/*', auth);
-  router.use('/analyses/*', auth);
+  router.use('/analyses/*', async (c, next) => {
+    if (c.req.path.endsWith('/audio-ready') && c.req.method === 'POST') {
+      await next();
+      return;
+    }
+    return auth(c, next);
+  });
   router.openapi(createAnalysisRoute, controller.createAnalysis);
   router.openapi(listAnalysesByProjectRoute, controller.listAnalysesByProject);
   router.openapi(getAnalysisByIdRoute, controller.getAnalysisById);
   router.openapi(cancelAnalysisRoute, controller.cancelAnalysis);
   router.openapi(retryAnalysisRoute, controller.retryAnalysis);
+  router.openapi(audioReadyCallbackRoute, controller.audioReadyCallback);
   return router;
 }

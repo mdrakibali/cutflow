@@ -22,7 +22,16 @@ export const analysisPreferencesSchema = z
 
 export const createAnalysisSchema = z.object({
   sourceAssetId: z.string().uuid(),
+  idempotencyKey: z.string().trim().min(8).max(120).optional(),
+  audioObjectKey: z.string().trim().min(1).max(300).optional(),
   preferences: analysisPreferencesSchema.optional(),
 });
 
+export const audioReadyCallbackSchema = z.object({
+  audioObjectKey: z.string().trim().min(1).max(300),
+  audioJobId: z.string().uuid().optional(),
+  durationMs: z.number().int().positive().optional(),
+});
+
 export type CreateAnalysisPayload = z.infer<typeof createAnalysisSchema>;
+export type AudioReadyCallbackPayload = z.infer<typeof audioReadyCallbackSchema>;

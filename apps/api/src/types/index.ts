@@ -18,6 +18,9 @@ export interface Bindings {
   R2_SECRET_ACCESS_KEY?: string;
   AI_TRANSCRIPTION_MODEL?: string;
   AI_HIGHLIGHT_MODEL?: string;
+  AI_FALLBACK_HIGHLIGHT_MODEL?: string;
+  AI_SECONDARY_FALLBACK_MODEL?: string;
+  PROCESSOR_CALLBACK_SECRET?: string;
   DB?: D1Database;
   KV_CACHE?: KVNamespace;
   R2_BUCKET?: R2Bucket;

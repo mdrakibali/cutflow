@@ -1,4 +1,4 @@
-import { index, integer, sqliteTable, text } from 'drizzle-orm/sqlite-core';
+import { index, integer, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
 
 import { ANALYSIS_STAGES, HIGHLIGHT_STATUSES, TRANSCRIPT_STATUSES } from './enums';
 import { mediaAssets } from './media.schema';
@@ -62,13 +62,25 @@ export const aiAnalyses = sqliteTable(
     transcriptId: text('transcript_id').references(() => transcripts.id, { onDelete: 'set null' }),
     stage: text('stage', { enum: ANALYSIS_STAGES }).notNull().default('PREPARING_MEDIA'),
     modelId: text('model_id').notNull(),
+    fallbackModelId: text('fallback_model_id'),
     promptVersion: text('prompt_version').notNull(),
     preferencesJson: text('preferences_json').notNull().default('{}'),
+    audioObjectKey: text('audio_object_key'),
+    audioJobId: text('audio_job_id').references(() => processingJobs.id, { onDelete: 'set null' }),
+    idempotencyKey: text('idempotency_key'),
+    attemptCount: integer('attempt_count').notNull().default(0),
+    maxAttempts: integer('max_attempts').notNull().default(3),
+    inputTokens: integer('input_tokens'),
+    outputTokens: integer('output_tokens'),
+    errorCode: text('error_code'),
     errorMessage: text('error_message'),
     createdAt: integer('created_at', { mode: 'timestamp_ms' }).notNull(),
     updatedAt: integer('updated_at', { mode: 'timestamp_ms' }).notNull(),
   },
-  (table) => [index('ai_analyses_project_idx').on(table.projectId, table.createdAt)],
+  (table) => [
+    index('ai_analyses_project_idx').on(table.projectId, table.createdAt),
+    uniqueIndex('ai_analyses_idempotency_key_uidx').on(table.idempotencyKey),
+  ],
 );
 
 export const highlightSuggestions = sqliteTable(

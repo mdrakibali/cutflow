@@ -27,8 +27,8 @@ export function buildJobOutputKey(
   userId: string,
   projectId: string,
   jobId: string,
-  extension: 'mp4' | 'mov' | 'jpg' | 'json',
+  extension: 'mp4' | 'mov' | 'jpg' | 'json' | 'mp3',
 ): string {
-  const folder = extension === 'jpg' ? 'thumbnails' : 'exports';
+  const folder = extension === 'jpg' ? 'thumbnails' : extension === 'mp3' ? 'audio' : 'exports';
   return `users/${userId}/projects/${projectId}/${folder}/${jobId}.${extension}`;
 }

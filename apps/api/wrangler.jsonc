@@ -11,6 +11,8 @@
     "APP_ENV": "production",
     "AI_TRANSCRIPTION_MODEL": "@cf/openai/whisper-large-v3-turbo",
     "AI_HIGHLIGHT_MODEL": "@cf/google/gemma-4-26b-a4b-it",
+    "AI_FALLBACK_HIGHLIGHT_MODEL": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+    "AI_SECONDARY_FALLBACK_MODEL": "@cf/meta/llama-3.1-8b-instruct-fp8",
   },
   "d1_databases": [
     {
@@ -39,6 +41,15 @@
       {
         "binding": "PROCESSING_QUEUE",
         "queue": "cutflow-processing-queue",
+      },
+    ],
+    "consumers": [
+      {
+        "queue": "cutflow-processing-queue",
+        "max_batch_size": 5,
+        "max_batch_timeout": 5,
+        "max_retries": 3,
+        "dead_letter_queue": "cutflow-processing-dlq",
       },
     ],
   },

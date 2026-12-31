@@ -20,7 +20,7 @@ export const UPLOAD_STATUSES = [
   'CANCELLED',
   'EXPIRED',
 ] as const;
-export const JOB_TYPES = ['probe', 'thumbnail', 'trim', 'transcode'] as const;
+export const JOB_TYPES = ['probe', 'thumbnail', 'trim', 'transcode', 'extract_audio'] as const;
 export const JOB_STATUSES = [
   'QUEUED',
   'RUNNING',

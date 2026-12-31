@@ -1,4 +1,5 @@
 import {
+  LANGUAGE_CODE_MAP,
   MAX_TRANSCRIPT_CHUNK_CHARS,
   SCORE_WEIGHTS,
   TRANSCRIPT_CHUNK_OVERLAP_SEGMENTS,
@@ -114,4 +115,35 @@ export function validateAndRankCandidates(
     if (deduped.length >= maxResults) break;
   }
   return deduped;
+}
+
+export function normalizeLanguageCode(raw?: string | null): string {
+  if (!raw) return 'auto';
+  const key = raw.trim().toLowerCase();
+  if (!key) return 'auto';
+  return LANGUAGE_CODE_MAP[key] ?? (key.length <= 8 ? key : 'auto');
+}
+
+export function formatTranscriptForPrompt(segments: readonly TranscriptSegmentInput[]): string {
+  return segments.map((seg) => `[${seg.startMs}-${seg.endMs}] ${seg.text.trim()}`).join('\n');
+}
+
+export function isSafeOutputText(value: string): boolean {
+  const lowered = value.toLowerCase();
+  if (/https?:\/\//i.test(value)) return false;
+  if (lowered.includes('ffmpeg ') || lowered.includes('ffprobe ')) return false;
+  if (/\b(?:rm\s+-rf|curl\s+|wget\s+|sudo\s+)\b/i.test(value)) return false;
+  return true;
+}
+
+export function buildAudioArtifactKey(userId: string, projectId: string, assetId: string): string {
+  return `users/${userId}/projects/${projectId}/audio/${assetId}.mp3`;
+}
+
+export function buildTranscriptArtifactKey(
+  userId: string,
+  projectId: string,
+  transcriptId: string,
+): string {
+  return `users/${userId}/projects/${projectId}/transcripts/${transcriptId}.json`;
 }

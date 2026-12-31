@@ -29,13 +29,16 @@ export interface TranscriptionProvider {
     audioBytes: Uint8Array;
     mimeType: string;
     language?: string;
-  }): Promise<{ language: string; segments: TranscriptSegmentInput[] }>;
+  }): Promise<{ language: string; segments: TranscriptSegmentInput[]; durationMs?: number }>;
 }
 
 export interface HighlightProvider {
   readonly modelId: string;
-  analyze(input: {
-    systemPrompt: string;
-    userPrompt: string;
-  }): Promise<{ candidates: RawHighlightCandidate[]; inputTokens?: number; outputTokens?: number }>;
+  analyze(input: { systemPrompt: string; userPrompt: string }): Promise<{
+    candidates: RawHighlightCandidate[];
+    inputTokens?: number;
+    outputTokens?: number;
+    usedModelId?: string;
+    fallbackUsed?: boolean;
+  }>;
 }
